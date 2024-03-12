@@ -2,7 +2,7 @@ import React from "react";
 import "../Bec/bec.scss";
 import { Card, Button, CardTitle, CardText, Col } from "reactstrap";
 const user = localStorage.getItem("user");
-function Ini({ nombre }) {
+function Personal({ nombre }) {
   return (
     <div className="d-flex p-5 justify-content-center">
       <Col id="colu">
@@ -12,7 +12,8 @@ function Ini({ nombre }) {
           style={{
             width: "50rem",
             background: "rgba(232, 232, 232, 0.65)",
-          }}>
+          }}
+        >
           <CardTitle tag="h4">Nota:</CardTitle>
           <CardText>
             <h2>Bienvenido: {user}</h2>
@@ -31,4 +32,4 @@ function Ini({ nombre }) {
   );
 }
 
-export default Ini;
+export default Personal;

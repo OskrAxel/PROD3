@@ -71,7 +71,7 @@ function NavbarAdm(args) {
   function logoutSubmit() {
     localStorage.setItem("login", "");
     localStorage.setItem("loginStatus", "Cierre de sesión satisfactoria!");
-    naviget("/LoginAdm");
+    naviget("/");
   }
   // const user = localStorage.getItem("user");
 
@@ -235,7 +235,8 @@ function NavbarAdm(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalContra()}>
+            onClick={() => abrirCerrarModalContra()}
+          >
             Cancelar
           </Button>
         </ModalFooter>

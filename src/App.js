@@ -1,6 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 import ListUser from "./Pages/Admin/Crud";
-import Dashboard from "./Pages/Admin/dashboard";
+import Administrador from "./Pages/Admin/dashboard";
 import ListUserAdm from "./Pages/Admin/Crud-Adm";
 import ListUserPat from "./Pages/Admin/Crud-Pat";
 import Informe2 from "./Pages/Admin/informe2";
@@ -8,7 +8,7 @@ import Protected from "./utils/Protected";
 import LoginBec from "./utils/loginBec";
 import LoginPer from "./utils/loginPer";
 import LoginAdm from "./utils/loginAdm";
-import Registro from "./Pages/Bec/Index";
+import Becario from "./Pages/Bec/Index";
 import Horarios1 from "./Pages/Bec/Horarios/Horarios1";
 import Horarios2 from "./Pages/Bec/Horarios/Horarios2";
 import Horarios3 from "./Pages/Bec/Horarios/Horarios3";
@@ -22,7 +22,6 @@ import Horarios10 from "./Pages/Bec/Horarios/Horarios10";
 import NavbarBec from "./components/Navbarbec/NavbarBec";
 import NavbarAdm from "./components/Navbaradm/NavbarAdm";
 import NavbarPer from "./components/Navbarper/NavbarPer";
-import NavbarLogin from "./components/NavbarLogin";
 import RegComp from "./Pages/Bec/RegComp";
 import ListBe from "./Pages/Per/Bec";
 import ListPat from "./Pages/Per/Pat";
@@ -30,7 +29,7 @@ import Evalua from "./Pages/Per/Evalua";
 import CargaDoc from "./Pages/Per/CargaDoc";
 import Analisis from "./Pages/Per/Analisis";
 import Pdfman from "./Pages/Per/manual/pdfman";
-import Ini from "./Pages/Per/Index";
+import Personal from "./Pages/Per/Index";
 import RegPer from "./Pages/Per/RegPer";
 import PdfConv2 from "./Pages/Bec/PdfConv2";
 import Pdfman1 from "./Pages/Bec/Pdfman1";
@@ -54,9 +53,10 @@ function App() {
     <div className="flex">
       <div className="content w-100">
         <Routes>
-          {/* <Route path="/" element={<NavbarLogin />}>
-            <Route exact path="/" element={<Logout />} /> */}
+          {/* <Route path="/" element={<NavbarLogin />}>*/}
+
           <Route exact path="/" element={<LoginBec />} />
+          <Route path="/Logout" element={<Logout />} />
           {/* <Route path="/LoginAdm" element={<LoginAdm />} />
             <Route path="/LoginPer" element={<LoginPer />} />
           </Route> */}
@@ -64,8 +64,8 @@ function App() {
           <Route path="/" element={<NavbarAdm />}>
             {/* //Administrador */}
             <Route
-              path="/dashboard"
-              element={<Protected Component={Dashboard} />}
+              path="/Administrador"
+              element={<Protected Component={Administrador} />}
             />
             <Route
               path="/usuarios"
@@ -96,8 +96,8 @@ function App() {
           <Route path="/" element={<NavbarBec />}>
             {/* //Becario */}
             <Route
-              path="/registro"
-              element={<Protected Component={Registro} />}
+              path="/Becario"
+              element={<Protected Component={Becario} />}
             />
             <Route
               path="/regcomp"
@@ -165,7 +165,10 @@ function App() {
           {/* //// */}
           <Route path="/" element={<NavbarPer />}>
             {/* //Personal */}
-            <Route path="/ini" element={<Protected Component={Ini} />} />
+            <Route
+              path="/Personal"
+              element={<Protected Component={Personal} />}
+            />
             <Route path="/regper" element={<Protected Component={RegPer} />} />
             <Route
               path="/becarios"

@@ -2,19 +2,20 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Style.scss";
 import * as FaIcons from "react-icons/fa";
-import { Button, Input, InputGroup, InputGroupText } from "reactstrap";
+import { Button, InputGroup, InputGroupText, Input, Form } from "reactstrap";
 
 function LoginBec() {
-  const naviget = useNavigate();
+  const navigate = useNavigate();
   const [iduser, setUser] = useState("");
   const [pass, setPass] = useState("");
   const [error, setError] = useState("");
   const [msg, setMsg] = useState("");
+  const [userType, setUserType] = useState("");
 
   useEffect(() => {
     let login = localStorage.getItem("login");
     if (login) {
-      naviget("/registro");
+      navigate("/");
     }
     let loginStatus = localStorage.getItem("loginStatus");
     if (loginStatus) {
@@ -27,7 +28,7 @@ function LoginBec() {
     setTimeout(function () {
       setMsg("");
     }, 700);
-  }, [msg, naviget]);
+  }, [msg, navigate]);
 
   const handleInputChange = (e, type) => {
     switch (type) {
@@ -45,51 +46,59 @@ function LoginBec() {
           setError("Contraseña esta vacía");
         }
         break;
+      case "userType":
+        setError("");
+        setUserType(e.target.value);
+        break;
       default:
     }
   };
 
   function loginSubmit() {
-    if (iduser !== "" && pass != "") {
-      var url = "https://bqef-bo.com/api/loginBec.php";
-      var headers = {
-        Accept: "application/json",
-        "Content-type": "application/json",
-      };
-      var Data = {
-        iduser: iduser,
-        pass: pass,
-      };
-      fetch(url, {
-        method: "POST",
-        headers: headers,
-        body: JSON.stringify(Data),
-      })
-        .then((response) => response.json())
-        .then((response) => {
-          console.log(response);
-          if (
-            response[0].result === "Usuario no válido!" ||
-            response[0].result === "Contraseña no válida!"
-          ) {
-            setError(response[0].result);
-          } else {
-            setMsg(response[0].result);
-            setTimeout(function () {
-              localStorage.setItem("login", true);
-              localStorage.setItem("iduser", iduser);
-              naviget("/registro");
-            }, 5000);
-          }
-        })
-        .catch((err) => {
-          setError(err);
-          console.log(err);
-        });
-    } else {
+    if (iduser === "" || pass === "" || userType === "") {
       setError("Llenar todos los campos!");
+      return;
     }
+
+    const url = `http://localhost/api/login${userType}.php`;
+    const headers = {
+      Accept: "application/json",
+      "Content-type": "application/json",
+    };
+    const Data = {
+      iduser: iduser,
+      pass: pass,
+    };
+
+    fetch(url, {
+      method: "POST",
+      headers: headers,
+      body: JSON.stringify(Data),
+    })
+      .then((response) => response.json())
+      .then((response) => {
+        console.log(response);
+        if (
+          response[0].result === "Usuario no válido!" ||
+          response[0].result === "Contraseña no válida!"
+        ) {
+          setError(response[0].result);
+        } else {
+          setMsg(response[0].result);
+          setTimeout(function () {
+            localStorage.setItem("login", true);
+            localStorage.setItem("iduser", iduser);
+            localStorage.setItem("userType", userType);
+            navigate(`/${userType}`);
+          }, 5000);
+        }
+      })
+      .catch((err) => {
+        setError(err);
+        console.log(err);
+      });
   }
+
   return (
     <>
       <div id="form">
@@ -97,7 +106,7 @@ function LoginBec() {
           <h1 className="im">
             <FaIcons.FaUserCircle />
           </h1>
-          <h2>INICIAR SESIÓN BECARIO</h2>
+          <h2>INICIAR SESIÓN</h2>
           <br />
         </div>
         <br />
@@ -134,6 +143,25 @@ function LoginBec() {
           />
         </InputGroup>
         <br />
+        <Form>
+          <InputGroup>
+            <InputGroupText>
+              <FaIcons.FaUserTag style={{ color: "rgb(17, 119, 167)" }} />
+            </InputGroupText>
+            <select
+              className="form-control"
+              name="userType"
+              value={userType}
+              onChange={(e) => handleInputChange(e, "userType")}
+            >
+              <option value="">Seleccione el tipo de usuario</option>
+              <option value="Becario">Becario</option>
+              <option value="Personal">Personal</option>
+              <option value="Administrador">Administrador</option>
+            </select>
+          </InputGroup>
+        </Form>
+        <br />
         <Button className="bt" onClick={loginSubmit}>
           INGRESAR
         </Button>
@@ -141,4 +169,5 @@ function LoginBec() {
     </>
   );
 }
+
 export default LoginBec;

@@ -2,7 +2,7 @@ import React from "react";
 import "./bec.scss";
 import { Card, Button, CardTitle, CardText, Col } from "reactstrap";
 
-function Registro() {
+function Becario() {
   return (
     <div className="d-flex justify-content-center">
       <Col id="colu">
@@ -33,4 +33,4 @@ function Registro() {
   );
 }
 
-export default Registro;
+export default Becario;

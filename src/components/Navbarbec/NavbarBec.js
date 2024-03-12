@@ -81,7 +81,7 @@ function NavbarBec(args) {
   function logoutSubmit() {
     localStorage.setItem("login", "");
     localStorage.setItem("loginStatus", "Cierre de sesión satisfactoria!");
-    naviget("/LoginBec");
+    naviget("/");
   }
   const iduser = localStorage.getItem("iduser");
 

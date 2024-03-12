@@ -91,7 +91,7 @@ function NavbarBec(args) {
   function logoutSubmit() {
     localStorage.setItem("login", "");
     localStorage.setItem("loginStatus", "Cierre de sesión satisfactoria!");
-    naviget("/LoginPer");
+    naviget("/");
   }
   // const user = localStorage.getItem("user");
 
@@ -254,7 +254,8 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalContra()}>
+            onClick={() => abrirCerrarModalContra()}
+          >
             Cancelar
           </Button>
         </ModalFooter>
@@ -291,7 +292,8 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalFecha()}>
+            onClick={() => abrirCerrarModalFecha()}
+          >
             Cancelar
           </Button>
         </ModalFooter>
