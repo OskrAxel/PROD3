@@ -53,9 +53,9 @@ function Nota6() {
     }));
     console.log(data);
   };
-  const act = () => {
-    window.location.reload();
-  };
+  // const act = () => {
+  //   window.location.reload();
+  // };
   ///
   const peticionGet = async () => {
     await axios
@@ -65,7 +65,7 @@ function Nota6() {
         },
       })
       .then((response) => {
-        console.log(response.data);
+        // // console.log(response.data);
         setData(response.data);
       })
       .catch((error) => {
@@ -98,7 +98,7 @@ function Nota6() {
       })
       .then((response) => {
         setData(response);
-        act();
+        peticionGet();
       })
       .catch((error) => {
         console.log(error);
@@ -425,7 +425,7 @@ function Nota6() {
           </Row>
           <div id="fotb">
             <Button color="success" size="lg" onClick={() => peticionPut()}>
-              Guardar
+              Modificar
             </Button>
           </div>
         </Form>

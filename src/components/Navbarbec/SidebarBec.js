@@ -22,7 +22,7 @@ const SidebarBec = () => {
   //
   const menuItem = [
     {
-      path: "registro",
+      path: "Becario",
       name: "Inicio",
       icon: <FaIcons.FaFlipboard />,
     },

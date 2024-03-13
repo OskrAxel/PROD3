@@ -73,9 +73,9 @@ function NavbarBec(args) {
       });
   };
   ////RECARGAR URL
-  const act = () => {
-    window.location.reload();
-  };
+  // const act = () => {
+  //   window.location.reload();
+  // };
   ////LOGOUT
   const naviget = useNavigate();
   function logoutSubmit() {
@@ -169,6 +169,7 @@ function NavbarBec(args) {
       })
       .then((response) => {
         setData(response);
+        console.log(response.data);
         abrirCerrarModalFoto();
         mostrarAlertaF();
         getImagenes();
@@ -209,7 +210,7 @@ function NavbarBec(args) {
     <div>
       <Navbar expand="md" {...args}>
         <SidebarBec />
-        <NavbarBrand href="/registro" className="text-light">
+        <NavbarBrand href="/Becario" className="text-light">
           <img
             src={Logo}
             alt="logo"
@@ -229,8 +230,7 @@ function NavbarBec(args) {
                   marginTop: "5px",
                 }}
                 color="warning"
-                onClick={() => abrirCerrarModalInsertar()}
-              >
+                onClick={() => abrirCerrarModalInsertar()}>
                 <FaIcons.FaPlus /> ENVIAR INF
               </Button>
             </NavItem>
@@ -342,8 +342,7 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalInsertar()}
-          >
+            onClick={() => abrirCerrarModalInsertar()}>
             Cancelar
           </Button>
         </ModalFooter>
@@ -385,8 +384,7 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalContra()}
-          >
+            onClick={() => abrirCerrarModalContra()}>
             Cancelar
           </Button>
         </ModalFooter>
@@ -431,15 +429,13 @@ function NavbarBec(args) {
           <Button
             className="btn btn-success"
             size="lg"
-            onClick={() => peticionPuti()}
-          >
+            onClick={() => peticionPuti()}>
             Guardar
           </Button>
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalFoto()}
-          >
+            onClick={() => abrirCerrarModalFoto()}>
             Cancelar
           </Button>
         </ModalFooter>

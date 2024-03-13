@@ -53,9 +53,9 @@ function Nota2() {
     }));
     console.log(data);
   };
-  const act = () => {
-    window.location.reload();
-  };
+  // const act = () => {
+  //   window.location.reload();
+  // };
   ///
   const peticionGet = async () => {
     await axios
@@ -65,7 +65,7 @@ function Nota2() {
         },
       })
       .then((response) => {
-        console.log(response.data);
+        // // console.log(response.data);
         setData(response.data);
       })
       .catch((error) => {
@@ -98,7 +98,7 @@ function Nota2() {
       })
       .then((response) => {
         setData(response);
-        act();
+        peticionGet();
       })
       .catch((error) => {
         console.log(error);
@@ -119,7 +119,7 @@ function Nota2() {
               Registrar Notas
             </DropdownToggle>
             <DropdownMenu className="drop-menu">
-              <DropdownItem href="./notas1">Primer Semestre</DropdownItem>
+              <DropdownItem href="./nota1">Primer Semestre</DropdownItem>
               <DropdownItem disabled href="./nota2">
                 Segundo Semestre
               </DropdownItem>
@@ -425,7 +425,7 @@ function Nota2() {
           </Row>
           <div id="fotb">
             <Button color="success" size="lg" onClick={() => peticionPut()}>
-              Guardar
+              Modificar
             </Button>
           </div>
         </Form>

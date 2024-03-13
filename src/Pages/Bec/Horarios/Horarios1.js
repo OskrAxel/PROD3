@@ -75,7 +75,7 @@ function Horarios1() {
         },
       })
       .then((response) => {
-        console.log(response.data);
+        // // console.log(response.data);
         setData(response.data);
       })
       .catch((error) => {
@@ -131,6 +131,7 @@ function Horarios1() {
       })
       .then((response) => {
         setData(response);
+        peticionGet();
       })
       .catch((error) => {
         console.log(error);
@@ -512,7 +513,7 @@ function Horarios1() {
           </Row>
           <div id="fotb">
             <Button color="success" size="lg" onClick={() => peticionPut()}>
-              Guardar
+              Modificar
             </Button>
           </div>
         </Form>
@@ -556,7 +557,7 @@ function Horarios1() {
             <PaginationLink href="/horarios10">10</PaginationLink>
           </PaginationItem>
           <PaginationItem>
-            <PaginationLink href="/horarios2" next />
+            <PaginationLink href="/horarios4" next />
           </PaginationItem>
           <PaginationItem>
             <PaginationLink href="/horarios10" last />

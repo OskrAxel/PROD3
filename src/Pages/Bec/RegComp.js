@@ -38,7 +38,7 @@ function RegComp() {
         },
       })
       .then((response) => {
-        console.log(response.data);
+        // // console.log(response.data);
         setData(response.data);
       })
       .catch((error) => {
@@ -68,7 +68,7 @@ function RegComp() {
       })
       .then((response) => {
         setData(response.data);
-        console.log(response.data);
+        // // console.log(response.data);
         mostrarAlertaU();
         act();
       })

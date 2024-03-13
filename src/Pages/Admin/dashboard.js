@@ -139,7 +139,7 @@ const Administrador = () => {
     var f = new FormData();
     f.append("METHOD", "FINF");
     await axios
-      .post("http://localhost:80/api/adm/dashboard/", f)
+      .post("https://bqef-bo.com/api/adm/dashboard/", f)
       .then((response) => {
         //console.log(response.data);
         setDataFI(response.data);

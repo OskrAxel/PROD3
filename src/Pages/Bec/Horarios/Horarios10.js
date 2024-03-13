@@ -75,7 +75,7 @@ function Horarios10() {
         },
       })
       .then((response) => {
-        console.log(response.data);
+        // // console.log(response.data);
         setData(response.data);
       })
       .catch((error) => {
@@ -131,6 +131,7 @@ function Horarios10() {
       })
       .then((response) => {
         setData(response);
+        peticionGet();
       })
       .catch((error) => {
         console.log(error);
@@ -512,7 +513,7 @@ function Horarios10() {
           </Row>
           <div id="fotb">
             <Button color="success" size="lg" onClick={() => peticionPut()}>
-              Guardar
+              Modificar
             </Button>
           </div>
         </Form>
