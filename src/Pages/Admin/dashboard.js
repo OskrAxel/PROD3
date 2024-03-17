@@ -169,11 +169,11 @@ const Administrador = () => {
 
   const peticionGetLog = async () => {
     var f = new FormData();
-    f.append("METHOD", "LOGS");
+    f.append("METHOD", "LOG");
     await axios
-      .post("https://bqef-bo.com/api/adm/dashboard/", f)
+      .post("https://bqef-bo.com/api/adm/dashboard/log.php", f)
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);
         setDataL(response.data);
       })
       .catch((error) => {
@@ -320,8 +320,7 @@ const Administrador = () => {
             style={{
               color: "black",
               width: "18rem",
-            }}
-          >
+            }}>
             <div className="row g-0">
               <CardBody className="col-md-4">
                 <CardTitle tag="h5">Cuentas</CardTitle>
@@ -349,8 +348,7 @@ const Administrador = () => {
                   justifyContent: "center",
                   fontSize: "8rem",
                   boxSizing: "border-box",
-                }}
-              >
+                }}>
                 <FaIcons.FaUserGraduate />
               </CardBody>
             </div>
@@ -361,8 +359,7 @@ const Administrador = () => {
             style={{
               color: "black",
               width: "18rem",
-            }}
-          >
+            }}>
             <div className="row g-0">
               <CardBody className="col-md-4">
                 <CardTitle tag="h5">Cuentas</CardTitle>
@@ -390,8 +387,7 @@ const Administrador = () => {
                   justifyContent: "center",
                   fontSize: "8rem",
                   boxSizing: "border-box",
-                }}
-              >
+                }}>
                 <FaIcons.FaUserTie />
               </CardBody>
             </div>
@@ -401,8 +397,7 @@ const Administrador = () => {
             style={{
               color: "black",
               width: "18rem",
-            }}
-          >
+            }}>
             <div className="row g-0">
               <CardBody className="col-md-4">
                 <CardTitle tag="h5">Informes</CardTitle>
@@ -430,8 +425,7 @@ const Administrador = () => {
                   justifyContent: "center",
                   fontSize: "8rem",
                   boxSizing: "border-box",
-                }}
-              >
+                }}>
                 <FaIcons.FaReadme />
               </CardBody>
             </div>
@@ -441,8 +435,7 @@ const Administrador = () => {
             style={{
               color: "black",
               width: "18rem",
-            }}
-          >
+            }}>
             <div className="row g-0">
               <CardBody className="col-md-4">
                 <CardTitle tag="h5">Fecha Entrega</CardTitle>
@@ -470,8 +463,7 @@ const Administrador = () => {
                   justifyContent: "center",
                   fontSize: "8rem",
                   boxSizing: "border-box",
-                }}
-              >
+                }}>
                 <FaIcons.FaRegCalendarCheck />
               </CardBody>
             </div>
@@ -484,8 +476,7 @@ const Administrador = () => {
               <CardTitle tag="h5">Histórico de registros:</CardTitle>
               <CardText
                 className="text-center"
-                style={{ color: "rgb(33 33 185)" }}
-              >
+                style={{ color: "rgb(33 33 185)" }}>
                 <b>Becarios</b>
               </CardText>
               <div style={{ width: "100%", height: "400px" }}>
@@ -498,8 +489,7 @@ const Administrador = () => {
               <CardTitle tag="h5">Registro según región:</CardTitle>
               <CardText
                 className="text-center"
-                style={{ color: "rgb(33 33 185)" }}
-              >
+                style={{ color: "rgb(33 33 185)" }}>
                 <b>Becarios</b>
               </CardText>
               <div style={{ width: "100%", height: "400px" }}>
@@ -522,12 +512,11 @@ const Administrador = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {/* {dataL.map((user, index) => (
-                        <tr className="text-center" key={user.id}>
+                      {/* {dataL.map((userl, index) => (
+                        <tr className="text-center" key={userl.id_log}>
                           <td>{index + 1}</td>
-                          <td>{user.usuario_mod}</td>
-                          <td>{user.detalle}</td>
-                          <td>{user.fecha_hora}</td>
+                          <td>{userl.usuario_mod}</td>
+                          <td>{userl.fecha_hora}</td>
                         </tr>
                       ))} */}
                     </tbody>
@@ -548,8 +537,7 @@ const Administrador = () => {
           border: 0,
           borderRadius: 10,
         }}
-        onClick={() => abrirCerrarModalEliminar()}
-      >
+        onClick={() => abrirCerrarModalEliminar()}>
         <FaIcons.FaExclamationCircle />
         &nbsp; INFORMES
       </Button>
@@ -567,15 +555,13 @@ const Administrador = () => {
                   data={"https://bqef-bo.com/api/PDF/reporte_pdf_Informes.php"}
                   type="application/pdf"
                   width="400"
-                  height="600"
-                >
+                  height="600">
                   <div
                     style={{
                       position: "absolute",
                       width: "100%",
                       height: "100%",
-                    }}
-                  ></div>
+                    }}></div>
                 </object>
               </Row>
             </CardBody>

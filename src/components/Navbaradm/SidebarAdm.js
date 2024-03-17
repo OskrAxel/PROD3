@@ -16,7 +16,7 @@ const SidebarAdm = () => {
   //
   const menuItem = [
     {
-      path: "dashboard",
+      path: "Administrador",
       name: "Dashboard",
       icon: <FaIcons.FaFlipboard />,
     },

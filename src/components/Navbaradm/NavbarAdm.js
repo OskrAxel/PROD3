@@ -63,10 +63,6 @@ function NavbarAdm(args) {
       });
   };
   ////
-  // const act = () => {
-  //   window.location.reload();
-  // };
-  ////
   const naviget = useNavigate();
   function logoutSubmit() {
     localStorage.setItem("login", "");
@@ -142,7 +138,7 @@ function NavbarAdm(args) {
       })
       .catch((error) => {
         console.log(error.message);
-        // setMessage("Error: " + error.message);
+        setMessage("Error: " + error.message);
         mostrarAlertaBackE();
       });
   };
@@ -150,7 +146,7 @@ function NavbarAdm(args) {
     <div>
       <Navbar expand="md" {...args}>
         <SidebarAdm />
-        <NavbarBrand href="/dashboard" className="text-light">
+        <NavbarBrand href="Administrador" className="text-light">
           <img
             src={Logo}
             alt="logo"
@@ -235,8 +231,7 @@ function NavbarAdm(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalContra()}
-          >
+            onClick={() => abrirCerrarModalContra()}>
             Cancelar
           </Button>
         </ModalFooter>

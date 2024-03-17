@@ -8,7 +8,7 @@ import Swal from "sweetalert2";
 
 function ListUserAdm() {
   const baseUrl = "https://bqef-bo.com/api/per/";
-  const [data, setData] = useState([]);
+  const [dataP, setDataP] = useState([]);
   const [modalInsertar, setModalInsertar] = useState(false);
   const [modalEditar, setModalEditar] = useState(false);
   const [modalEliminar, setModalEliminar] = useState(false);
@@ -41,9 +41,6 @@ function ListUserAdm() {
   const abrirCerrarModalEliminar = () => {
     setModalEliminar(!modalEliminar);
   };
-  const act = () => {
-    window.location.reload();
-  };
   ////Datos usuario Administrador
   const [dataAdm, setDataAdm] = useState({});
   const peticionGetAdm = async () => {
@@ -66,7 +63,7 @@ function ListUserAdm() {
     await axios
       .get(baseUrl)
       .then((response) => {
-        setData(response.data);
+        setDataP(response.data);
         setTablaUsuarios(response.data);
       })
       .catch((error) => {
@@ -87,7 +84,7 @@ function ListUserAdm() {
     await axios
       .post(baseUrl, f)
       .then((response) => {
-        setData(data.concat(response.data));
+        setDataP(dataP.concat(response.data));
         abrirCerrarModalInsertar();
         mostrarAlertaN();
       })
@@ -108,7 +105,7 @@ function ListUserAdm() {
     await axios
       .post(baseUrl, f, { params: { id: usuarioSeleccionado.id } })
       .then((response) => {
-        var dataNueva = data;
+        var dataNueva = dataP;
         dataNueva.map((Usuario) => {
           if (Usuario.id === usuarioSeleccionado.id) {
             Usuario.nombre = usuarioSeleccionado.nombre;
@@ -118,7 +115,7 @@ function ListUserAdm() {
             Usuario.celular = usuarioSeleccionado.celular;
           }
         });
-        setData(dataNueva);
+        setDataP(dataNueva);
         abrirCerrarModalEditar();
         mostrarAlertaU();
       })
@@ -134,8 +131,8 @@ function ListUserAdm() {
     await axios
       .post(baseUrl, f, { params: { id: usuarioSeleccionado.id } })
       .then((response) => {
-        setData(
-          data.filter((Usuario) => Usuario.id !== usuarioSeleccionado.id)
+        setDataP(
+          dataP.filter((Usuario) => Usuario.id !== usuarioSeleccionado.id)
         );
         abrirCerrarModalEliminar();
         mostrarAlertaD();
@@ -184,7 +181,7 @@ function ListUserAdm() {
         return elemento;
       }
     });
-    setData(resultadosBusqueda);
+    setDataP(resultadosBusqueda);
   };
   var cont = 1;
   ////ALERTAS
@@ -256,16 +253,15 @@ function ListUserAdm() {
             </tr>
           </thead>
           <tbody>
-            {data.map((Usuario, index) => (
+            {dataP.map((Usuario, index) => (
               <tr className="text-center" key={Usuario.id}>
-                {/* <td>{Usuario.id}</td> */}
                 <td>{index + 1}</td>
                 <td>{Usuario.nombre}</td>
                 <td>{Usuario.apellido}</td>
-                <td>{Usuario.id_per}</td>
                 <td>{Usuario.email}</td>
                 <td>{Usuario.contrasena}</td>
                 <td>{Usuario.celular}</td>
+                <td>{Usuario.id_per}</td>
                 <td>
                   <Button
                     color="warning"

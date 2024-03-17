@@ -29,7 +29,7 @@ function RegComp() {
     }));
     console.log(data);
   };
-  ///
+  ///Mostrar Datos Becario
   const peticionGet = async () => {
     await axios
       .get(`https://bqef-bo.com/api/bec/bec.php`, {

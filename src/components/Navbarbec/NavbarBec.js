@@ -72,10 +72,6 @@ function NavbarBec(args) {
         console.log(error);
       });
   };
-  ////RECARGAR URL
-  // const act = () => {
-  //   window.location.reload();
-  // };
   ////LOGOUT
   const naviget = useNavigate();
   function logoutSubmit() {
@@ -210,7 +206,7 @@ function NavbarBec(args) {
     <div>
       <Navbar expand="md" {...args}>
         <SidebarBec />
-        <NavbarBrand href="/Becario" className="text-light">
+        <NavbarBrand href="Becario" className="text-light">
           <img
             src={Logo}
             alt="logo"
@@ -286,7 +282,6 @@ function NavbarBec(args) {
           </Nav>
         </Collapse>
       </Navbar>
-
       {/* MODAL INFORME */}
       <Modal isOpen={modalInsertar}>
         <ModalHeader className="header_mo">Cargar documento</ModalHeader>

@@ -6,8 +6,6 @@ import ListUserPat from "./Pages/Admin/Crud-Pat";
 import Informe2 from "./Pages/Admin/informe2";
 import Protected from "./utils/Protected";
 import LoginBec from "./utils/loginBec";
-import LoginPer from "./utils/loginPer";
-import LoginAdm from "./utils/loginAdm";
 import Becario from "./Pages/Bec/Index";
 import Horarios1 from "./Pages/Bec/Horarios/Horarios1";
 import Horarios2 from "./Pages/Bec/Horarios/Horarios2";
@@ -43,7 +41,6 @@ import Nota7 from "./Pages/Bec/Notas/Nota7";
 import Nota8 from "./Pages/Bec/Notas/Nota8";
 import Nota9 from "./Pages/Bec/Notas/Nota9";
 import Nota10 from "./Pages/Bec/Notas/Nota10";
-import Logout from "./utils/logout";
 import Pdfman2 from "./Pages/Admin/manual/Pdfman2";
 import PdfConv2M from "./Pages/Admin/manual/PdfConv2M";
 import Pdf2 from "./Pages/Per/manual/pdfconv";
@@ -53,139 +50,115 @@ function App() {
     <div className="flex">
       <div className="content w-100">
         <Routes>
-          {/* <Route path="/" element={<NavbarLogin />}>*/}
+          <Route index exact path="/" element={<LoginBec />} />
 
-          <Route exact path="/" element={<LoginBec />} />
-          <Route path="/Logout" element={<Logout />} />
-          {/* <Route path="/LoginAdm" element={<LoginAdm />} />
-            <Route path="/LoginPer" element={<LoginPer />} />
-          </Route> */}
-          {/* //// */}
-          <Route path="/" element={<NavbarAdm />}>
-            {/* //Administrador */}
+          <Route path="/Administrador" element={<NavbarAdm />}>
             <Route
-              path="/Administrador"
+              path="Administrador"
               element={<Protected Component={Administrador} />}
             />
             <Route
-              path="/usuarios"
+              path="usuarios"
               element={<Protected Component={ListUser} />}
             />
             <Route
-              path="/personal"
+              path="personal"
               element={<Protected Component={ListUserAdm} />}
             />
             <Route
-              path="/patrocinador"
+              path="patrocinador"
               element={<Protected Component={ListUserPat} />}
             />
             <Route
-              path="/informe2"
+              path="informe2"
               element={<Protected Component={Informe2} />}
             />
             <Route
-              path="/PdfConv2M"
+              path="PdfConv2M"
               element={<Protected Component={PdfConv2M} />}
             />
-            <Route
-              path="/pdfman2"
-              element={<Protected Component={Pdfman2} />}
-            />
+            <Route path="pdfman2" element={<Protected Component={Pdfman2} />} />
+            <Route path="*" element={<h1>Page not found</h1>} />
           </Route>
-          {/* //// */}
-          <Route path="/" element={<NavbarBec />}>
-            {/* //Becario */}
+
+          <Route path="/Becario" element={<NavbarBec />}>
+            <Route path="Becario" element={<Protected Component={Becario} />} />
+            <Route path="regcomp" element={<Protected Component={RegComp} />} />
+            <Route path="nota1" element={<Protected Component={Nota1} />} />
+            <Route path="nota2" element={<Protected Component={Nota2} />} />
+            <Route path="nota3" element={<Protected Component={Nota3} />} />
+            <Route path="nota4" element={<Protected Component={Nota4} />} />
+            <Route path="nota5" element={<Protected Component={Nota5} />} />
+            <Route path="nota6" element={<Protected Component={Nota6} />} />
+            <Route path="nota7" element={<Protected Component={Nota7} />} />
+            <Route path="nota8" element={<Protected Component={Nota8} />} />
+            <Route path="nota9" element={<Protected Component={Nota9} />} />
+            <Route path="nota10" element={<Protected Component={Nota10} />} />
             <Route
-              path="/Becario"
-              element={<Protected Component={Becario} />}
-            />
-            <Route
-              path="/regcomp"
-              element={<Protected Component={RegComp} />}
-            />
-            <Route path="/nota1" element={<Protected Component={Nota1} />} />
-            <Route path="/nota2" element={<Protected Component={Nota2} />} />
-            <Route path="/nota3" element={<Protected Component={Nota3} />} />
-            <Route path="/nota4" element={<Protected Component={Nota4} />} />
-            <Route path="/nota5" element={<Protected Component={Nota5} />} />
-            <Route path="/nota6" element={<Protected Component={Nota6} />} />
-            <Route path="/nota7" element={<Protected Component={Nota7} />} />
-            <Route path="/nota8" element={<Protected Component={Nota8} />} />
-            <Route path="/nota9" element={<Protected Component={Nota9} />} />
-            <Route path="/nota10" element={<Protected Component={Nota10} />} />
-            <Route
-              path="/horarios1"
+              path="horarios1"
               element={<Protected Component={Horarios1} />}
             />
             <Route
-              path="/horarios2"
+              path="horarios2"
               element={<Protected Component={Horarios2} />}
             />
             <Route
-              path="/horarios3"
+              path="horarios3"
               element={<Protected Component={Horarios3} />}
             />
             <Route
-              path="/horarios4"
+              path="horarios4"
               element={<Protected Component={Horarios4} />}
             />
             <Route
-              path="/horarios5"
+              path="horarios5"
               element={<Protected Component={Horarios5} />}
             />
             <Route
-              path="/horarios6"
+              path="horarios6"
               element={<Protected Component={Horarios6} />}
             />
             <Route
-              path="/horarios7"
+              path="horarios7"
               element={<Protected Component={Horarios7} />}
             />
             <Route
-              path="/horarios8"
+              path="horarios8"
               element={<Protected Component={Horarios8} />}
             />
             <Route
-              path="/horarios9"
+              path="horarios9"
               element={<Protected Component={Horarios9} />}
             />
             <Route
-              path="/horarios10"
+              path="horarios10"
               element={<Protected Component={Horarios10} />}
             />
             <Route
-              path="/PdfConv2"
+              path="PdfConv2"
               element={<Protected Component={PdfConv2} />}
             />
-            <Route
-              path="/Pdfman1"
-              element={<Protected Component={Pdfman1} />}
-            />
+            <Route path="Pdfman1" element={<Protected Component={Pdfman1} />} />
+            <Route path="*" element={<h1>Page not found</h1>} />
           </Route>
-          {/* //// */}
-          <Route path="/" element={<NavbarPer />}>
-            {/* //Personal */}
+
+          <Route path="/Personal" element={<NavbarPer />}>
             <Route
-              path="/Personal"
+              path="Personal"
               element={<Protected Component={Personal} />}
             />
-            <Route path="/regper" element={<Protected Component={RegPer} />} />
+            <Route path="regper" element={<Protected Component={RegPer} />} />
+            <Route path="becarios" element={<Protected Component={ListBe} />} />
+            <Route path="patro" element={<Protected Component={ListPat} />} />
+            <Route path="evaluar" element={<Protected Component={Evalua} />} />
+            <Route path="cargar" element={<Protected Component={CargaDoc} />} />
             <Route
-              path="/becarios"
-              element={<Protected Component={ListBe} />}
-            />
-            <Route path="/patro" element={<Protected Component={ListPat} />} />
-            <Route path="/evaluar" element={<Protected Component={Evalua} />} />
-            <Route
-              path="/cargar"
-              element={<Protected Component={CargaDoc} />}
-            />
-            <Route
-              path="/analisis"
+              path="analisis"
               element={<Protected Component={Analisis} />}
             />
-            <Route path="/Pdf2" element={<Protected Component={Pdf2} />} />
-            <Route path="/pdfman" element={<Protected Component={Pdfman} />} />
+            <Route path="Pdf2" element={<Protected Component={Pdf2} />} />
+            <Route path="pdfman" element={<Protected Component={Pdfman} />} />
+            <Route path="*" element={<h1>Page not found</h1>} />
           </Route>
         </Routes>
       </div>

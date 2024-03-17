@@ -7,14 +7,13 @@ import "../Bec/bec.scss";
 import Swal from "sweetalert2";
 
 function ListUserPat() {
-  const baseUrl = "https://bqef-bo.com/api/pat/";
-  const [data, setData] = useState([]);
   const [modalInsertar, setModalInsertar] = useState(false);
   const [modalEditar, setModalEditar] = useState(false);
   const [modalEliminar, setModalEliminar] = useState(false);
   const [usuarioSeleccionado, setusuarioSeleccionado] = useState({
     id: "",
     nombre: "",
+    id_pat: "",
     pais: "",
     email: "",
     direccion: "",
@@ -42,9 +41,6 @@ function ListUserPat() {
   const abrirCerrarModalEliminar = () => {
     setModalEliminar(!modalEliminar);
   };
-  const act = () => {
-    window.location.reload();
-  };
   ////Datos usuario Administrador
   const [dataAdm, setDataAdm] = useState({});
   const peticionGetAdm = async () => {
@@ -63,6 +59,8 @@ function ListUserPat() {
       });
   };
   /////Listado usuarios patrocinador
+  const baseUrl = "https://bqef-bo.com/api/pat.php";
+  const [data, setData] = useState([]);
   const peticionGet = async () => {
     await axios
       .get(baseUrl)

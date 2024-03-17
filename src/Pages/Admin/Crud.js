@@ -7,16 +7,6 @@ import "../Bec/bec.scss";
 import Swal from "sweetalert2";
 
 function ListUser() {
-  const baseUrl = "https://bqef-bo.com/api/bec/";
-  const [data, setData] = useState({
-    id: "",
-    nombre: "",
-    apellido: "",
-    id_bec: "",
-    email: "",
-    contrasena: "",
-    celular: "",
-  });
   const [modalInsertar, setModalInsertar] = useState(false);
   const [modalEditar, setModalEditar] = useState(false);
   const [modalEliminar, setModalEliminar] = useState(false);
@@ -71,6 +61,8 @@ function ListUser() {
       });
   };
   /////Listado usuarios becarios
+  const baseUrl = "https://bqef-bo.com/api/";
+  const [data, setData] = useState([]);
   const peticionGet = async () => {
     await axios
       .get(baseUrl)

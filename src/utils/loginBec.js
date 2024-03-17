@@ -89,8 +89,8 @@ function LoginBec() {
             localStorage.setItem("login", true);
             localStorage.setItem("iduser", iduser);
             localStorage.setItem("userType", userType);
-            navigate(`/${userType}`);
-          }, 5000);
+            navigate(`/${userType}/${userType}`);
+          }, 2000);
         }
       })
       .catch((err) => {

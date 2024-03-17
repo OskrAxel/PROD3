@@ -171,7 +171,7 @@ function NavbarBec(args) {
     <div>
       <Navbar expand="md" {...args}>
         <SidebarPer />
-        <NavbarBrand href="./ini" className="text-light">
+        <NavbarBrand href="Personal" className="text-light">
           <img
             src={Logo}
             alt="logo"
@@ -254,8 +254,7 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalContra()}
-          >
+            onClick={() => abrirCerrarModalContra()}>
             Cancelar
           </Button>
         </ModalFooter>
@@ -292,8 +291,7 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalFecha()}
-          >
+            onClick={() => abrirCerrarModalFecha()}>
             Cancelar
           </Button>
         </ModalFooter>
