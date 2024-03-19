@@ -25,14 +25,6 @@ import Swal from "sweetalert2";
 import "./backup.php";
 
 function NavbarAdm(args) {
-  ////
-  const [data, setData] = useState({
-    id: "",
-    contrasena: "",
-    contrasena_lit: "",
-    id_adm: "",
-  });
-
   const [modalContra, setModalContra] = useState(false);
   const abrirCerrarModalContra = () => {
     setModalContra(!modalContra);
@@ -40,23 +32,25 @@ function NavbarAdm(args) {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setData((prevState) => ({
+    setDataAdm((prevState) => ({
       ...prevState,
       [name]: value,
     }));
-    console.log(data);
+    console.log(dataAdm);
   };
+
   /////Listar datos administrador
-  const peticionGet = async () => {
+  const [dataAdm, setDataAdm] = useState({});
+  const peticionGetAdm = async () => {
     await axios
       .get(`https://bqef-bo.com/api/adm/contraadm.php`, {
         params: {
-          id: localStorage.getItem("user"),
+          id: localStorage.getItem("iduser"),
         },
       })
       .then((response) => {
-        //console.log(response.data);
-        setData(response.data);
+        console.log(response.data);
+        setDataAdm(response.data);
       })
       .catch((error) => {
         console.log(error);
@@ -78,25 +72,26 @@ function NavbarAdm(args) {
   const peticionPutContra = async () => {
     var f = new FormData();
     ///)
-    f.append("contrasena", data.contrasena);
-    f.append("contrasena_lit", data.contrasena_lit);
-    f.append("usu_modificacion", data.id_adm);
+    f.append("contrasena", dataAdm.contrasena);
+    f.append("contrasena_lit", dataAdm.contrasena_lit);
+    f.append("usu_modificacion", dataAdm.id_adm);
     f.append("METHOD", "PUT");
     await axios
       .post(`https://bqef-bo.com/api/adm/contraadm.php`, f, {
-        params: { idb: data.id },
+        params: { idb: dataAdm.id },
       })
       .then((response) => {
-        setData(response);
+        setDataAdm(response);
         mostrarAlertaU();
         abrirCerrarModalContra();
+        peticionGetAdm();
       })
       .catch((error) => {
         console.log(error);
       });
   };
   useEffect(() => {
-    peticionGet();
+    peticionGetAdm();
   }, []);
   ////ALERTAS
   const mostrarAlertaU = () => {
@@ -162,9 +157,9 @@ function NavbarAdm(args) {
           <Nav className="ms-auto" navbar>
             {/* //REVISAR */}
             <NavbarText className="text-light">
-              {data.nombre}
+              {dataAdm.nombre}
               {"   "}
-              {data.nombre}
+              {dataAdm.apellido}
             </NavbarText>
             <UncontrolledDropdown nav direction="down">
               <DropdownToggle nav caret className="text-light">
@@ -208,7 +203,7 @@ function NavbarAdm(args) {
               className="form-control"
               name="contrasena_lit"
               onChange={handleChange}
-              value={data.contrasena_lit}
+              value={dataAdm.contrasena_lit}
             />
             <br />
             <label>Nueva Clave: </label>
@@ -218,7 +213,7 @@ function NavbarAdm(args) {
               className="form-control"
               name="contrasena"
               onChange={handleChange}
-              value={data.contrasena}
+              value={dataAdm.contrasena}
             />
             <br />
           </div>

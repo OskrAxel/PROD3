@@ -14,7 +14,6 @@ import "../Bec/bec.scss";
 import Swal from "sweetalert2";
 
 function Informe2() {
-  const [lista, setLista] = useState([]);
   const [descripcion, setDescripcion] = useState("");
   const [nom, setNom] = useState("");
   const [imagen, setImagen] = useState(null);
@@ -41,12 +40,28 @@ function Informe2() {
       });
   };
   /////Listado informes
-  async function getImagenes() {
-    const res = await axios.get("https://bqef-bo.com/api/inf/");
-    setLista(res.data);
-    setTablaUsuarios(res.data);
-    console.log(res.data);
-  }
+  const [lista, setLista] = useState({});
+  // async function getImagenes() {
+  //   const res = await axios.get("https://bqef-bo.com/api/inf/");
+
+  //   setLista(res.data);
+  //   console.log(res.data);
+  //   setTablaUsuarios(res.data);
+  //   console.log(res.data);
+  // }
+  /////
+  const getImagenes = async () => {
+    await axios
+      .get("https://bqef-bo.com/api/inf/")
+      .then((response) => {
+        console.log(response.data);
+        setLista(response.data);
+        setTablaUsuarios(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  };
   /////Cargar informes
   async function addImagen(e) {
     e.preventDefault();
@@ -212,11 +227,11 @@ function Informe2() {
             </tr>
           </thead>
           <tbody>
-            {lista.map((item, index) => (
+            {lista.map((item, n2) => (
               <tr className="text-center" key={item.id_doc}>
-                <td>{index + 1}</td>
+                <td>{n2 + 1}</td>
                 <td>{item.nom_doc}</td>
-                <td>{item.nom_usu}</td>
+                {/* <td>{item.nom_usu}</td> */}
                 <td>{item.f_cargado}</td>
                 <td>
                   <Button

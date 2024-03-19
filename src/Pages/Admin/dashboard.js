@@ -116,38 +116,52 @@ const Administrador = () => {
         console.log(error);
       });
   };
-  ////GET FECHA
   const [dataF, setDataF] = useState([]);
-
-  const peticionGetF = async () => {
-    var f = new FormData();
-    f.append("METHOD", "FEC");
-    await axios
-      .post("https://bqef-bo.com/api/adm/dashboard/", f)
-      .then((response) => {
-        //console.log(response.data);
-        setDataF(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-  ////GET FECHA INFORMES
   const [dataFI, setDataFI] = useState([]);
-
-  const peticionGetFI = async () => {
-    var f = new FormData();
-    f.append("METHOD", "FINF");
-    await axios
-      .post("https://bqef-bo.com/api/adm/dashboard/", f)
-      .then((response) => {
-        //console.log(response.data);
+  const [dataL, setDataL] = useState({});
+  // const [dataAdm, setDataAdm] = useState({});
+  useEffect(() => {
+    const peticionGetFI = async () => {
+      try {
+        const response = await axios.get(
+          "https://bqef-bo.com/api/adm/dash.php?METHOD=FINF"
+        );
+        console.log(response.data); // Imprime la respuesta en la consola
         setDataFI(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
+      } catch (error) {
+        console.error("Error fetching data: ", error);
+      }
+    };
+
+    ////
+    const peticionGetF = async () => {
+      try {
+        const response = await axios.get(
+          "https://bqef-bo.com/api/adm/dash.php?METHOD=FEC"
+        );
+        console.log(response.data); // Imprime la respuesta en la consola
+        setDataF(response.data);
+      } catch (error) {
+        console.error("Error fetching data: ", error);
+      }
+    };
+
+    ////
+    const peticionGetLog = async () => {
+      try {
+        const response = await axios.get(
+          "https://bqef-bo.com/api/adm/dash.php?METHOD=LOG"
+        );
+        console.log(response.data); // Imprime la respuesta en la consola
+        setDataL(response.data);
+      } catch (error) {
+        console.error("Error fetching data: ", error);
+      }
+    };
+    peticionGetFI();
+    peticionGetF();
+    peticionGetLog();
+  }, []);
   ////GET INFORMES
   const [dataI, setDataI] = useState([]);
 
@@ -164,32 +178,15 @@ const Administrador = () => {
         console.log(error);
       });
   };
-  ////GET LOG TABLA BECARIOS
-  const [dataL, setDataL] = useState([]);
-
-  const peticionGetLog = async () => {
-    var f = new FormData();
-    f.append("METHOD", "LOG");
-    await axios
-      .post("https://bqef-bo.com/api/adm/dashboard/log.php", f)
-      .then((response) => {
-        //console.log(response.data);
-        setDataL(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-  ////
   useEffect(() => {
     peticionGet1bec();
     peticionGetbecC();
     peticionGetB();
     peticionGetP();
-    peticionGetF();
+    // peticionGetF();
     peticionGetI();
-    peticionGetFI();
-    peticionGetLog();
+    // peticionGetFI();
+    // peticionGetLog();
   }, []);
   ////GRAFICO BARRAS
   ChartJS.register(
@@ -512,12 +509,15 @@ const Administrador = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {/* {dataL.map((userl, index) => (
-                        <tr className="text-center" key={userl.id_log}>
-                          <td>{index + 1}</td>
-                          <td>{userl.usuario_mod}</td>
-                          <td>{userl.fecha_hora}</td>
-                        </tr>
+                      {/* {dataL.map((usr, nu) => (
+                        <>
+                          <tr className="text-center" key={usr.id_l}>
+                            <td>{nu + 1}</td>
+                            <td>{usr.detalle}</td>
+                            <td>{usr.fechaA}</td>
+                            <td>{usr.usr_mod}</td>
+                          </tr>
+                        </>
                       ))} */}
                     </tbody>
                   </Table>
@@ -570,7 +570,7 @@ const Administrador = () => {
       </Modal>
 
       {/* Modal VER REPORTE INFORMES*/}
-      {/* <Modal isOpen={modalEliminar} size="xl">
+      <Modal isOpen={modalEliminar} size="xl">
         <ModalHeader
           className="text-center"
           style={{ color: "white", background: "rgba(18, 80, 61, .85)" }}>
@@ -600,7 +600,7 @@ const Administrador = () => {
               {dataF.map((itemF) => (
                 <>
                   <tr key={itemF.id_fech}></tr>
-                  {dataFI.map((item, index) => {
+                  {dataFI.map((item, n1) => {
                     const fechaActual = new Date(itemF.fecha);
                     const fechaDocumento = new Date(item.f_cargado);
                     const fnull = new Date(0);
@@ -627,9 +627,9 @@ const Administrador = () => {
                     }
 
                     return (
-                      <tr className="text-center" key={item.id}>
-                        <td>{index + 1}</td>
-                        <td>{item.responsable}</td>
+                      <tr className="text-center" key={item.id_doc}>
+                        <td>{n1 + 1}</td>
+                        <td>{item.id_bec}</td>
                         <td>{item.nom_doc}</td>
                         <td>{item.f_cargado}</td>
                         <td
@@ -653,7 +653,7 @@ const Administrador = () => {
             Cerrar
           </Button>
         </ModalFooter>
-      </Modal> */}
+      </Modal>
     </div>
   );
 };

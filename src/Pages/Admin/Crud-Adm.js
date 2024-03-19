@@ -47,7 +47,7 @@ function ListUserAdm() {
     await axios
       .get(`https://bqef-bo.com/api/adm/contraadm.php`, {
         params: {
-          id: localStorage.getItem("user"),
+          id: localStorage.getItem("iduser"),
         },
       })
       .then((response) => {
@@ -63,6 +63,7 @@ function ListUserAdm() {
     await axios
       .get(baseUrl)
       .then((response) => {
+        console.log(response.data);
         setDataP(response.data);
         setTablaUsuarios(response.data);
       })
@@ -75,16 +76,17 @@ function ListUserAdm() {
     var f = new FormData();
     f.append("nombre", usuarioSeleccionado.nombre);
     f.append("apellido", usuarioSeleccionado.apellido);
-    f.append("id_per", usuarioSeleccionado.id_per);
     f.append("email", usuarioSeleccionado.email);
     f.append("contrasena", usuarioSeleccionado.contrasena);
     f.append("celular", usuarioSeleccionado.celular);
+    f.append("id_per", usuarioSeleccionado.id_per);
     f.append("usu_creacion", dataAdm.id_adm);
     f.append("METHOD", "POST");
     await axios
       .post(baseUrl, f)
       .then((response) => {
         setDataP(dataP.concat(response.data));
+        console.log(response.data);
         abrirCerrarModalInsertar();
         mostrarAlertaN();
       })
@@ -100,6 +102,7 @@ function ListUserAdm() {
     f.append("email", usuarioSeleccionado.email);
     f.append("contrasena", usuarioSeleccionado.contrasena);
     f.append("celular", usuarioSeleccionado.celular);
+    f.append("id_per", usuarioSeleccionado.id_per);
     f.append("usu_modificacion", dataAdm.id_adm);
     f.append("METHOD", "PUT");
     await axios
@@ -116,6 +119,7 @@ function ListUserAdm() {
           }
         });
         setDataP(dataNueva);
+        console.log(response.data);
         abrirCerrarModalEditar();
         mostrarAlertaU();
       })
@@ -134,6 +138,7 @@ function ListUserAdm() {
         setDataP(
           dataP.filter((Usuario) => Usuario.id !== usuarioSeleccionado.id)
         );
+        console.log(response.data);
         abrirCerrarModalEliminar();
         mostrarAlertaD();
       })
