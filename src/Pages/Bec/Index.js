@@ -24,7 +24,7 @@ function Becario() {
               <b>Por favor haga clic en el botón a continuación</b>
             </p>
           </CardText>
-          <Button id="but" href="/RegComp">
+          <Button id="but" href="/Becario/regcomp">
             Continuar registro
           </Button>
         </Card>

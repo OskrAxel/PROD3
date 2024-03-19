@@ -27,13 +27,6 @@ import Swal from "sweetalert2";
 
 function NavbarBec(args) {
   ////
-  const [data, setData] = useState({
-    id: "",
-    contrasena: "",
-    contrasena_lit: "",
-    nombre: "",
-    apellido: "",
-  });
   const [modalContra, setModalContra] = useState(false);
   const abrirCerrarModalContra = () => {
     setModalContra(!modalContra);
@@ -46,11 +39,11 @@ function NavbarBec(args) {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setData((prevState) => ({
+    setDataPer((prevState) => ({
       ...prevState,
       [name]: value,
     }));
-    console.log(data);
+    console.log(dataPer);
   };
   ////Mostrar fecha
   const [usuarioSeleccionado, setusuarioSeleccionado] = useState({
@@ -66,25 +59,22 @@ function NavbarBec(args) {
     }));
     console.log(usuarioSeleccionado);
   };
-  /////Mostrar contraseña
+  /////Listar datos personal administrativo
+  const [dataPer, setDataPer] = useState({});
   const peticionGetContraseña = async () => {
     await axios
       .get(`https://bqef-bo.com/api/per/contraper.php`, {
         params: {
-          id: localStorage.getItem("user"),
+          id: localStorage.getItem("iduser"),
         },
       })
       .then((response) => {
         console.log(response.data);
-        setData(response.data);
+        setDataPer(response.data);
       })
       .catch((error) => {
         console.log(error);
       });
-  };
-  ////
-  const act = () => {
-    window.location.reload();
   };
   ////
   const naviget = useNavigate();
@@ -101,15 +91,15 @@ function NavbarBec(args) {
   ////Modificar contraseña Personal Administrativo
   const peticionPutContra = async () => {
     var f = new FormData();
-    f.append("contrasena", data.contrasena);
-    f.append("contrasena_lit", data.contrasena_lit);
+    f.append("contrasena", dataPer.contrasena);
+    f.append("contrasena_lit", dataPer.contrasena_lit);
     f.append("METHOD", "PUT");
     await axios
       .post(`https://bqef-bo.com/api/per/contraper.php`, f, {
-        params: { idb: data.id },
+        params: { idb: dataPer.id },
       })
       .then((response) => {
-        setData(response);
+        setDataPer(response);
         peticionGetContraseña();
         mostrarAlertaU();
         abrirCerrarModalContra();
@@ -141,7 +131,7 @@ function NavbarBec(args) {
     console.log(res.data);
     mostrarAlertaFec();
     abrirCerrarModalFecha();
-    act();
+    peticionGetFecha();
   }
   ////
   useEffect(() => {
@@ -187,9 +177,9 @@ function NavbarBec(args) {
           <Nav className="ms-auto" navbar>
             {/* //REVISAR */}
             <NavbarText className="text-light">
-              {data.nombre}
+              {dataPer.nombre}
               {"   "}
-              {data.apellido}
+              {dataPer.apellido}
             </NavbarText>
             <UncontrolledDropdown nav direction="down">
               <DropdownToggle nav caret className="text-light">
@@ -231,7 +221,7 @@ function NavbarBec(args) {
               className="form-control"
               name="contrasena_lit"
               onChange={handleChange}
-              value={data.contrasena_lit}
+              value={dataPer.contrasena_lit}
             />
             <br />
             <label>Nueva Clave: </label>
@@ -241,7 +231,7 @@ function NavbarBec(args) {
               className="form-control"
               name="contrasena"
               onChange={handleChange}
-              value={data.contrasena}
+              value={dataPer.contrasena}
             />
             <br />
           </div>

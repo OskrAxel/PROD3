@@ -527,40 +527,40 @@ function Horarios3() {
             <PaginationLink href="/horarios2" previous />
           </PaginationItem>
           <PaginationItem>
-            <PaginationLink href="/horarios1">1</PaginationLink>
+            <PaginationLink href="/Becario/horarios1">1</PaginationLink>
           </PaginationItem>
           <PaginationItem>
-            <PaginationLink href="/horarios2">2</PaginationLink>
+            <PaginationLink href="/Becario/horarios2">2</PaginationLink>
           </PaginationItem>
           <PaginationItem active>
-            <PaginationLink href="/horarios3">3</PaginationLink>
+            <PaginationLink href="/Becario/horarios3">3</PaginationLink>
           </PaginationItem>
           <PaginationItem>
-            <PaginationLink href="/horarios4">4</PaginationLink>
+            <PaginationLink href="/Becario/horarios4">4</PaginationLink>
           </PaginationItem>
           <PaginationItem>
-            <PaginationLink href="/horarios5">5</PaginationLink>
+            <PaginationLink href="/Becario/horarios5">5</PaginationLink>
           </PaginationItem>
           <PaginationItem>
-            <PaginationLink href="/horarios6">6</PaginationLink>
+            <PaginationLink href="/Becario/horarios6">6</PaginationLink>
           </PaginationItem>
           <PaginationItem>
-            <PaginationLink href="/horarios7">7</PaginationLink>
+            <PaginationLink href="/Becario/horarios7">7</PaginationLink>
           </PaginationItem>
           <PaginationItem>
-            <PaginationLink href="/horarios8">8</PaginationLink>
+            <PaginationLink href="/Becario/horarios8">8</PaginationLink>
           </PaginationItem>
           <PaginationItem>
-            <PaginationLink href="/horarios9">9</PaginationLink>
+            <PaginationLink href="/Becario/horarios9">9</PaginationLink>
           </PaginationItem>
           <PaginationItem>
-            <PaginationLink href="/horarios10">10</PaginationLink>
+            <PaginationLink href="/Becario/horarios10">10</PaginationLink>
           </PaginationItem>
           <PaginationItem>
-            <PaginationLink href="/horarios4" next />
+            <PaginationLink href="/Becario/horarios4" next />
           </PaginationItem>
           <PaginationItem>
-            <PaginationLink href="/horarios10" last />
+            <PaginationLink href="/Becario/horarios10" last />
           </PaginationItem>
         </Pagination>
       </div>
