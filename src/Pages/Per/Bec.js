@@ -8,7 +8,6 @@ import { Link } from "react-router-dom";
 
 function ListBe() {
   const baseUrl = "https://bqef-bo.com/api/bec/";
-  const [data, setData] = useState([]);
   const [modalInsertar, setModalInsertar] = useState(false);
   const [modalEditar, setModalEditar] = useState(false);
   const [modalEliminar, setModalEliminar] = useState(false);
@@ -46,11 +45,13 @@ function ListBe() {
     setModalEliminar(!modalEliminar);
   };
   /////Listado usuarios becarios
+  const [dataB, setDataB] = useState({});
   const peticionGet = async () => {
     await axios
       .get(baseUrl)
       .then((response) => {
-        setData(response.data);
+        setDataB(response.data);
+        console.log(response.data);
         setTablaUsuarios(response.data);
       })
       .catch((error) => {
@@ -73,7 +74,7 @@ function ListBe() {
     await axios
       .post(baseUrl, f)
       .then((response) => {
-        setData(data.concat(response.data));
+        setDataB(dataB.concat(response.data));
         abrirCerrarModalInsertar();
       })
       .catch((error) => {
@@ -96,7 +97,7 @@ function ListBe() {
     await axios
       .post(baseUrl, f, { params: { id: usuarioSeleccionado.id } })
       .then((response) => {
-        var dataNueva = data;
+        var dataNueva = dataB;
         dataNueva.map((Usuario) => {
           if (Usuario.id === usuarioSeleccionado.id) {
             Usuario.nombre = usuarioSeleccionado.nombre;
@@ -110,7 +111,7 @@ function ListBe() {
             Usuario.nom_mad = usuarioSeleccionado.nom_mad;
           }
         });
-        setData(dataNueva);
+        setDataB(dataNueva);
         abrirCerrarModalEditar();
       })
       .catch((error) => {
@@ -124,8 +125,8 @@ function ListBe() {
     await axios
       .post(baseUrl, f, { params: { id: usuarioSeleccionado.id } })
       .then((response) => {
-        setData(
-          data.filter((Usuario) => Usuario.id !== usuarioSeleccionado.id)
+        setDataB(
+          dataB.filter((Usuario) => Usuario.id !== usuarioSeleccionado.id)
         );
         abrirCerrarModalEliminar();
       })
@@ -165,7 +166,7 @@ function ListBe() {
         return elemento;
       }
     });
-    setData(resultadosBusqueda);
+    setDataB(resultadosBusqueda);
   };
   var cont = 1;
   return (
@@ -213,15 +214,16 @@ function ListBe() {
             </tr>
           </thead>
           <tbody>
-            {usuarioSeleccionado.map((tem, index) => (
+            {dataB.map((tem, nu3) => (
               <tr className="text-center" key={tem.id}>
-                <td>{index + 1}</td>
+                <td>{nu3 + 1}</td>
                 <td>{tem.nombre}</td>
-                <td>{tem.apellido}</td>
+                {/* <td>{tem.apellido}</td> */}
                 <td>{tem.email}</td>
+                <td>{tem.celular}</td>
                 <td>{tem.carrera}</td>
                 <td>{tem.anio}</td>
-                <td>{tem.celular}</td>
+                
                 <td>{tem.ciudad}</td>
                 <td>{tem.direccion}</td>
                 <td>{tem.nom_pad}</td>

@@ -22,23 +22,18 @@ const CargaDoc = () => {
   const abrirCerrarModalInsertar = () => {
     setModalInsertar(!modalInsertar);
   };
-  /////
-  const [data, setData] = useState({
-    id: "",
-    contrasena: "",
-    contrasena_lit: "",
-  });
+  /////Listar datos personal administrativo
+  const [dataPer, setDataPer] = useState({});
   const peticionGet = async () => {
     await axios
       .get(`https://bqef-bo.com/api/per/contraper.php`, {
         params: {
-          id: localStorage.getItem("user"),
+          id: localStorage.getItem("iduser"),
         },
       })
       .then((response) => {
+        setDataPer(response.data);
         console.log(response.data);
-        setData(response.data);
-        setTablaUsuarios(response.data);
       })
       .catch((error) => {
         console.log(error);
@@ -66,6 +61,7 @@ const CargaDoc = () => {
     const res = await axios.get("https://bqef-bo.com/api/per/com/");
     setLista(res.data);
     console.log(res.data);
+    setTablaUsuarios(res.data);
   }
   ////Agregar comunicado
   async function addComunicado(e) {
@@ -74,7 +70,7 @@ const CargaDoc = () => {
     fd.append("archivo_com", comunicado);
     fd.append("detalle", detalle);
     fd.append("nom_doc", nom);
-    fd.append("nom_usu", data.nombre + " " + data.apellido);
+    fd.append("nom_usu", dataPer.nombre + " " + dataPer.apellido);
     const res = await axios.post("https://bqef-bo.com/api/per/com/", fd);
     console.log(res.data);
     mostrarAlertaN();
@@ -139,6 +135,10 @@ const CargaDoc = () => {
           .toString()
           .toLowerCase()
           .includes(terminoBusqueda.toLowerCase()) ||
+        elemento.detalle
+          .toString()
+          .toLowerCase()
+          .includes(terminoBusqueda.toLowerCase()) ||
         elemento.id_per
           .toString()
           .toLowerCase()
@@ -147,7 +147,7 @@ const CargaDoc = () => {
         return elemento;
       }
     });
-    setData(resultadosBusqueda);
+    setLista(resultadosBusqueda);
   };
   var cont = 1;
   ////ALERTAS
@@ -260,7 +260,7 @@ const CargaDoc = () => {
                 type="text"
                 className="form-control"
                 name="nom_usu"
-                value={data.nombre + " " + data.apellido}
+                value={dataPer.nombre + " " + dataPer.apellido}
                 // onChange={(e) => setNomusu(e.target.value)}
               />
               <br />

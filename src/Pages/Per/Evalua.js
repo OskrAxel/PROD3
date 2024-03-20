@@ -60,10 +60,10 @@ function Evalua() {
   const abrirCerrarModalEditar = () => {
     setModalEditar(!modalEditar);
   };
-
+////Listar datos becarios
   const peticionGet = async () => {
     await axios
-      .get("https://bqef-bo.com/api/bec")
+      .get(baseUrl)
       .then((response) => {
         setData(response.data);
         setTablaUsuarios(response.data);
@@ -72,10 +72,8 @@ function Evalua() {
         console.log(error);
       });
   };
-  const act = () => {
-    window.location.reload();
-  };
-
+  ////
+////Evaluacion becarios
   const peticionPut = async () => {
     var f = new FormData();
     f.append("p1", fram1);
@@ -85,13 +83,14 @@ function Evalua() {
     f.append("METHOD", "POST");
     await axios
       .post("https://bqef-bo.com/api/per/eva.php", f, {
-        params: { id: usuarioSeleccionado.id },
+        params: { id: usuarioSeleccionado.id_bec },
       })
       .then((response) => {
         setData(data.concat(response.data));
+        console.log(response.data);
+        peticionGet();
         mostrarAlertaEv();
         abrirCerrarModalEditar();
-        act();
       })
       .catch((error) => {
         console.log(error);
@@ -118,15 +117,15 @@ function Evalua() {
   const filtrar = (terminoBusqueda) => {
     var resultadosBusqueda = tablaUsuarios.filter((elemento) => {
       if (
-        elemento.nombre
-          .toString()
-          .toLowerCase()
-          .includes(terminoBusqueda.toLowerCase()) ||
-        elemento.apellido
+        elemento.id_bec
           .toString()
           .toLowerCase()
           .includes(terminoBusqueda.toLowerCase()) ||
         elemento.email
+          .toString()
+          .toLowerCase()
+          .includes(terminoBusqueda.toLowerCase()) ||
+        elemento.celular
           .toString()
           .toLowerCase()
           .includes(terminoBusqueda.toLowerCase())
@@ -135,8 +134,7 @@ function Evalua() {
       }
     });
     setData(resultadosBusqueda);
-  };
-  var cont = 1;
+  };;
   ////ALERTAS
   const mostrarAlertaEv = () => {
     Swal.fire({
@@ -179,7 +177,7 @@ function Evalua() {
           <thead>
             <tr className="text-center tra title-form">
               <th>#</th>
-              <th>Nombre Completo</th>
+              <th>ID Usuario</th>
               <th>Correo</th>
               <th>Telf/Cel</th>
               <th>Acciones</th>
@@ -189,11 +187,11 @@ function Evalua() {
             </tr>
           </thead>
           <tbody>
-            {data.map((Usuario) => (
+            {data.map((Usuario,num2) => (
               <tr className="text-center" key={Usuario.id}>
-                <td>{cont++}</td>
+                <td>{num2+1}</td>
                 <td>
-                  {Usuario.nombre} {Usuario.apellido}
+                  {Usuario.id_bec}
                 </td>
                 <td>{Usuario.email}</td>
                 <td>{Usuario.celular}</td>
@@ -222,7 +220,7 @@ function Evalua() {
           </ModalHeader>
           <ModalBody>
             <div className="form-group">
-              <label>Nombre Becario: </label>
+              <label>ID Becario: </label>
               <br />
               <input
                 disabled
@@ -231,9 +229,7 @@ function Evalua() {
                 name="nombre"
                 value={
                   usuarioSeleccionado &&
-                  usuarioSeleccionado.nombre +
-                    " " +
-                    usuarioSeleccionado.apellido
+                  usuarioSeleccionado.id_bec
                 }
               />
               <br />
