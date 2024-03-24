@@ -60,7 +60,7 @@ function LoginBec() {
       return;
     }
 
-    const url = `https://bqef-bo.com/api/login${userType}.php`;
+    const url = `http://localhost:80/api/login${userType}.php`;
     const headers = {
       Accept: "application/json",
       "Content-type": "application/json",

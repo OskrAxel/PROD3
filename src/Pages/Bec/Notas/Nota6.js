@@ -53,13 +53,10 @@ function Nota6() {
     }));
     console.log(data);
   };
-  // const act = () => {
-  //   window.location.reload();
-  // };
-  ///
+
   const peticionGet = async () => {
     await axios
-      .get(`https://bqef-bo.com/api/bec/nota6.php`, {
+      .get(`http://localhost:80/api/B/nota6.php`, {
         params: {
           id: localStorage.getItem("iduser"),
         },
@@ -93,7 +90,7 @@ function Nota6() {
     ///
     f.append("METHOD", "PUT");
     await axios
-      .post(`https://bqef-bo.com/api/bec/nota6.php`, f, {
+      .post(`http://localhost:80/api/B/nota6.php`, f, {
         params: { id: data.idBec },
       })
       .then((response) => {

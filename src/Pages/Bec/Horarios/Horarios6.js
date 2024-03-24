@@ -56,7 +56,6 @@ function Horarios6() {
     anio: "",
     anio_carr: "",
   });
-  // const iduser = localStorage.getItem("iduser");
   ///
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -69,7 +68,7 @@ function Horarios6() {
   ///
   const peticionGet = async () => {
     await axios
-      .get(`https://bqef-bo.com/api/bec/horario6.php`, {
+      .get(`http://localhost:80/api/B/hor6.php`, {
         params: {
           id: localStorage.getItem("iduser"),
         },
@@ -126,7 +125,7 @@ function Horarios6() {
     ///
     f.append("METHOD", "PUT");
     await axios
-      .post(`https://bqef-bo.com/api/bec/horario6.php`, f, {
+      .post(`http://localhost:80/api/B/hor6.php`, f, {
         params: { id: data.idBec },
       })
       .then((response) => {

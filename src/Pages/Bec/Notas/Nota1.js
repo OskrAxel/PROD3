@@ -59,7 +59,7 @@ function Nota1() {
   ///
   const peticionGet = async () => {
     await axios
-      .get(`https://bqef-bo.com/api/bec/nota1.php`, {
+      .get(`http://localhost:80/api/B/nota1.php`, {
         params: {
           id: localStorage.getItem("iduser"),
         },
@@ -93,7 +93,7 @@ function Nota1() {
     ///
     f.append("METHOD", "PUT");
     await axios
-      .post(`https://bqef-bo.com/api/bec/nota1.php`, f, {
+      .post(`http://localhost:80/api/B/nota1.php`, f, {
         params: { id: data.idBec },
       })
       .then((response) => {

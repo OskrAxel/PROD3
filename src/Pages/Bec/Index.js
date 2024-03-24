@@ -12,9 +12,10 @@ function Becario() {
           style={{
             width: "50rem",
             background: "rgba(206, 207, 201, 1)",
-          }}
-        >
-          <CardTitle>Nota:</CardTitle>
+          }}>
+          <CardTitle>
+            <b>Nota:</b>
+          </CardTitle>
           <CardText>
             <p>
               Bienvenido: En caso de que haya sido aceptado para recibir y

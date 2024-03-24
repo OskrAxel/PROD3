@@ -32,7 +32,7 @@ function RegComp() {
   ///Mostrar Datos Becario
   const peticionGet = async () => {
     await axios
-      .get(`https://bqef-bo.com/api/bec/bec.php`, {
+      .get(`http://localhost:80/api/B/regB.php`, {
         params: {
           id: localStorage.getItem("iduser"),
         },
@@ -44,9 +44,6 @@ function RegComp() {
       .catch((error) => {
         console.log(error);
       });
-  };
-  const act = () => {
-    window.location.reload();
   };
   const peticionPut = async () => {
     var f = new FormData();
@@ -63,14 +60,14 @@ function RegComp() {
     f.append("nom_mad", data.nom_mad);
     f.append("METHOD", "PUT");
     await axios
-      .post(`https://bqef-bo.com/api/bec/bec.php`, f, {
+      .post(`http://localhost:80/api/B/regB.php`, f, {
         params: { id: data.id },
       })
       .then((response) => {
         setData(response.data);
         // // console.log(response.data);
         mostrarAlertaU();
-        act();
+        peticionGet();
       })
       .catch((error) => {
         console.log(error);

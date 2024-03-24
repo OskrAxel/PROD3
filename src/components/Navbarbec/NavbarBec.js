@@ -59,7 +59,7 @@ function NavbarBec(args) {
   ////CONTRASEÑA
   const peticionGet = async () => {
     await axios
-      .get(`https://bqef-bo.com/api/bec/contrabec.php`, {
+      .get(`http://localhost:80/api/B/contrabec.php`, {
         params: {
           id: localStorage.getItem("iduser"),
         },
@@ -80,15 +80,11 @@ function NavbarBec(args) {
     naviget("/");
   }
   const iduser = localStorage.getItem("iduser");
-
   const [isOpen, setIsOpen] = useState(false);
-
   const toggle = () => setIsOpen(!isOpen);
-  ////
-  // const [descripcion, setDescripcion] = useState("");
   const [nom, setNom] = useState("");
   const [imagen, setImagen] = useState(null);
-  ////CARGAR ARCHIVO
+  ////CARGAR INFORMES
   async function addImagen(e) {
     e.preventDefault();
     let fd = new FormData();
@@ -97,10 +93,11 @@ function NavbarBec(args) {
     fd.append("nom_usu", data.nombre + " " + data.apellido);
     fd.append("nom_doc", nom);
     fd.append("usu_creacion", data.id_bec);
-    const res = await axios.post("https://bqef-bo.com/api/inf/", fd);
+    const res = await axios.post("http://localhost:80/api/B/archIB.php", fd);
     console.log(res.data);
     abrirCerrarModalInsertar();
     mostrarAlertaC();
+    peticionGet();
   }
   const [modalInsertar, setModalInsertar] = useState(false);
   const abrirCerrarModalInsertar = () => {
@@ -114,7 +111,7 @@ function NavbarBec(args) {
     f.append("contrasena_lit", data.contrasena_lit);
     f.append("METHOD", "PUT");
     await axios
-      .post(`https://bqef-bo.com/api/bec/contrabec.php`, f, {
+      .post(`http://localhost:80/api/B/contrabec.php`, f, {
         params: { idb: data.id },
       })
       .then((response) => {
@@ -139,7 +136,7 @@ function NavbarBec(args) {
   ////MOSTRAR IMAGEN DE PERFIL
   const getImagenes = async () => {
     await axios
-      .get(`https://bqef-bo.com/api/bec/img/index.php`, {
+      .get(`http://localhost:80/api/B/imgPB.php`, {
         params: {
           id: localStorage.getItem("iduser"),
         },
@@ -147,6 +144,7 @@ function NavbarBec(args) {
       .then((response) => {
         console.log(response.data);
         setLista(response.data);
+        peticionGet();
       })
       .catch((error) => {
         console.log(error);
@@ -160,7 +158,7 @@ function NavbarBec(args) {
     f.append("archivo_foto", imagenP);
     f.append("METHOD", "PUT");
     await axios
-      .post(`https://bqef-bo.com/api/bec/foto.php`, f, {
+      .post(`http://localhost:80/api/B/fotB.php`, f, {
         params: { id: data.id },
       })
       .then((response) => {
@@ -169,6 +167,7 @@ function NavbarBec(args) {
         abrirCerrarModalFoto();
         mostrarAlertaF();
         getImagenes();
+        peticionGet();
       })
       .catch((error) => {
         console.log(error);
@@ -304,7 +303,6 @@ function NavbarBec(args) {
               className="form-control"
               name="nom_usu"
               value={data.nombre + " " + data.apellido}
-              // onChange={(e) => setDescripcion(e.target.value)}
             />
             <br />
             <label>ID Usuario: </label>
@@ -315,7 +313,6 @@ function NavbarBec(args) {
               className="form-control"
               name="id_bec"
               value={data.id_bec}
-              // onChange={(e) => setDescripcion(e.target.value)}
             />
             <br />
             <label>Informe personal: </label>
