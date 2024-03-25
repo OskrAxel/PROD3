@@ -63,7 +63,7 @@ function NavbarBec(args) {
   const [dataPer, setDataPer] = useState({});
   const peticionGetContraseña = async () => {
     await axios
-      .get(`https://bqef-bo.com/api/per/contraper.php`, {
+      .get(`http://localhost:80/api/P/contraper.php`, {
         params: {
           id: localStorage.getItem("iduser"),
         },
@@ -95,7 +95,7 @@ function NavbarBec(args) {
     f.append("contrasena_lit", dataPer.contrasena_lit);
     f.append("METHOD", "PUT");
     await axios
-      .post(`https://bqef-bo.com/api/per/contraper.php`, f, {
+      .post(`http://localhost:80/api/P/contraper.php`, f, {
         params: { idb: dataPer.id },
       })
       .then((response) => {
@@ -112,7 +112,7 @@ function NavbarBec(args) {
   const [lista, setLista] = useState([]);
   const peticionGetFecha = async () => {
     await axios
-      .get(`https://bqef-bo.com/api/per/fe/`)
+      .get(`http://localhost:80/api/P/fecIP.php`)
       .then((response) => {
         console.log(response.data);
         setusuarioSeleccionado(response.data);
@@ -127,7 +127,7 @@ function NavbarBec(args) {
     e.preventDefault();
     let fd = new FormData();
     fd.append("fecha", usuarioSeleccionado.fecha);
-    const res = await axios.post("https://bqef-bo.com/api/per/fe/", fd);
+    const res = await axios.post("http://localhost:80/api/P/fecIP.php", fd);
     console.log(res.data);
     mostrarAlertaFec();
     abrirCerrarModalFecha();
@@ -195,7 +195,9 @@ function NavbarBec(args) {
                 <DropdownItem onClick={() => abrirCerrarModalFecha()}>
                   Fecha Entrega
                 </DropdownItem>
-                <DropdownItem>Sobre Nosotros...</DropdownItem>
+                <DropdownItem href="http://www.bqef.org/" target="_blank">
+                  Sobre Nosotros...
+                </DropdownItem>
                 <DropdownItem divider />
                 <DropdownItem onClick={() => abrirCerrarModalContra()}>
                   Cambiar Contraseña

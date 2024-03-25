@@ -20,8 +20,7 @@ import { Link } from "react-router-dom";
 import Swal from "sweetalert2";
 
 function Evalua() {
-  const baseUrl = "https://bqef-bo.com/api/bec/";
-  const [data, setData] = useState([]);
+  const baseUrl = `http://localhost:80/api/P/becE.php`;
   const [modalEditar, setModalEditar] = useState(false);
   const [usuarioSeleccionado, setusuarioSeleccionado] = useState({
     id: "",
@@ -60,20 +59,22 @@ function Evalua() {
   const abrirCerrarModalEditar = () => {
     setModalEditar(!modalEditar);
   };
-////Listar datos becarios
+  ////Listar datos becarios
+  const [dataBE, setDataBE] = useState([]);
+
   const peticionGet = async () => {
     await axios
       .get(baseUrl)
       .then((response) => {
-        setData(response.data);
+        console.log(response.data);
+        setDataBE(response.data);
         setTablaUsuarios(response.data);
       })
       .catch((error) => {
         console.log(error);
       });
   };
-  ////
-////Evaluacion becarios
+  ////Evaluacion becarios
   const peticionPut = async () => {
     var f = new FormData();
     f.append("p1", fram1);
@@ -82,11 +83,11 @@ function Evalua() {
     f.append("p4", fram4);
     f.append("METHOD", "POST");
     await axios
-      .post("https://bqef-bo.com/api/per/eva.php", f, {
+      .post("http://localhost:80/api/P/evaB.php", f, {
         params: { id: usuarioSeleccionado.id_bec },
       })
       .then((response) => {
-        setData(data.concat(response.data));
+        setDataBE(dataBE.concat(response.data));
         console.log(response.data);
         peticionGet();
         mostrarAlertaEv();
@@ -117,7 +118,11 @@ function Evalua() {
   const filtrar = (terminoBusqueda) => {
     var resultadosBusqueda = tablaUsuarios.filter((elemento) => {
       if (
-        elemento.id_bec
+        elemento.nombre
+          .toString()
+          .toLowerCase()
+          .includes(terminoBusqueda.toLowerCase()) ||
+        elemento.apellido
           .toString()
           .toLowerCase()
           .includes(terminoBusqueda.toLowerCase()) ||
@@ -128,13 +133,17 @@ function Evalua() {
         elemento.celular
           .toString()
           .toLowerCase()
+          .includes(terminoBusqueda.toLowerCase()) ||
+        elemento.nota_eva
+          .toString()
+          .toLowerCase()
           .includes(terminoBusqueda.toLowerCase())
       ) {
         return elemento;
       }
     });
-    setData(resultadosBusqueda);
-  };;
+    setDataBE(resultadosBusqueda);
+  };
   ////ALERTAS
   const mostrarAlertaEv = () => {
     Swal.fire({
@@ -177,7 +186,7 @@ function Evalua() {
           <thead>
             <tr className="text-center tra title-form">
               <th>#</th>
-              <th>ID Usuario</th>
+              <th>Nombre Usuario</th>
               <th>Correo</th>
               <th>Telf/Cel</th>
               <th>Acciones</th>
@@ -187,26 +196,26 @@ function Evalua() {
             </tr>
           </thead>
           <tbody>
-            {data.map((Usuario,num2) => (
-              <tr className="text-center" key={Usuario.id}>
-                <td>{num2+1}</td>
+            {dataBE.map((item, num2) => (
+              <tr className="text-center" key={item.id}>
+                <td>{num2 + 1}</td>
                 <td>
-                  {Usuario.id_bec}
+                  {item.nombre} {item.apellido}
                 </td>
-                <td>{Usuario.email}</td>
-                <td>{Usuario.celular}</td>
+                <td>{item.email}</td>
+                <td>{item.celular}</td>
                 <td>
                   <Button
                     className="btn btn-secondary"
-                    onClick={() => seleccionarUsuario(Usuario)}>
+                    onClick={() => seleccionarUsuario(item)}>
                     <FaIcons.FaClipboardCheck />
                     &nbsp;EVALUAR
                   </Button>
                 </td>
-                <td>{Usuario.not_sist}</td>
-                <td>{Usuario.nota_eva}</td>
+                <td>{item.not_sist}</td>
+                <td>{item.nota_eva}</td>
                 <td>
-                  <strong>{Usuario.nota_eva}</strong>
+                  <strong>{item.nota_eva}</strong>
                 </td>
               </tr>
             ))}
@@ -214,10 +223,7 @@ function Evalua() {
         </Table>
 
         <Modal isOpen={modalEditar}>
-          <ModalHeader
-            style={{ color: "white", background: "rgba(18, 80, 61, .85)" }}>
-            Evaluar Becario
-          </ModalHeader>
+          <ModalHeader className="header_mo">Evaluar Becario</ModalHeader>
           <ModalBody>
             <div className="form-group">
               <label>ID Becario: </label>
@@ -227,10 +233,7 @@ function Evalua() {
                 type="text"
                 className="form-control"
                 name="nombre"
-                value={
-                  usuarioSeleccionado &&
-                  usuarioSeleccionado.id_bec
-                }
+                value={usuarioSeleccionado && usuarioSeleccionado.id_bec}
               />
               <br />
               <div>
@@ -416,15 +419,16 @@ function Evalua() {
             </div>
           </ModalBody>
           <ModalFooter>
-            <button className="btn btn-success" onClick={() => peticionPut()}>
+            <Button color="success" size="lg" onClick={() => peticionPut()}>
               GUARDAR
-            </button>
+            </Button>
             {"   "}
-            <button
-              className="btn btn-danger"
+            <Button
+              color="danger"
+              size="lg"
               onClick={() => abrirCerrarModalEditar()}>
               Cancelar
-            </button>
+            </Button>
           </ModalFooter>
         </Modal>
       </div>

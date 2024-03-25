@@ -16,7 +16,6 @@ function Regper() {
     institucion: "",
     anio_inicio: "",
   });
-  const id = 1; ////revisar para GET
   ///
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -29,7 +28,11 @@ function Regper() {
   ///
   const peticionGet = async () => {
     await axios
-      .get(`https://bqef-bo.com/api/per/per.php?id=${id}`)
+      .get(`http://localhost:80/api/P/regP.php`, {
+        params: {
+          id: localStorage.getItem("iduser"),
+        },
+      })
       .then((response) => {
         console.log(response.data);
         setData(response.data);
@@ -49,7 +52,7 @@ function Regper() {
     f.append("email", data.email);
     f.append("METHOD", "PUT");
     await axios
-      .post(`https://bqef-bo.com/api/per/per.php`, f, {
+      .post(`http://localhost:80/api/P/regP.php`, f, {
         params: { id: data.id },
       })
       .then((response) => {

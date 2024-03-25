@@ -6,28 +6,28 @@ import "../Bec/bec.scss";
 import { Link } from "react-router-dom";
 
 function ListPat() {
-  const baseUrl = "https://bqef-bo.com/api/pat/";
-  const [data, setData] = useState([]);
-
-  const peticionGet = async () => {
-    await axios
-      .get(baseUrl)
-      .then((response) => {
-        setData(response.data);
-        setTablaUsuarios(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
+  const baseUrl = `http://localhost:80/api/P/cruP.php`;
+  const [dataP, setDataP] = useState([]);
 
   useEffect(() => {
+    const peticionGet = async () => {
+      await axios
+        .get(baseUrl)
+        .then((response) => {
+          console.log(response.data);
+          setDataP(response.data);
+          setTablaUsuarios(response.data);
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+    };
     peticionGet();
   }, []);
+
   ////BARRA BUSQUEDA
   const [busqueda, setBusqueda] = useState("");
   const [tablaUsuarios, setTablaUsuarios] = useState([]);
-  // const [usuarios, setUsuarios] = useState([]);
 
   const handleChangeB = (e) => {
     setBusqueda(e.target.value);
@@ -41,7 +41,15 @@ function ListPat() {
           .toString()
           .toLowerCase()
           .includes(terminoBusqueda.toLowerCase()) ||
+        elemento.pais
+          .toString()
+          .toLowerCase()
+          .includes(terminoBusqueda.toLowerCase()) ||
         elemento.email
+          .toString()
+          .toLowerCase()
+          .includes(terminoBusqueda.toLowerCase()) ||
+        elemento.celular
           .toString()
           .toLowerCase()
           .includes(terminoBusqueda.toLowerCase()) ||
@@ -53,9 +61,8 @@ function ListPat() {
         return elemento;
       }
     });
-    setData(resultadosBusqueda);
+    setDataP(resultadosBusqueda);
   };
-  var cont = 1;
   return (
     <div id="main_content">
       <div className="tra">
@@ -97,15 +104,15 @@ function ListPat() {
             </tr>
           </thead>
           <tbody>
-            {data.map((Usuario) => (
-              <tr className="text-center" key={Usuario.id}>
-                <td>{cont++}</td>
-                <td>{Usuario.nombre}</td>
-                <td>{Usuario.pais}</td>
-                <td>{Usuario.email}</td>
-                <td>{Usuario.direccion}</td>
-                <td>{Usuario.celular}</td>
-                <td>{Usuario.institucion}</td>
+            {dataP.map((item, p1) => (
+              <tr className="text-center" key={item.id}>
+                <td>{p1 + 1}</td>
+                <td>{item.nombre}</td>
+                <td>{item.pais}</td>
+                <td>{item.email}</td>
+                <td>{item.direccion}</td>
+                <td>{item.celular}</td>
+                <td>{item.institucion}</td>
               </tr>
             ))}
           </tbody>
