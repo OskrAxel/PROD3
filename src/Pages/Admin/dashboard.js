@@ -30,20 +30,17 @@ import { Bar, Doughnut } from "react-chartjs-2";
 import axios from "axios";
 import * as FaIcons from "react-icons/fa";
 import { Link } from "react-router-dom";
-//
 
 const Administrador = () => {
   ////GET BECARIOS AÑOS
   const [anio, setAnio] = useState([]);
   const [anioB, setAnioB] = useState([]);
-
+  ///Listar años becarios
   const peticionGet1bec = async () => {
-    var f = new FormData();
-    f.append("METHOD", "1BEC");
     await axios
-      .post("https://bqef-bo.com/api/adm/dashboard/", f)
+      .get(`http://localhost:80/api/A/anioAB.php`)
       .then((response) => {
-        //console.log(response.data);
+        console.log(response.data);
         var respuesta = response.data;
         var auxAnio = [],
           auxAnioB = [];
@@ -58,18 +55,15 @@ const Administrador = () => {
         console.log(error);
       });
   };
-
-  ////GET BECARIOS CIUDADES
+  ////Listar region becarios
   const [ciudad, setCiudad] = useState([]);
   const [region, setRegion] = useState([]);
 
   const peticionGetbecC = async () => {
-    var f = new FormData();
-    f.append("METHOD", "CIUBEC");
     await axios
-      .post("https://bqef-bo.com/api/adm/dashboard/", f)
+      .get(`http://localhost:80/api/A/ciuCB.php`)
       .then((response) => {
-        //console.log(response.data);
+        console.log(response.data);
         var respuesta = response.data;
         var auxCiu = [],
           auxReg = [];
@@ -84,17 +78,14 @@ const Administrador = () => {
         console.log(error);
       });
   };
-
-  ////GET BECARIOS
+  ////Listar becarios
   const [dataB, setDataB] = useState([]);
 
   const peticionGetB = async () => {
-    var f = new FormData();
-    f.append("METHOD", "BEC");
     await axios
-      .post("https://bqef-bo.com/api/adm/dashboard/", f)
+      .get(`http://localhost:80/api/A/dashBE.php`)
       .then((response) => {
-        //console.log(response.data);
+        console.log(response.data);
         setDataB(response.data);
       })
       .catch((error) => {
@@ -104,12 +95,10 @@ const Administrador = () => {
   ////GET PERSONAL
   const [dataP, setDataP] = useState([]);
   const peticionGetP = async () => {
-    var f = new FormData();
-    f.append("METHOD", "PER");
     await axios
-      .post("https://bqef-bo.com/api/adm/dashboard/", f)
+      .get(`http://localhost:80/api/A/dashPER.php`)
       .then((response) => {
-        //console.log(response.data);
+        console.log(response.data);
         setDataP(response.data);
       })
       .catch((error) => {
@@ -119,13 +108,11 @@ const Administrador = () => {
   const [dataF, setDataF] = useState([]);
   const [dataFI, setDataFI] = useState([]);
   const [dataL, setDataL] = useState({});
-  // const [dataAdm, setDataAdm] = useState({});
+  ///Mostrar fecha cargado informe
   useEffect(() => {
     const peticionGetFI = async () => {
       try {
-        const response = await axios.get(
-          "https://bqef-bo.com/api/adm/dash.php?METHOD=FINF"
-        );
+        const response = await axios.get(`http://localhost:80/api/A/fecEI.php`);
         console.log(response.data); // Imprime la respuesta en la consola
         setDataFI(response.data);
       } catch (error) {
@@ -133,12 +120,10 @@ const Administrador = () => {
       }
     };
 
-    ////
+    ////Mostrar Fecha Entrega Informe
     const peticionGetF = async () => {
       try {
-        const response = await axios.get(
-          "https://bqef-bo.com/api/adm/dash.php?METHOD=FEC"
-        );
+        const response = await axios.get(`http://localhost:80/api/A/fecEP.php`);
         console.log(response.data); // Imprime la respuesta en la consola
         setDataF(response.data);
       } catch (error) {
@@ -146,12 +131,10 @@ const Administrador = () => {
       }
     };
 
-    ////
+    ////Listar Logs de eventos
     const peticionGetLog = async () => {
       try {
-        const response = await axios.get(
-          "https://bqef-bo.com/api/adm/dash.php?METHOD=LOG"
-        );
+        const response = await axios.get(`http://localhost:80/api/A/logLM.php`);
         console.log(response.data); // Imprime la respuesta en la consola
         setDataL(response.data);
       } catch (error) {
@@ -162,16 +145,13 @@ const Administrador = () => {
     peticionGetF();
     peticionGetLog();
   }, []);
-  ////GET INFORMES
+  ////Listar informes entregados
   const [dataI, setDataI] = useState([]);
-
   const peticionGetI = async () => {
-    var f = new FormData();
-    f.append("METHOD", "INF");
     await axios
-      .post("https://bqef-bo.com/api/adm/dashboard/", f)
+      .get(`http://localhost:80/api/A/dashINF.php`)
       .then((response) => {
-        //console.log(response.data);
+        console.log(response.data);
         setDataI(response.data);
       })
       .catch((error) => {
@@ -442,7 +422,7 @@ const Administrador = () => {
                 <CardText>
                   {dataF.map((item) => (
                     <b key={item.id_fech} style={{ color: "rgb(33 33 185)" }}>
-                      {item.fecha}
+                      {item.fech_lit}
                     </b>
                   ))}
                 </CardText>
@@ -513,9 +493,9 @@ const Administrador = () => {
                         <>
                           <tr className="text-center" key={usr.id_l}>
                             <td>{nu + 1}</td>
-                            <td>{usr.detalle}</td>
-                            <td>{usr.fechaA}</td>
                             <td>{usr.usr_mod}</td>
+                            <td>{usr.detalle}</td>
+                            <td>{usr.FechaA}</td>
                           </tr>
                         </>
                       ))} */}
@@ -571,11 +551,7 @@ const Administrador = () => {
 
       {/* Modal VER REPORTE INFORMES*/}
       <Modal isOpen={modalEliminar} size="xl">
-        <ModalHeader
-          className="text-center"
-          style={{ color: "white", background: "rgba(18, 80, 61, .85)" }}>
-          Estado Informes
-        </ModalHeader>
+        <ModalHeader className="header_mo">Estado Informes</ModalHeader>
         <div id="subt">
           <Link
             to={"https://bqef-bo.com/api/PDF/reporte_pdf_Informes.php"}

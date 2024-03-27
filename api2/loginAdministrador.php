@@ -2,8 +2,8 @@
     header("Access-Control-Allow-Origin: *");
     header("Access-Control-Allow-Methods: GET, POST");
     header("Access-Control-Allow-Headers: Content-Type");
- 
-$conn = new mysqli("localhost","bqefbo_root","@lcides123$","bqefbo_bqef_2");
+    
+include './DB/BD.php';
 
 if(mysqli_connect_error()){
         echo mysqli_connect_error();
