@@ -124,15 +124,9 @@ function NavbarBec(args) {
         console.log(error);
       });
   };
-  useEffect(() => {
-    peticionGet();
-  }, []);
+
   ////MOSTRAR IMAGEN
   const [lista, setLista] = useState([]);
-
-  useEffect(() => {
-    getImagenes();
-  }, []);
   ////MOSTRAR IMAGEN DE PERFIL
   const getImagenes = async () => {
     await axios
@@ -150,6 +144,9 @@ function NavbarBec(args) {
         console.log(error);
       });
   };
+  useEffect(() => {
+    getImagenes();
+  });
   ////CAMBIAR IMAGEN PERFIL
   const [imagenP, setImagenP] = useState(null);
 
@@ -173,6 +170,9 @@ function NavbarBec(args) {
         console.log(error);
       });
   };
+  useEffect(() => {
+    peticionGet();
+  }, []);
   ////ALERTAS
   const mostrarAlertaC = () => {
     Swal.fire({
@@ -225,7 +225,8 @@ function NavbarBec(args) {
                   marginTop: "5px",
                 }}
                 color="warning"
-                onClick={() => abrirCerrarModalInsertar()}>
+                onClick={() => abrirCerrarModalInsertar()}
+              >
                 <FaIcons.FaPlus /> ENVIAR INF
               </Button>
             </NavItem>
@@ -334,7 +335,8 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalInsertar()}>
+            onClick={() => abrirCerrarModalInsertar()}
+          >
             Cancelar
           </Button>
         </ModalFooter>
@@ -376,7 +378,8 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalContra()}>
+            onClick={() => abrirCerrarModalContra()}
+          >
             Cancelar
           </Button>
         </ModalFooter>
@@ -421,13 +424,15 @@ function NavbarBec(args) {
           <Button
             className="btn btn-success"
             size="lg"
-            onClick={() => peticionPuti()}>
+            onClick={() => peticionPuti()}
+          >
             Guardar
           </Button>
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalFoto()}>
+            onClick={() => abrirCerrarModalFoto()}
+          >
             Cancelar
           </Button>
         </ModalFooter>

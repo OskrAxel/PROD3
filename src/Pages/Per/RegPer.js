@@ -25,7 +25,8 @@ function Regper() {
     }));
     console.log(data);
   };
-  ///
+  ///Listar Datos Becarios
+
   const peticionGet = async () => {
     await axios
       .get(`http://localhost:80/api/P/regP.php`, {

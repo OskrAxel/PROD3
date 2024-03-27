@@ -31,6 +31,4 @@ if($method=="DELETE"){
     $json = $api->deleteImagen($id_doc);
     echo $json;
 }
-
-
 ?>

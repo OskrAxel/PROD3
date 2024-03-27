@@ -26,7 +26,7 @@ const CargaDoc = () => {
   const [dataPer, setDataPer] = useState({});
   const peticionGet = async () => {
     await axios
-      .get(`https://bqef-bo.com/api/per/contraper.php`, {
+      .get(`http://localhost:80/api/P/contraper.php`, {
         params: {
           id: localStorage.getItem("iduser"),
         },
@@ -58,7 +58,7 @@ const CargaDoc = () => {
   }, []);
   ////Mostrar comunicados
   async function getComunicado() {
-    const res = await axios.get("https://bqef-bo.com/api/per/com/");
+    const res = await axios.get("http://localhost:80/api/P/comCP.php");
     setLista(res.data);
     console.log(res.data);
     setTablaUsuarios(res.data);
@@ -71,7 +71,7 @@ const CargaDoc = () => {
     fd.append("detalle", detalle);
     fd.append("nom_doc", nom);
     fd.append("nom_usu", dataPer.nombre + " " + dataPer.apellido);
-    const res = await axios.post("https://bqef-bo.com/api/per/com/", fd);
+    const res = await axios.post("http://localhost:80/api/P/comCP.php", fd);
     console.log(res.data);
     mostrarAlertaN();
     abrirCerrarModalInsertar();
@@ -85,7 +85,7 @@ const CargaDoc = () => {
   ////eliminar comunicado
   async function deleteComunicado(id_com) {
     const res = await axios.delete(
-      "https://bqef-bo.com/api/per/com/?id_com=" + id_com
+      "http://localhost:80/api/P/comCP.php?id_com=" + id_com
     );
     abrirCerrarModalEliminar();
     getComunicado();
@@ -129,24 +129,23 @@ const CargaDoc = () => {
   };
 
   const filtrar = (terminoBusqueda) => {
-    var resultadosBusqueda = tablaUsuarios.filter((elemento) => {
-      if (
-        elemento.nom_doc
-          .toString()
-          .toLowerCase()
-          .includes(terminoBusqueda.toLowerCase()) ||
-        elemento.detalle
-          .toString()
-          .toLowerCase()
-          .includes(terminoBusqueda.toLowerCase()) ||
-        elemento.id_per
-          .toString()
-          .toLowerCase()
-          .includes(terminoBusqueda.toLowerCase())
-      ) {
-        return elemento;
-      }
+    const resultadosBusqueda = tablaUsuarios.filter((elemento) => {
+      const nom_docMatch = elemento.nom_doc
+        .toString()
+        .toLowerCase()
+        .includes(terminoBusqueda.toLowerCase());
+      const detalleMatch = elemento.detalle
+        .toString()
+        .toLowerCase()
+        .includes(terminoBusqueda.toLowerCase());
+      const id_perMatch = elemento.id_per
+        .toString()
+        .toLowerCase()
+        .includes(terminoBusqueda.toLowerCase());
+
+      return nom_docMatch || detalleMatch || id_perMatch;
     });
+
     setLista(resultadosBusqueda);
   };
   var cont = 1;
@@ -178,7 +177,8 @@ const CargaDoc = () => {
         <div id="subt">
           <Link
             to={"https://bqef-bo.com/api/PDF/reporte_pdf_comunicados.php"}
-            target="_blank">
+            target="_blank"
+          >
             <Button color="primary" size="lg">
               <FaIcons.FaFileDownload /> Reporte
             </Button>
@@ -187,7 +187,8 @@ const CargaDoc = () => {
           <Button
             color="success"
             size="lg"
-            onClick={() => abrirCerrarModalInsertar()}>
+            onClick={() => abrirCerrarModalInsertar()}
+          >
             <FaIcons.FaPlus /> Añadir
           </Button>
         </div>
@@ -224,14 +225,16 @@ const CargaDoc = () => {
                 <td>
                   <Button
                     color="warning"
-                    onClick={() => seleccionarUsuario(item, "Editar")}>
+                    onClick={() => seleccionarUsuario(item, "Editar")}
+                  >
                     <FaIcons.FaRegEye />
                     &nbsp;&nbsp;Visualizar
                   </Button>
                   &nbsp;&nbsp;&nbsp;
                   <Button
                     color="danger"
-                    onClick={() => seleccionarUsuario(item, "Eliminar")}>
+                    onClick={() => seleccionarUsuario(item, "Eliminar")}
+                  >
                     Eliminar
                   </Button>
                 </td>
@@ -292,7 +295,8 @@ const CargaDoc = () => {
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalInsertar()}>
+              onClick={() => abrirCerrarModalInsertar()}
+            >
               Cancelar
             </Button>
           </ModalFooter>
@@ -308,13 +312,15 @@ const CargaDoc = () => {
             <Button
               color="success"
               size="lg"
-              onClick={() => deleteComunicado(usuarioSeleccionado.id_com)}>
+              onClick={() => deleteComunicado(usuarioSeleccionado.id_com)}
+            >
               Sí
             </Button>
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalEliminar()}>
+              onClick={() => abrirCerrarModalEliminar()}
+            >
               No
             </Button>
           </ModalFooter>
@@ -337,7 +343,8 @@ const CargaDoc = () => {
                     type="application/pdf"
                     alt="archivo_per"
                     width="400"
-                    height="600">
+                    height="600"
+                  >
                     <p>
                       Tu navegador no puede mostrar este archivo PDF. Puedes
                       descargarlo
@@ -346,7 +353,8 @@ const CargaDoc = () => {
                           "data:application/pdf;base64," +
                           usuarioSeleccionado.archivo_com
                         }
-                        download>
+                        download
+                      >
                         aquí
                       </a>
                       .
@@ -361,7 +369,8 @@ const CargaDoc = () => {
               style={{ float: "right" }}
               color="success"
               size="lg"
-              onClick={handleDescargarPdf}>
+              onClick={handleDescargarPdf}
+            >
               <FaIcons.FaDownload />
               Download
             </Button>

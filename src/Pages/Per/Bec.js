@@ -25,7 +25,7 @@ function ListBe() {
         });
     };
     peticionGet();
-  }, []);
+  });
 
   ////BARRA BUSQUEDA
   const [busqueda, setBusqueda] = useState("");
@@ -37,31 +37,15 @@ function ListBe() {
   };
 
   const filtrar = (terminoBusqueda) => {
+    const regex = new RegExp(terminoBusqueda, "i");
     var resultadosBusqueda = tablaUsuarios.filter((elemento) => {
-      if (
-        elemento.nombre
-          .toString()
-          .toLowerCase()
-          .includes(terminoBusqueda.toLowerCase()) ||
-        elemento.apellido
-          .toString()
-          .toLowerCase()
-          .includes(terminoBusqueda.toLowerCase()) ||
-        elemento.email
-          .toString()
-          .toLowerCase()
-          .includes(terminoBusqueda.toLowerCase()) ||
-        elemento.ciudad
-          .toString()
-          .toLowerCase()
-          .includes(terminoBusqueda.toLowerCase()) ||
-        elemento.celular
-          .toString()
-          .toLowerCase()
-          .includes(terminoBusqueda.toLowerCase())
-      ) {
-        return elemento;
-      }
+      return (
+        regex.test(elemento.nombre) ||
+        regex.test(elemento.apellido) ||
+        regex.test(elemento.email) ||
+        regex.test(elemento.ciudad) ||
+        regex.test(elemento.celular)
+      );
     });
     setDataB(resultadosBusqueda);
   };
@@ -74,7 +58,8 @@ function ListBe() {
         <div id="subt">
           <Link
             to={"https://bqef-bo.com/api/PDF/reporte_pdf_becarios.php"}
-            target="_blank">
+            target="_blank"
+          >
             <Button color="primary" size="lg">
               <FaIcons.FaFileDownload /> Reporte
             </Button>

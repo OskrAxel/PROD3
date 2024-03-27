@@ -116,8 +116,8 @@ function Evalua() {
   };
 
   const filtrar = (terminoBusqueda) => {
-    var resultadosBusqueda = tablaUsuarios.filter((elemento) => {
-      if (
+    var resultadosBusqueda = tablaUsuarios.filter(
+      (elemento) =>
         elemento.nombre
           .toString()
           .toLowerCase()
@@ -138,10 +138,7 @@ function Evalua() {
           .toString()
           .toLowerCase()
           .includes(terminoBusqueda.toLowerCase())
-      ) {
-        return elemento;
-      }
-    });
+    );
     setDataBE(resultadosBusqueda);
   };
   ////ALERTAS
@@ -163,7 +160,8 @@ function Evalua() {
         <div id="subt">
           <Link
             to={"https://bqef-bo.com/api/PDF/reporte_pdf_Evaluacion.php"}
-            target="_blank">
+            target="_blank"
+          >
             <Button color="primary" size="lg">
               <FaIcons.FaFileDownload /> Reporte
             </Button>
@@ -207,7 +205,8 @@ function Evalua() {
                 <td>
                   <Button
                     className="btn btn-secondary"
-                    onClick={() => seleccionarUsuario(item)}>
+                    onClick={() => seleccionarUsuario(item)}
+                  >
                     <FaIcons.FaClipboardCheck />
                     &nbsp;EVALUAR
                   </Button>
@@ -426,7 +425,8 @@ function Evalua() {
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalEditar()}>
+              onClick={() => abrirCerrarModalEditar()}
+            >
               Cancelar
             </Button>
           </ModalFooter>
