@@ -2,7 +2,16 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Style.scss";
 import * as FaIcons from "react-icons/fa";
-import { Button, InputGroup, InputGroupText, Input, Form } from "reactstrap";
+import {
+  Button,
+  InputGroup,
+  InputGroupText,
+  Input,
+  Form,
+  Col,
+  Row,
+  Container,
+} from "reactstrap";
 
 function LoginBec() {
   const navigate = useNavigate();
@@ -100,72 +109,74 @@ function LoginBec() {
   }
 
   return (
-    <>
-      <div id="form">
-        <div className="text-center">
-          <h1 className="im">
-            <FaIcons.FaUserCircle />
-          </h1>
-          <h2>INICIAR SESIÓN</h2>
-          <br />
-        </div>
-        <br />
-        <p>
-          {error !== "" ? (
-            <span className="error">{error}</span>
-          ) : (
-            <span className="success">{msg}</span>
-          )}
-        </p>
-        <InputGroup>
-          <InputGroupText>
-            <FaIcons.FaUserAlt style={{ color: "rgb(17, 119, 167)" }} />
-          </InputGroupText>
-          <Input
-            className="form-control"
-            type="text"
-            placeholder="Usuario"
-            value={iduser}
-            onChange={(e) => handleInputChange(e, "iduser")}
-          />
-        </InputGroup>
-        <br />
-        <InputGroup>
-          <InputGroupText>
-            <FaIcons.FaLock style={{ color: "rgb(17, 119, 167)" }} />
-          </InputGroupText>
-          <Input
-            className="form-control"
-            type="password"
-            placeholder="Contraseña"
-            value={pass}
-            onChange={(e) => handleInputChange(e, "pass")}
-          />
-        </InputGroup>
-        <br />
-        <Form>
-          <InputGroup>
-            <InputGroupText>
-              <FaIcons.FaUserTag style={{ color: "rgb(17, 119, 167)" }} />
-            </InputGroupText>
-            <select
-              className="form-select"
-              name="userType"
-              value={userType}
-              onChange={(e) => handleInputChange(e, "userType")}>
-              <option value="">Seleccione el tipo de usuario</option>
-              <option value="Becario">Becario</option>
-              <option value="Personal">Personal</option>
-              <option value="Administrador">Administrador</option>
-            </select>
-          </InputGroup>
-        </Form>
-        <br />
-        <Button className="bt" onClick={loginSubmit}>
-          INGRESAR
-        </Button>
-      </div>
-    </>
+    <Container className="text-center">
+      <Row>
+        <Col>
+          <div id="form">
+            <h1 className="im">
+              <FaIcons.FaUserCircle />
+            </h1>
+            <h2>INICIAR SESIÓN</h2>
+            <br />
+            <p>
+              {error !== "" ? (
+                <span className="error">{error}</span>
+              ) : (
+                <span className="success">{msg}</span>
+              )}
+            </p>
+            <InputGroup>
+              <InputGroupText>
+                <FaIcons.FaUserAlt style={{ color: "rgb(17, 119, 167)" }} />
+              </InputGroupText>
+              <Input
+                className="form-control"
+                type="text"
+                placeholder="Usuario"
+                value={iduser}
+                onChange={(e) => handleInputChange(e, "iduser")}
+              />
+            </InputGroup>
+            <br />
+            <InputGroup>
+              <InputGroupText>
+                <FaIcons.FaLock style={{ color: "rgb(17, 119, 167)" }} />
+              </InputGroupText>
+              <Input
+                className="form-control"
+                type="password"
+                placeholder="Contraseña"
+                value={pass}
+                onChange={(e) => handleInputChange(e, "pass")}
+              />
+            </InputGroup>
+            <br />
+            <Form>
+              <InputGroup>
+                <InputGroupText>
+                  <FaIcons.FaUserTag style={{ color: "rgb(17, 119, 167)" }} />
+                </InputGroupText>
+                <select
+                  className="form-select"
+                  name="userType"
+                  value={userType}
+                  onChange={(e) => handleInputChange(e, "userType")}
+                >
+                  <option value="">Seleccione el tipo de usuario</option>
+                  <option value="Becario">Becario</option>
+                  <option value="Personal">Personal</option>
+                  <option value="Administrador">Administrador</option>
+                </select>
+              </InputGroup>
+            </Form>
+            <br />
+            <Button className="bt" onClick={loginSubmit}>
+              INGRESAR
+            </Button>
+          </div>
+        </Col>
+      </Row>
+    </Container>
   );
 }
 
