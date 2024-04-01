@@ -38,7 +38,7 @@ const Administrador = () => {
   ///Listar años becarios
   const peticionGet1bec = async () => {
     await axios
-      .get(`http://localhost:80/api/A/anioAB.php`)
+      .get(`https://bqef-bo.com/api/A/anioAB.php`)
       .then((response) => {
         console.log(response.data);
         var respuesta = response.data;
@@ -61,7 +61,7 @@ const Administrador = () => {
 
   const peticionGetbecC = async () => {
     await axios
-      .get(`http://localhost:80/api/A/ciuCB.php`)
+      .get(`https://bqef-bo.com/api/A/ciuCB.php`)
       .then((response) => {
         console.log(response.data);
         var respuesta = response.data;
@@ -83,7 +83,7 @@ const Administrador = () => {
 
   const peticionGetB = async () => {
     await axios
-      .get(`http://localhost:80/api/A/dashBE.php`)
+      .get(`https://bqef-bo.com/api/A/dashBE.php`)
       .then((response) => {
         console.log(response.data);
         setDataB(response.data);
@@ -96,7 +96,7 @@ const Administrador = () => {
   const [dataP, setDataP] = useState([]);
   const peticionGetP = async () => {
     await axios
-      .get(`http://localhost:80/api/A/dashPER.php`)
+      .get(`https://bqef-bo.com/api/A/dashPER.php`)
       .then((response) => {
         console.log(response.data);
         setDataP(response.data);
@@ -107,12 +107,12 @@ const Administrador = () => {
   };
   const [dataF, setDataF] = useState([]);
   const [dataFI, setDataFI] = useState([]);
-  const [dataL, setDataL] = useState({});
+  const [dataL, setDataL] = useState([]);
   ///Mostrar fecha cargado informe
   useEffect(() => {
     const peticionGetFI = async () => {
       try {
-        const response = await axios.get(`http://localhost:80/api/A/fecEI.php`);
+        const response = await axios.get(`https://bqef-bo.com/api/A/fecEI.php`);
         console.log(response.data); // Imprime la respuesta en la consola
         setDataFI(response.data);
       } catch (error) {
@@ -123,7 +123,7 @@ const Administrador = () => {
     ////Mostrar Fecha Entrega Informe
     const peticionGetF = async () => {
       try {
-        const response = await axios.get(`http://localhost:80/api/A/fecEP.php`);
+        const response = await axios.get(`https://bqef-bo.com/api/A/fecEP.php`);
         console.log(response.data); // Imprime la respuesta en la consola
         setDataF(response.data);
       } catch (error) {
@@ -132,15 +132,12 @@ const Administrador = () => {
     };
 
     ////Listar Logs de eventos
-    const peticionGetLog = async () => {
-      try {
-        const response = await axios.get(`http://localhost:80/api/A/logLM.php`);
-        console.log(response.data); // Imprime la respuesta en la consola
-        setDataL(response.data);
-      } catch (error) {
-        console.error("Error fetching data: ", error);
-      }
-    };
+    async function peticionGetLog() {
+      const res = await axios.get(`https://bqef-bo.com/api/A/logLM.php`);
+      console.log(res.data);
+      setDataL(res.data);
+      console.log(res.data);
+    }
     peticionGetFI();
     peticionGetF();
     peticionGetLog();
@@ -149,7 +146,7 @@ const Administrador = () => {
   const [dataI, setDataI] = useState([]);
   const peticionGetI = async () => {
     await axios
-      .get(`http://localhost:80/api/A/dashINF.php`)
+      .get(`https://bqef-bo.com/api/A/dashINF.php`)
       .then((response) => {
         console.log(response.data);
         setDataI(response.data);
@@ -270,8 +267,6 @@ const Administrador = () => {
       },
     },
   };
-  var cont = 1;
-  var num = 0;
   /////dataFI
   const [modalVer, setModalVer] = useState(false);
   const abrirCerrarModalVer = () => {
@@ -489,16 +484,14 @@ const Administrador = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {/* {dataL.map((usr, nu) => (
-                        <>
-                          <tr className="text-center" key={usr.id_l}>
-                            <td>{nu + 1}</td>
-                            <td>{usr.usr_mod}</td>
-                            <td>{usr.detalle}</td>
-                            <td>{usr.FechaA}</td>
-                          </tr>
-                        </>
-                      ))} */}
+                      {dataL.map((usr, nu) => (
+                        <tr className="text-center" key={usr.id_l}>
+                          <td>{nu + 1}</td>
+                          <td>{usr.usr_mod}</td>
+                          <td>{usr.detalle}</td>
+                          <td>{usr.fechaA}</td>
+                        </tr>
+                      ))}
                     </tbody>
                   </Table>
                 </div>
@@ -511,7 +504,7 @@ const Administrador = () => {
         className="btn btn-danger btn-lg b-seg"
         style={{
           fontSize: 18,
-          bottom: "14%",
+          bottom: "5%",
           right: 0,
           position: "absolute",
           border: 0,

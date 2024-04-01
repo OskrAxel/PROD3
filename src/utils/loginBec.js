@@ -60,7 +60,7 @@ function LoginBec() {
       return;
     }
 
-    const url = `http://localhost:80/api/login${userType}.php`;
+    const url = `https://bqef-bo.com/api/login${userType}.php`;
     const headers = {
       Accept: "application/json",
       "Content-type": "application/json",
@@ -152,8 +152,7 @@ function LoginBec() {
               className="form-select"
               name="userType"
               value={userType}
-              onChange={(e) => handleInputChange(e, "userType")}
-            >
+              onChange={(e) => handleInputChange(e, "userType")}>
               <option value="">Seleccione el tipo de usuario</option>
               <option value="Becario">Becario</option>
               <option value="Personal">Personal</option>

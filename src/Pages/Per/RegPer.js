@@ -29,7 +29,7 @@ function Regper() {
 
   const peticionGet = async () => {
     await axios
-      .get(`http://localhost:80/api/P/regP.php`, {
+      .get(`https://bqef-bo.com/api/P/regP.php`, {
         params: {
           id: localStorage.getItem("iduser"),
         },
@@ -53,7 +53,7 @@ function Regper() {
     f.append("email", data.email);
     f.append("METHOD", "PUT");
     await axios
-      .post(`http://localhost:80/api/P/regP.php`, f, {
+      .post(`https://bqef-bo.com/api/P/regP.php`, f, {
         params: { id: data.id },
       })
       .then((response) => {

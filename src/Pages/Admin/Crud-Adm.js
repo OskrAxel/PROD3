@@ -7,17 +7,17 @@ import "../Bec/bec.scss";
 import Swal from "sweetalert2";
 
 function ListUserAdm() {
-  const baseUrl = "https://bqef-bo.com/api/per/";
   const [dataP, setDataP] = useState([]);
   const [modalInsertar, setModalInsertar] = useState(false);
   const [modalEditar, setModalEditar] = useState(false);
   const [modalEliminar, setModalEliminar] = useState(false);
   const [usuarioSeleccionado, setusuarioSeleccionado] = useState({
     id: "",
+    id_per: "",
     nombre: "",
     apellido: "",
     email: "",
-    contrasena: "",
+    contrasena_lit: "",
     celular: "",
   });
 
@@ -45,7 +45,7 @@ function ListUserAdm() {
   const [dataAdm, setDataAdm] = useState({});
   const peticionGetAdm = async () => {
     await axios
-      .get(`https://bqef-bo.com/api/adm/contraadm.php`, {
+      .get(`https://bqef-bo.com/api/A/contraadm.php`, {
         params: {
           id: localStorage.getItem("iduser"),
         },
@@ -59,6 +59,8 @@ function ListUserAdm() {
       });
   };
   /////Listado usuarios administrativo
+  const baseUrl = "https://bqef-bo.com/api/A/cruP.php";
+  const UrlUpd = "https://bqef-bo.com/api/A/cruUP.php";
   const peticionGet = async () => {
     await axios
       .get(baseUrl)
@@ -72,54 +74,60 @@ function ListUserAdm() {
       });
   };
   /////Crear Usuario administrativo
-  const peticionPost = async () => {
-    var f = new FormData();
-    f.append("nombre", usuarioSeleccionado.nombre);
-    f.append("apellido", usuarioSeleccionado.apellido);
-    f.append("email", usuarioSeleccionado.email);
-    f.append("contrasena", usuarioSeleccionado.contrasena);
-    f.append("celular", usuarioSeleccionado.celular);
-    f.append("id_per", usuarioSeleccionado.id_per);
-    f.append("usu_creacion", dataAdm.id_adm);
-    f.append("METHOD", "POST");
-    await axios
-      .post(baseUrl, f)
-      .then((response) => {
-        setDataP(dataP.concat(response.data));
-        console.log(response.data);
-        abrirCerrarModalInsertar();
-        mostrarAlertaN();
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
+  const [nom, setNom] = useState("");
+  const [ape, setApe] = useState("");
+  const [idp, setIdp] = useState("");
+  const [ema, setEma] = useState("");
+  const [con, setCon] = useState("");
+  const [cel, setCel] = useState("");
+
+  async function peticionPost(e) {
+    e.preventDefault();
+    let fd = new FormData();
+    fd.append("nombre", nom);
+    fd.append("apellido", ape);
+    fd.append("email", ema);
+    fd.append("contrasena_lit", con);
+    fd.append("celular", cel);
+    fd.append("id_per", idp);
+    fd.append("usu_creacion", dataAdm.id_adm);
+    try {
+      const res = await axios.post(baseUrl, fd);
+      console.log(res.data);
+      mostrarAlertaN();
+      peticionGet();
+      abrirCerrarModalInsertar();
+    } catch (error) {
+      console.log(error.response.data);
+      mostrarAlertaError();
+    }
+  }
   /////Modificar Usuario administrativo
   const peticionPut = async () => {
     var f = new FormData();
     f.append("nombre", usuarioSeleccionado.nombre);
     f.append("apellido", usuarioSeleccionado.apellido);
     f.append("email", usuarioSeleccionado.email);
-    f.append("contrasena", usuarioSeleccionado.contrasena);
+    f.append("contrasena_lit", usuarioSeleccionado.contrasena_lit);
     f.append("celular", usuarioSeleccionado.celular);
-    f.append("id_per", usuarioSeleccionado.id_per);
     f.append("usu_modificacion", dataAdm.id_adm);
     f.append("METHOD", "PUT");
     await axios
-      .post(baseUrl, f, { params: { id: usuarioSeleccionado.id } })
+      .post(UrlUpd, f, { params: { id_per: usuarioSeleccionado.id_per } })
       .then((response) => {
         var dataNueva = dataP;
         dataNueva.map((Usuario) => {
-          if (Usuario.id === usuarioSeleccionado.id) {
+          if (Usuario.id_per === usuarioSeleccionado.id_per) {
             Usuario.nombre = usuarioSeleccionado.nombre;
             Usuario.apellido = usuarioSeleccionado.apellido;
             Usuario.email = usuarioSeleccionado.email;
-            Usuario.contrasena = usuarioSeleccionado.contrasena;
+            Usuario.contrasena_lit = usuarioSeleccionado.contrasena_lit;
             Usuario.celular = usuarioSeleccionado.celular;
           }
         });
         setDataP(dataNueva);
         console.log(response.data);
+        peticionGet();
         abrirCerrarModalEditar();
         mostrarAlertaU();
       })
@@ -127,25 +135,14 @@ function ListUserAdm() {
         console.log(error);
       });
   };
-
-  const peticionDelete = async () => {
-    var f = new FormData();
-    f.append("usu_modificacion", dataAdm.id_adm);
-    f.append("METHOD", "DELETE");
-    await axios
-      .post(baseUrl, f, { params: { id: usuarioSeleccionado.id } })
-      .then((response) => {
-        setDataP(
-          dataP.filter((Usuario) => Usuario.id !== usuarioSeleccionado.id)
-        );
-        console.log(response.data);
-        abrirCerrarModalEliminar();
-        mostrarAlertaD();
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
+  /////Eliminar Usuario becario
+  async function peticionDelete(id_per) {
+    const res = await axios.delete(`${baseUrl}?id_per=${id_per}`);
+    abrirCerrarModalEliminar();
+    peticionGet();
+    mostrarAlertaD();
+    console.log(res.data);
+  }
 
   const seleccionarUsuario = (Usuario, caso) => {
     setusuarioSeleccionado(Usuario);
@@ -160,7 +157,6 @@ function ListUserAdm() {
   ////BARRA BUSQUEDA
   const [busqueda, setBusqueda] = useState("");
   const [tablaUsuarios, setTablaUsuarios] = useState([]);
-  // const [usuarios, setUsuarios] = useState([]);
 
   const handleChangeB = (e) => {
     setBusqueda(e.target.value);
@@ -168,27 +164,19 @@ function ListUserAdm() {
   };
 
   const filtrar = (terminoBusqueda) => {
-    var resultadosBusqueda = tablaUsuarios.filter((elemento) => {
-      if (
-        elemento.nombre
-          .toString()
-          .toLowerCase()
-          .includes(terminoBusqueda.toLowerCase()) ||
-        elemento.apellido
-          .toString()
-          .toLowerCase()
-          .includes(terminoBusqueda.toLowerCase()) ||
-        elemento.email
-          .toString()
-          .toLowerCase()
-          .includes(terminoBusqueda.toLowerCase())
-      ) {
-        return elemento;
-      }
+    const lowerCaseTerm = terminoBusqueda.toLowerCase();
+    const resultadosBusqueda = tablaUsuarios.filter((elemento) => {
+      const { nombre, apellido, id_per, celular, email } = elemento;
+      return (
+        nombre.toLowerCase().includes(lowerCaseTerm) ||
+        apellido.toLowerCase().includes(lowerCaseTerm) ||
+        id_per.toString().toLowerCase().includes(lowerCaseTerm) ||
+        celular.toString().toLowerCase().includes(lowerCaseTerm) ||
+        email.toString().toLowerCase().includes(lowerCaseTerm)
+      );
     });
     setDataP(resultadosBusqueda);
   };
-  var cont = 1;
   ////ALERTAS
   const mostrarAlertaN = () => {
     Swal.fire({
@@ -215,6 +203,15 @@ function ListUserAdm() {
       text: "Usuario Eliminado.",
       timer: 5000,
       icon: "success",
+    });
+  };
+  const mostrarAlertaError = () => {
+    Swal.fire({
+      confirmButtonColor: "#2E8B57",
+      title: "Error!",
+      text: "No se pudo registrar.",
+      timer: 5000,
+      icon: "danger",
     });
   };
   return (
@@ -263,10 +260,11 @@ function ListUserAdm() {
                 <td>{index + 1}</td>
                 <td>{Usuario.nombre}</td>
                 <td>{Usuario.apellido}</td>
-                <td>{Usuario.email}</td>
-                <td>{Usuario.contrasena}</td>
-                <td>{Usuario.celular}</td>
                 <td>{Usuario.id_per}</td>
+                <td>{Usuario.email}</td>
+                <td>{Usuario.contrasena_lit}</td>
+                <td>{Usuario.celular}</td>
+
                 <td>
                   <Button
                     color="warning"
@@ -295,7 +293,7 @@ function ListUserAdm() {
                 type="text"
                 className="form-control"
                 name="nombre"
-                onChange={handleChange}
+                onChange={(e) => setNom(e.target.value)}
               />
               <br />
               <label>Apellidos: </label>
@@ -304,7 +302,7 @@ function ListUserAdm() {
                 type="text"
                 className="form-control"
                 name="apellido"
-                onChange={handleChange}
+                onChange={(e) => setApe(e.target.value)}
               />
               <br />
               <label>Id Usuario: </label>
@@ -312,8 +310,8 @@ function ListUserAdm() {
               <input
                 type="text"
                 className="form-control"
-                name="id_per"
-                onChange={handleChange}
+                name="id_bec"
+                onChange={(e) => setIdp(e.target.value)}
               />
               <br />
               <label>Correo: </label>
@@ -322,7 +320,7 @@ function ListUserAdm() {
                 type="text"
                 className="form-control"
                 name="email"
-                onChange={handleChange}
+                onChange={(e) => setEma(e.target.value)}
               />
               <br />
               <label>Clave: </label>
@@ -331,7 +329,7 @@ function ListUserAdm() {
                 type="text"
                 className="form-control"
                 name="contrasena"
-                onChange={handleChange}
+                onChange={(e) => setCon(e.target.value)}
               />
               <br />
               <label>Celular: </label>
@@ -340,13 +338,13 @@ function ListUserAdm() {
                 type="text"
                 className="form-control"
                 name="celular"
-                onChange={handleChange}
+                onChange={(e) => setCel(e.target.value)}
               />
               <br />
             </div>
           </ModalBody>
           <ModalFooter>
-            <Button color="success" size="lg" onClick={() => peticionPost()}>
+            <Button color="success" size="lg" onClick={(e) => peticionPost(e)}>
               Guardar
             </Button>
             <Button
@@ -399,7 +397,9 @@ function ListUserAdm() {
                 className="form-control"
                 name="contrasena"
                 onChange={handleChange}
-                value={usuarioSeleccionado && usuarioSeleccionado.contrasena}
+                value={
+                  usuarioSeleccionado && usuarioSeleccionado.contrasena_lit
+                }
               />
               <br />
               <label>Celular: </label>
@@ -416,7 +416,7 @@ function ListUserAdm() {
           </ModalBody>
           <ModalFooter>
             <Button color="success" size="lg" onClick={() => peticionPut()}>
-              Editar
+              Modificar
             </Button>
             <Button
               color="danger"
@@ -434,14 +434,18 @@ function ListUserAdm() {
             {usuarioSeleccionado && usuarioSeleccionado.nombre}?
           </ModalBody>
           <ModalFooter>
-            <button className="btn btn-danger" onClick={() => peticionDelete()}>
+            <Button
+              color="success"
+              size="lg"
+              onClick={() => peticionDelete(usuarioSeleccionado.id_per)}>
               Sí
-            </button>
-            <button
-              className="btn btn-secondary"
+            </Button>
+            <Button
+              color="danger"
+              size="lg"
               onClick={() => abrirCerrarModalEliminar()}>
               No
-            </button>
+            </Button>
           </ModalFooter>
         </Modal>
       </div>

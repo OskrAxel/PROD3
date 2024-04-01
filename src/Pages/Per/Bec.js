@@ -7,7 +7,7 @@ import "../Bec/bec.scss";
 import { Link } from "react-router-dom";
 
 function ListBe() {
-  const baseUrl = `http://localhost:80/api/P/cruB.php`;
+  const baseUrl = `https://bqef-bo.com/api/P/cruB.php`;
   /////Listado usuarios becarios
   const [dataB, setDataB] = useState([]);
 
@@ -58,8 +58,7 @@ function ListBe() {
         <div id="subt">
           <Link
             to={"https://bqef-bo.com/api/PDF/reporte_pdf_becarios.php"}
-            target="_blank"
-          >
+            target="_blank">
             <Button color="primary" size="lg">
               <FaIcons.FaFileDownload /> Reporte
             </Button>

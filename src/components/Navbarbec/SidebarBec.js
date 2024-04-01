@@ -51,7 +51,7 @@ const SidebarBec = () => {
 
   const getImagenes = async () => {
     await axios
-      .get(`http://localhost:80/api/B/imgPB.php`, {
+      .get(`https://bqef-bo.com/api/B/imgPB.php`, {
         params: {
           id: localStorage.getItem("iduser"),
         },

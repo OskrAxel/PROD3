@@ -14,81 +14,6 @@ import "../Bec/bec.scss";
 import Swal from "sweetalert2";
 
 function Informe2() {
-  const [descripcion, setDescripcion] = useState("");
-  const [nom, setNom] = useState("");
-  const [imagen, setImagen] = useState(null);
-
-  useEffect(() => {
-    getImagenes();
-    peticionGetAdm();
-  }, []);
-  ////Datos usuario Administrador
-  const [dataAdm, setDataAdm] = useState({});
-  const peticionGetAdm = async () => {
-    await axios
-      .get(`https://bqef-bo.com/api/adm/contraadm.php`, {
-        params: {
-          id: localStorage.getItem("user"),
-        },
-      })
-      .then((response) => {
-        console.log(response.data);
-        setDataAdm(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-  /////Listado informes
-  const [lista, setLista] = useState({});
-  // async function getImagenes() {
-  //   const res = await axios.get("https://bqef-bo.com/api/inf/");
-
-  //   setLista(res.data);
-  //   console.log(res.data);
-  //   setTablaUsuarios(res.data);
-  //   console.log(res.data);
-  // }
-  /////
-  const getImagenes = async () => {
-    await axios
-      .get("https://bqef-bo.com/api/inf/")
-      .then((response) => {
-        console.log(response.data);
-        setLista(response.data);
-        setTablaUsuarios(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-  /////Cargar informes
-  async function addImagen(e) {
-    e.preventDefault();
-    let fd = new FormData();
-    fd.append("archivo_per", imagen);
-    fd.append("usu_creacion", dataAdm.id_adm);
-    fd.append("nom_usu", descripcion);
-    fd.append("nom_doc", nom);
-    fd.append("f_cargado", usuarioSeleccionado.f_cargado);
-    const res = await axios.post("https://bqef-bo.com/api/inf/", fd);
-    console.log(res.data);
-    abrirCerrarModalInsertar();
-
-    mostrarAlertaN();
-    getImagenes();
-  }
-  /////Eliminar patrocinador
-  async function deleteImagen(id_doc) {
-    const res = await axios.delete(
-      "https://bqef-bo.com/api/inf/?id_doc=" + id_doc
-    );
-    abrirCerrarModalEliminar();
-    mostrarAlertaD();
-    getImagenes();
-    console.log(res.data);
-  }
-  //General
   const [usuarioSeleccionado, setusuarioSeleccionado] = useState({
     id_doc: "",
     nom_doc: "",
@@ -96,11 +21,6 @@ function Informe2() {
     archivo_per: "",
     f_cargado: "",
   });
-  const seleccionarUsuario = (Usuario, caso) => {
-    setusuarioSeleccionado(Usuario);
-
-    caso === "Editar" ? abrirCerrarModalVer() : abrirCerrarModalEliminar();
-  };
   const handleChange = (e) => {
     const { name, value } = e.target;
     setusuarioSeleccionado((prevState) => ({
@@ -124,7 +44,66 @@ function Informe2() {
   const abrirCerrarModalVer = () => {
     setModalVer(!modalVer);
   };
-  ////
+  ////Datos usuario Administrador
+  const [dataAdm, setDataAdm] = useState({});
+  const peticionGetAdm = async () => {
+    await axios
+      .get(`https://bqef-bo.com/api/A/contraadm.php`, {
+        params: {
+          id: localStorage.getItem("user"),
+        },
+      })
+      .then((response) => {
+        console.log(response.data);
+        setDataAdm(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  };
+  /////Listado informes
+  const baseUrl = "https://bqef-bo.com/api/A/cruCInf.php";
+  const [data, setData] = useState([]);
+  async function getImagenes() {
+    const res = await axios.get(baseUrl);
+    setData(res.data);
+    console.log(res.data);
+    setTablaUsuarios(res.data);
+  }
+  /////Cargar informes
+  const [beca, setBec] = useState("");
+  const [nom, setNom] = useState("");
+  const [informe, setInforme] = useState(null);
+  async function cargarinfo(e) {
+    e.preventDefault();
+    let fd = new FormData();
+    fd.append("archivo_per", informe);
+    fd.append("usu_creacion", dataAdm.id_adm);
+    fd.append("nom_usu", beca);
+    fd.append("nom_doc", nom);
+    fd.append("f_cargado", usuarioSeleccionado.f_cargado);
+    const res = await axios.post(baseUrl, fd);
+    console.log(res.data);
+    abrirCerrarModalInsertar();
+    mostrarAlertaN();
+    getImagenes();
+  }
+  /////Eliminar informe
+  async function deleteImagen(id_doc) {
+    const res = await axios.delete(`${baseUrl}?id_doc=${id_doc}`);
+    abrirCerrarModalEliminar();
+    getImagenes();
+    mostrarAlertaD();
+    console.log(res.data);
+  }
+
+  const seleccionarUsuario = (Usuario, caso) => {
+    setusuarioSeleccionado(Usuario);
+
+    caso === "Visualizar" ? abrirCerrarModalVer() : abrirCerrarModalEliminar();
+  };
+
+  ////Descargar informes en PDF
   const handleDescargarPdf = async () => {
     var link = document.createElement("a");
     // Se agregan los prefijos de href para indicar que el contenido que sigue está en formato PDF y
@@ -141,6 +120,11 @@ function Informe2() {
       &times;
     </Button>
   );
+
+  useEffect(() => {
+    getImagenes();
+    peticionGetAdm();
+  }, []);
   ////BARRA BUSQUEDA
   const [busqueda, setBusqueda] = useState("");
   const [tablaUsuarios, setTablaUsuarios] = useState([]);
@@ -166,9 +150,8 @@ function Informe2() {
         return elemento;
       }
     });
-    setLista(resultadosBusqueda);
+    setData(resultadosBusqueda);
   };
-  var cont = 1;
   ////ALERTAS
   const mostrarAlertaN = () => {
     Swal.fire({
@@ -222,21 +205,20 @@ function Informe2() {
               <th>Nombre documento</th>
               <th>Usuario</th>
               <th>Fecha cargado</th>
-              {/* <th>Archivo</th> */}
               <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
-            {lista.map((item, n2) => (
+            {data.map((item, n2) => (
               <tr className="text-center" key={item.id_doc}>
                 <td>{n2 + 1}</td>
                 <td>{item.nom_doc}</td>
-                {/* <td>{item.nom_usu}</td> */}
+                <td>{item.nom_usu}</td>
                 <td>{item.f_cargado}</td>
                 <td>
                   <Button
                     color="warning"
-                    onClick={() => seleccionarUsuario(item, "Editar")}>
+                    onClick={() => seleccionarUsuario(item, "Visualizar")}>
                     <FaIcons.FaRegEye />
                     &nbsp;&nbsp;Visualizar
                   </Button>
@@ -271,7 +253,7 @@ function Informe2() {
                 type="text"
                 className="form-control"
                 name="nom_usu"
-                onChange={(e) => setDescripcion(e.target.value)}
+                onChange={(e) => setBec(e.target.value)}
               />
               <br />
               <Label>Informe personal: </Label>
@@ -280,7 +262,7 @@ function Informe2() {
                 type="file"
                 className="form-control"
                 accept="archivo_per/*"
-                onChange={(e) => setImagen(e.target.files[0])}
+                onChange={(e) => setInforme(e.target.files[0])}
                 multiple
               />
               <br />
@@ -296,7 +278,7 @@ function Informe2() {
             </div>
           </ModalBody>
           <ModalFooter>
-            <Button color="success" size="lg" onClick={(e) => addImagen(e)}>
+            <Button color="success" size="lg" onClick={(e) => cargarinfo(e)}>
               Guardar
             </Button>
             <Button
@@ -309,9 +291,11 @@ function Informe2() {
         </Modal>
 
         <Modal isOpen={modalEliminar}>
-          <ModalHeader className="header_mo">Eliminar comunicado</ModalHeader>
+          <ModalHeader className="header_mo">
+            Eliminar informe becario
+          </ModalHeader>
           <ModalBody>
-            ¿Estás seguro que deseas eliminar el documento{" "}
+            ¿Estás seguro que deseas eliminar el informe{" "}
             {usuarioSeleccionado && usuarioSeleccionado.nom_doc}?
           </ModalBody>
           <ModalFooter>

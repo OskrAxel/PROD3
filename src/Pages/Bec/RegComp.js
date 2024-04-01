@@ -32,7 +32,7 @@ function RegComp() {
   ///Mostrar Datos Becario
   const peticionGet = async () => {
     await axios
-      .get(`http://localhost:80/api/B/regB.php`, {
+      .get(`https://bqef-bo.com/api/B/regB.php`, {
         params: {
           id: localStorage.getItem("iduser"),
         },
@@ -60,7 +60,7 @@ function RegComp() {
     f.append("nom_mad", data.nom_mad);
     f.append("METHOD", "PUT");
     await axios
-      .post(`http://localhost:80/api/B/regB.php`, f, {
+      .post(`https://bqef-bo.com/api/B/regB.php`, f, {
         params: { id: data.id },
       })
       .then((response) => {

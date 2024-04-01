@@ -68,7 +68,7 @@ function Horarios9() {
   ///
   const peticionGet = async () => {
     await axios
-      .get(`http://localhost:80/api/B/hor9.php`, {
+      .get(`https://bqef-bo.com/api/B/hor9.php`, {
         params: {
           id: localStorage.getItem("iduser"),
         },
@@ -125,7 +125,7 @@ function Horarios9() {
     ///
     f.append("METHOD", "PUT");
     await axios
-      .post(`http://localhost:80/api/B/hor9.php`, f, {
+      .post(`https://bqef-bo.com/api/B/hor9.php`, f, {
         params: { id: data.idBec },
       })
       .then((response) => {

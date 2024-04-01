@@ -45,7 +45,7 @@ function ListUserPat() {
   const [dataAdm, setDataAdm] = useState({});
   const peticionGetAdm = async () => {
     await axios
-      .get(`https://bqef-bo.com/api/adm/contraadm.php`, {
+      .get(`https://bqef-bo.com/api/A/contraadm.php`, {
         params: {
           id: localStorage.getItem("user"),
         },
@@ -59,7 +59,8 @@ function ListUserPat() {
       });
   };
   /////Listado usuarios patrocinador
-  const baseUrl = "https://bqef-bo.com/api/pat.php";
+  const baseUrl = "https://bqef-bo.com/api/A/cruPat.php";
+  const UrlUpd = "https://bqef-bo.com/api/A/cruUPat.php";
   const [data, setData] = useState([]);
   const peticionGet = async () => {
     await axios
@@ -73,28 +74,36 @@ function ListUserPat() {
       });
   };
   /////Crear Usuario patrocinador
-  const peticionPost = async () => {
-    var f = new FormData();
-    f.append("nombre", usuarioSeleccionado.nombre);
-    f.append("id_pat", usuarioSeleccionado.id_pat);
-    f.append("pais", usuarioSeleccionado.pais);
-    f.append("email", usuarioSeleccionado.email);
-    f.append("direccion", usuarioSeleccionado.direccion);
-    f.append("celular", usuarioSeleccionado.celular);
-    f.append("usu_creacion", dataAdm.id_adm);
-    f.append("institucion", usuarioSeleccionado.institucion);
-    f.append("METHOD", "POST");
-    await axios
-      .post(baseUrl, f)
-      .then((response) => {
-        setData(data.concat(response.data));
-        abrirCerrarModalInsertar();
-        mostrarAlertaN();
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
+  const [nom, setNom] = useState("");
+  const [idpat, setPat] = useState("");
+  const [pai, setPai] = useState("");
+  const [ema, setEma] = useState("");
+  const [dir, setDir] = useState("");
+  const [cel, setCel] = useState("");
+  const [inst, setInst] = useState("");
+
+  async function peticionPost(e) {
+    e.preventDefault();
+    let fd = new FormData();
+    fd.append("nombre", nom);
+    fd.append("id_pat", idpat);
+    fd.append("pais", pai);
+    fd.append("email", ema);
+    fd.append("direccion", dir);
+    fd.append("celular", cel);
+    fd.append("institucion", inst);
+    fd.append("usu_creacion", dataAdm.id_adm);
+    try {
+      const res = await axios.post(baseUrl, fd);
+      console.log(res.data);
+      mostrarAlertaN();
+      peticionGet();
+      abrirCerrarModalInsertar();
+    } catch (error) {
+      console.log(error.response.data);
+      mostrarAlertaError();
+    }
+  }
   /////Modificar Usuario patrocinador
   const peticionPut = async () => {
     var f = new FormData();
@@ -107,11 +116,11 @@ function ListUserPat() {
     f.append("institucion", usuarioSeleccionado.institucion);
     f.append("METHOD", "PUT");
     await axios
-      .post(baseUrl, f, { params: { id: usuarioSeleccionado.id } })
+      .post(UrlUpd, f, { params: { id_pat: usuarioSeleccionado.id_pat } })
       .then((response) => {
         var dataNueva = data;
         dataNueva.map((Usuario) => {
-          if (Usuario.id === usuarioSeleccionado.id) {
+          if (Usuario.id_pat === usuarioSeleccionado.id_pat) {
             Usuario.nombre = usuarioSeleccionado.nombre;
             Usuario.pais = usuarioSeleccionado.pais;
             Usuario.email = usuarioSeleccionado.email;
@@ -129,23 +138,13 @@ function ListUserPat() {
       });
   };
   /////Eliminar Usuario patrocinador
-  const peticionDelete = async () => {
-    var f = new FormData();
-    f.append("usu_modificacion", dataAdm.id_adm);
-    f.append("METHOD", "DELETE");
-    await axios
-      .post(baseUrl, f, { params: { id: usuarioSeleccionado.id } })
-      .then((response) => {
-        setData(
-          data.filter((Usuario) => Usuario.id !== usuarioSeleccionado.id)
-        );
-        abrirCerrarModalEliminar();
-        mostrarAlertaD();
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
+  async function peticionDelete(id_pat) {
+    const res = await axios.delete(`${baseUrl}?id_pat=${id_pat}`);
+    abrirCerrarModalEliminar();
+    peticionGet();
+    mostrarAlertaD();
+    console.log(res.data);
+  }
 
   const seleccionarUsuario = (Usuario, caso) => {
     setusuarioSeleccionado(Usuario);
@@ -168,27 +167,20 @@ function ListUserPat() {
   };
 
   const filtrar = (terminoBusqueda) => {
-    var resultadosBusqueda = tablaUsuarios.filter((elemento) => {
-      if (
-        elemento.nombre
-          .toString()
-          .toLowerCase()
-          .includes(terminoBusqueda.toLowerCase()) ||
-        elemento.email
-          .toString()
-          .toLowerCase()
-          .includes(terminoBusqueda.toLowerCase()) ||
-        elemento.institucion
-          .toString()
-          .toLowerCase()
-          .includes(terminoBusqueda.toLowerCase())
-      ) {
-        return elemento;
-      }
+    const lowerCaseTerm = terminoBusqueda.toLowerCase();
+    const resultadosBusqueda = tablaUsuarios.filter((elemento) => {
+      const { nombre, pais, id_pat, celular, institucion, email } = elemento;
+      return (
+        nombre.toLowerCase().includes(lowerCaseTerm) ||
+        pais.toLowerCase().includes(lowerCaseTerm) ||
+        id_pat.toString().toLowerCase().includes(lowerCaseTerm) ||
+        celular.toString().toLowerCase().includes(lowerCaseTerm) ||
+        institucion.toString().toLowerCase().includes(lowerCaseTerm) ||
+        email.toString().toLowerCase().includes(lowerCaseTerm)
+      );
     });
     setData(resultadosBusqueda);
   };
-  var cont = 1;
   ////ALERTAS
   const mostrarAlertaN = () => {
     Swal.fire({
@@ -215,6 +207,15 @@ function ListUserPat() {
       text: "Usuario Eliminado.",
       timer: 5000,
       icon: "success",
+    });
+  };
+  const mostrarAlertaError = () => {
+    Swal.fire({
+      confirmButtonColor: "#2E8B57",
+      title: "Error!",
+      text: "No se pudo registrar.",
+      timer: 5000,
+      icon: "danger",
     });
   };
   return (
@@ -297,7 +298,7 @@ function ListUserPat() {
                 type="text"
                 className="form-control"
                 name="nombre"
-                onChange={handleChange}
+                onChange={(e) => setNom(e.target.value)}
               />
               <br />
               <label>Id Usuario: </label>
@@ -306,7 +307,7 @@ function ListUserPat() {
                 type="text"
                 className="form-control"
                 name="id_pat"
-                onChange={handleChange}
+                onChange={(e) => setPat(e.target.value)}
               />
               <br />
               <label>Pais: </label>
@@ -315,7 +316,7 @@ function ListUserPat() {
                 type="text"
                 className="form-control"
                 name="pais"
-                onChange={handleChange}
+                onChange={(e) => setPai(e.target.value)}
               />
               <br />
               <label>Correo: </label>
@@ -324,7 +325,7 @@ function ListUserPat() {
                 type="text"
                 className="form-control"
                 name="email"
-                onChange={handleChange}
+                onChange={(e) => setEma(e.target.value)}
               />
               <br />
               <label>Direccion: </label>
@@ -333,7 +334,7 @@ function ListUserPat() {
                 type="text"
                 className="form-control"
                 name="direccion"
-                onChange={handleChange}
+                onChange={(e) => setDir(e.target.value)}
               />
               <br />
               <label>Celular: </label>
@@ -342,7 +343,7 @@ function ListUserPat() {
                 type="text"
                 className="form-control"
                 name="celular"
-                onChange={handleChange}
+                onChange={(e) => setCel(e.target.value)}
               />
               <br />
               <label>Institucion: </label>
@@ -351,13 +352,13 @@ function ListUserPat() {
                 type="text"
                 className="form-control"
                 name="institucion"
-                onChange={handleChange}
+                onChange={(e) => setInst(e.target.value)}
               />
               <br />
             </div>
           </ModalBody>
           <ModalFooter>
-            <Button color="success" size="lg" onClick={() => peticionPost()}>
+            <Button color="success" size="lg" onClick={(e) => peticionPost(e)}>
               Guardar
             </Button>
             <Button
@@ -383,7 +384,7 @@ function ListUserPat() {
                 value={usuarioSeleccionado && usuarioSeleccionado.nombre}
               />
               <br />
-              <label>paiss: </label>
+              <label>pais: </label>
               <br />
               <input
                 type="text"
@@ -436,7 +437,7 @@ function ListUserPat() {
           </ModalBody>
           <ModalFooter>
             <Button color="success" size="lg" onClick={() => peticionPut()}>
-              Editar
+              Modificar
             </Button>
             <Button
               color="danger"
@@ -454,7 +455,10 @@ function ListUserPat() {
             {usuarioSeleccionado && usuarioSeleccionado.nombre}?
           </ModalBody>
           <ModalFooter>
-            <Button color="success" size="lg" onClick={() => peticionDelete()}>
+            <Button
+              color="success"
+              size="lg"
+              onClick={() => peticionDelete(usuarioSeleccionado.id_pat)}>
               Sí
             </Button>
             <Button

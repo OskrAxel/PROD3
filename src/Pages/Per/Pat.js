@@ -6,7 +6,7 @@ import "../Bec/bec.scss";
 import { Link } from "react-router-dom";
 
 function ListPat() {
-  const baseUrl = `http://localhost:80/api/P/cruP.php`;
+  const baseUrl = `https://bqef-bo.com/api/P/cruP.php`;
   const [dataP, setDataP] = useState([]);
 
   useEffect(() => {

@@ -20,7 +20,7 @@ import { Link } from "react-router-dom";
 import Swal from "sweetalert2";
 
 function Evalua() {
-  const baseUrl = `http://localhost:80/api/P/becE.php`;
+  const baseUrl = `https://bqef-bo.com/api/P/becE.php`;
   const [modalEditar, setModalEditar] = useState(false);
   const [usuarioSeleccionado, setusuarioSeleccionado] = useState({
     id: "",
@@ -83,7 +83,7 @@ function Evalua() {
     f.append("p4", fram4);
     f.append("METHOD", "POST");
     await axios
-      .post("http://localhost:80/api/P/evaB.php", f, {
+      .post("https://bqef-bo.com/api/P/evaB.php", f, {
         params: { id: usuarioSeleccionado.id_bec },
       })
       .then((response) => {
@@ -160,8 +160,7 @@ function Evalua() {
         <div id="subt">
           <Link
             to={"https://bqef-bo.com/api/PDF/reporte_pdf_Evaluacion.php"}
-            target="_blank"
-          >
+            target="_blank">
             <Button color="primary" size="lg">
               <FaIcons.FaFileDownload /> Reporte
             </Button>
@@ -205,8 +204,7 @@ function Evalua() {
                 <td>
                   <Button
                     className="btn btn-secondary"
-                    onClick={() => seleccionarUsuario(item)}
-                  >
+                    onClick={() => seleccionarUsuario(item)}>
                     <FaIcons.FaClipboardCheck />
                     &nbsp;EVALUAR
                   </Button>
@@ -425,8 +423,7 @@ function Evalua() {
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalEditar()}
-            >
+              onClick={() => abrirCerrarModalEditar()}>
               Cancelar
             </Button>
           </ModalFooter>

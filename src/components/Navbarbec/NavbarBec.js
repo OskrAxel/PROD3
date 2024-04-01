@@ -22,6 +22,7 @@ import {
   ModalHeader,
   CardImg,
   Input,
+  Label,
 } from "reactstrap";
 import { Outlet, useNavigate } from "react-router-dom";
 import SidebarBec from "./SidebarBec";
@@ -47,7 +48,11 @@ function NavbarBec(args) {
   const abrirCerrarModalFoto = () => {
     setModalFoto(!modalFoto);
   };
-
+  ////FECHA
+  const [modalFecha, setModalFecha] = useState(false);
+  const abrirCerrarModalFecha = () => {
+    setModalFecha(!modalFecha);
+  };
   const handleChange = (e) => {
     const { name, value } = e.target;
     setData((prevState) => ({
@@ -59,7 +64,7 @@ function NavbarBec(args) {
   ////CONTRASEÑA
   const peticionGet = async () => {
     await axios
-      .get(`http://localhost:80/api/B/contrabec.php`, {
+      .get(`https://bqef-bo.com/api/B/contrabec.php`, {
         params: {
           id: localStorage.getItem("iduser"),
         },
@@ -93,7 +98,7 @@ function NavbarBec(args) {
     fd.append("nom_usu", data.nombre + " " + data.apellido);
     fd.append("nom_doc", nom);
     fd.append("usu_creacion", data.id_bec);
-    const res = await axios.post("http://localhost:80/api/B/archIB.php", fd);
+    const res = await axios.post("https://bqef-bo.com/api/B/archIB.php", fd);
     console.log(res.data);
     abrirCerrarModalInsertar();
     mostrarAlertaC();
@@ -111,7 +116,7 @@ function NavbarBec(args) {
     f.append("contrasena_lit", data.contrasena_lit);
     f.append("METHOD", "PUT");
     await axios
-      .post(`http://localhost:80/api/B/contrabec.php`, f, {
+      .post(`https://bqef-bo.com/api/B/contrabec.php`, f, {
         params: { idb: data.id },
       })
       .then((response) => {
@@ -124,13 +129,25 @@ function NavbarBec(args) {
         console.log(error);
       });
   };
-
+  ////Mostrar fecha
+  const [fec, setFec] = useState([]);
+  const peticionGetFecha = async () => {
+    await axios
+      .get(`https://bqef-bo.com/api/P/fecIP.php`)
+      .then((response) => {
+        console.log(response.data);
+        setFec(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  };
   ////MOSTRAR IMAGEN
   const [lista, setLista] = useState([]);
   ////MOSTRAR IMAGEN DE PERFIL
   const getImagenes = async () => {
     await axios
-      .get(`http://localhost:80/api/B/imgPB.php`, {
+      .get(`https://bqef-bo.com/api/B/imgPB.php`, {
         params: {
           id: localStorage.getItem("iduser"),
         },
@@ -144,9 +161,7 @@ function NavbarBec(args) {
         console.log(error);
       });
   };
-  useEffect(() => {
-    getImagenes();
-  });
+
   ////CAMBIAR IMAGEN PERFIL
   const [imagenP, setImagenP] = useState(null);
 
@@ -155,7 +170,7 @@ function NavbarBec(args) {
     f.append("archivo_foto", imagenP);
     f.append("METHOD", "PUT");
     await axios
-      .post(`http://localhost:80/api/B/fotB.php`, f, {
+      .post(`https://bqef-bo.com/api/B/fotB.php`, f, {
         params: { id: data.id },
       })
       .then((response) => {
@@ -172,6 +187,8 @@ function NavbarBec(args) {
   };
   useEffect(() => {
     peticionGet();
+    getImagenes();
+    peticionGetFecha();
   }, []);
   ////ALERTAS
   const mostrarAlertaC = () => {
@@ -225,8 +242,7 @@ function NavbarBec(args) {
                   marginTop: "5px",
                 }}
                 color="warning"
-                onClick={() => abrirCerrarModalInsertar()}
-              >
+                onClick={() => abrirCerrarModalInsertar()}>
                 <FaIcons.FaPlus /> ENVIAR INF
               </Button>
             </NavItem>
@@ -282,6 +298,20 @@ function NavbarBec(args) {
           </Nav>
         </Collapse>
       </Navbar>
+      <Button
+        className="btn btn-danger btn-lg b-seg"
+        style={{
+          fontSize: 18,
+          bottom: "10%",
+          left: 0,
+          position: "absolute",
+          border: 0,
+          borderRadius: 10,
+        }}
+        onClick={() => abrirCerrarModalFecha()}>
+        AVISO&nbsp;
+        <FaIcons.FaExclamationCircle />
+      </Button>
       {/* MODAL INFORME */}
       <Modal isOpen={modalInsertar}>
         <ModalHeader className="header_mo">Cargar documento</ModalHeader>
@@ -335,8 +365,7 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalInsertar()}
-          >
+            onClick={() => abrirCerrarModalInsertar()}>
             Cancelar
           </Button>
         </ModalFooter>
@@ -378,8 +407,7 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalContra()}
-          >
+            onClick={() => abrirCerrarModalContra()}>
             Cancelar
           </Button>
         </ModalFooter>
@@ -424,16 +452,36 @@ function NavbarBec(args) {
           <Button
             className="btn btn-success"
             size="lg"
-            onClick={() => peticionPuti()}
-          >
+            onClick={() => peticionPuti()}>
             Guardar
           </Button>
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalFoto()}
-          >
+            onClick={() => abrirCerrarModalFoto()}>
             Cancelar
+          </Button>
+        </ModalFooter>
+      </Modal>
+      {/* MODAL FECHA */}
+      <Modal isOpen={modalFecha}>
+        <ModalHeader className="header_mo">Entrega Informes</ModalHeader>
+        <ModalBody>
+          <div className="form-group">
+            <Label>Fecha Establecida: </Label>
+            {fec.map((item) => (
+              <h2 className="text-center" key={item.id_fech}>
+                "{item.fech_lit}"
+              </h2>
+            ))}
+          </div>
+        </ModalBody>
+        <ModalFooter>
+          <Button
+            color="danger"
+            size="lg"
+            onClick={() => abrirCerrarModalFecha()}>
+            Cerrar
           </Button>
         </ModalFooter>
       </Modal>
