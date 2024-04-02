@@ -38,7 +38,7 @@ function RegComp() {
         },
       })
       .then((response) => {
-        // // console.log(response.data);
+        // // //console.log(response.data);
         setData(response.data);
       })
       .catch((error) => {
@@ -65,7 +65,7 @@ function RegComp() {
       })
       .then((response) => {
         setData(response.data);
-        // // console.log(response.data);
+        // // //console.log(response.data);
         mostrarAlertaU();
         peticionGet();
       })
@@ -96,7 +96,7 @@ function RegComp() {
           <Row>
             <Col md={4}>
               <FormGroup>
-                <Label>Nombres:{data.id}</Label>
+                <Label>Nombres:</Label>
                 <Input
                   name="nombre"
                   type="text"
@@ -239,7 +239,7 @@ function RegComp() {
             className="btn btn-success"
             size="lg"
             onClick={() => peticionPut()}>
-            Guardar
+            Modificar
           </Button>
         </Form>
       </div>

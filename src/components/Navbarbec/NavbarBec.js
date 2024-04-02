@@ -360,7 +360,7 @@ function NavbarBec(args) {
         </ModalBody>
         <ModalFooter>
           <Button color="success" size="lg" onClick={(e) => addImagen(e)}>
-            Guardar
+            Cargar
           </Button>
           <Button
             color="danger"
@@ -401,7 +401,7 @@ function NavbarBec(args) {
         </ModalBody>
         <ModalFooter>
           <Button color="success" size="lg" onClick={() => peticionPutContra()}>
-            Editar
+            Modificar
           </Button>
           {"   "}
           <Button
@@ -453,7 +453,7 @@ function NavbarBec(args) {
             className="btn btn-success"
             size="lg"
             onClick={() => peticionPuti()}>
-            Guardar
+            Modificar
           </Button>
           <Button
             color="danger"

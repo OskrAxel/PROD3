@@ -12,11 +12,12 @@ import {
 } from "reactstrap";
 import "../bec.scss";
 import axios from "axios";
+import Swal from "sweetalert2";
 
 function Horarios1() {
   const [data, setData] = useState({
     id: "",
-    idBec: "",
+    id_B: "",
     mat_a1: "",
     hor_a1: "",
     hor_a2: "",
@@ -56,7 +57,6 @@ function Horarios1() {
     anio: "",
     anio_carr: "",
   });
-  // const iduser = localStorage.getItem("iduser");
   ///
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -66,7 +66,7 @@ function Horarios1() {
     }));
     console.log(data);
   };
-  ///
+  ///Listar horario 1
   const peticionGet = async () => {
     await axios
       .get(`https://bqef-bo.com/api/B/hor1.php`, {
@@ -75,16 +75,16 @@ function Horarios1() {
         },
       })
       .then((response) => {
-        // // console.log(response.data);
+        //console.log(response.data);
         setData(response.data);
       })
       .catch((error) => {
         console.log(error);
       });
   };
+  ////Modificar horario 1
   const peticionPut = async () => {
     var f = new FormData();
-    ///)
     f.append("semestre", data.semestre);
     f.append("anio", data.anio);
     f.append("anio_carr", data.anio_carr);
@@ -127,11 +127,13 @@ function Horarios1() {
     f.append("METHOD", "PUT");
     await axios
       .post(`https://bqef-bo.com/api/B/hor1.php`, f, {
-        params: { id: data.idBec },
+        params: { id: data.id_B },
       })
       .then((response) => {
-        setData(response);
+        //console.log(response.data);
+        setData(response.data);
         peticionGet();
+        mostrarAlertaU();
       })
       .catch((error) => {
         console.log(error);
@@ -140,11 +142,21 @@ function Horarios1() {
   useEffect(() => {
     peticionGet();
   }, []);
+  ////ALERTAS
+  const mostrarAlertaU = () => {
+    Swal.fire({
+      confirmButtonColor: "#2E8B57",
+      title: "Éxito!",
+      text: "Registro Actualizado.",
+      timer: 5000,
+      icon: "success",
+    });
+  };
   return (
     <div id="main_content">
       <div className="tra">
         <div className="tra title-form">
-          <h2 className>Horario 1</h2>
+          <h2 className>Horario 1{}</h2>
         </div>
         <div id="subt">
           <span>

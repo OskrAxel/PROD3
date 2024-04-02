@@ -12,11 +12,12 @@ import {
 } from "reactstrap";
 import "../bec.scss";
 import axios from "axios";
+import Swal from "sweetalert2";
 
 function Horarios2() {
   const [data, setData] = useState({
     id: "",
-    idBec: "",
+    id_B: "",
     mat_a1: "",
     hor_a1: "",
     hor_a2: "",
@@ -56,7 +57,6 @@ function Horarios2() {
     anio: "",
     anio_carr: "",
   });
-  // const iduser = localStorage.getItem("iduser");
   ///
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -66,7 +66,7 @@ function Horarios2() {
     }));
     console.log(data);
   };
-  ///
+  ///Listar horario 2
   const peticionGet = async () => {
     await axios
       .get(`https://bqef-bo.com/api/B/hor2.php`, {
@@ -75,13 +75,14 @@ function Horarios2() {
         },
       })
       .then((response) => {
-        // // console.log(response.data);
+        // // //console.log(response.data);
         setData(response.data);
       })
       .catch((error) => {
         console.log(error);
       });
   };
+  ////Modificar horario 2
   const peticionPut = async () => {
     var f = new FormData();
     ///)
@@ -127,11 +128,12 @@ function Horarios2() {
     f.append("METHOD", "PUT");
     await axios
       .post(`https://bqef-bo.com/api/B/hor2.php`, f, {
-        params: { id: data.idBec },
+        params: { id: data.id_B },
       })
       .then((response) => {
         setData(response);
         peticionGet();
+        mostrarAlertaU();
       })
       .catch((error) => {
         console.log(error);
@@ -140,6 +142,16 @@ function Horarios2() {
   useEffect(() => {
     peticionGet();
   }, []);
+  ////ALERTAS
+  const mostrarAlertaU = () => {
+    Swal.fire({
+      confirmButtonColor: "#2E8B57",
+      title: "Éxito!",
+      text: "Registro Actualizado.",
+      timer: 5000,
+      icon: "success",
+    });
+  };
   return (
     <div id="main_content">
       <div className="tra">
