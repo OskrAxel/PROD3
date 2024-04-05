@@ -54,7 +54,7 @@ function Informe2() {
         },
       })
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         setDataAdm(response.data);
       })
       .catch((error) => {
@@ -128,7 +128,6 @@ function Informe2() {
   ////BARRA BUSQUEDA
   const [busqueda, setBusqueda] = useState("");
   const [tablaUsuarios, setTablaUsuarios] = useState([]);
-  // const [usuarios, setUsuarios] = useState([]);
 
   const handleChangeB = (e) => {
     setBusqueda(e.target.value);

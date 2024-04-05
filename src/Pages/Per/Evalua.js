@@ -66,7 +66,7 @@ function Evalua() {
     await axios
       .get(baseUrl)
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         setDataBE(response.data);
         setTablaUsuarios(response.data);
       })
@@ -88,7 +88,7 @@ function Evalua() {
       })
       .then((response) => {
         setDataBE(dataBE.concat(response.data));
-        console.log(response.data);
+        //console.log(response.data);;
         peticionGet();
         mostrarAlertaEv();
         abrirCerrarModalEditar();
@@ -245,8 +245,8 @@ function Evalua() {
                           id="radio1"
                           type="radio"
                           name="p1"
-                          value="5"
-                          checked={fram1 == 5 ? true : false}
+                          value="25"
+                          checked={fram1 == 25 ? true : false}
                           onChange={cambioRadioFram1}
                         />
                         <Label for="radio1">Bueno</Label>
@@ -258,8 +258,8 @@ function Evalua() {
                           id="radio2"
                           type="radio"
                           name="p1"
-                          value="3"
-                          checked={fram1 == 3 ? true : false}
+                          value="13"
+                          checked={fram1 == 13 ? true : false}
                           onChange={cambioRadioFram1}
                         />
                         <Label for="radio2">Regular</Label>
@@ -272,7 +272,7 @@ function Evalua() {
                           type="radio"
                           name="p1"
                           value="1"
-                          checked={fram1 == "1" ? true : false}
+                          checked={fram1 == 1 ? true : false}
                           onChange={cambioRadioFram1}
                         />
                         <Label for="radio3">Malo</Label>
@@ -289,8 +289,8 @@ function Evalua() {
                           id="radio4"
                           type="radio"
                           name="p2"
-                          value="5"
-                          checked={fram2 == 5 ? true : false}
+                          value="25"
+                          checked={fram2 == 25 ? true : false}
                           onChange={cambioRadioFram2}
                         />
                         <Label for="radio4">Bueno</Label>
@@ -302,8 +302,8 @@ function Evalua() {
                           id="radio5"
                           type="radio"
                           name="p2"
-                          value="3"
-                          checked={fram2 == 3 ? true : false}
+                          value="13"
+                          checked={fram2 == 13 ? true : false}
                           onChange={cambioRadioFram2}
                         />
                         <Label for="radio5">Regular</Label>
@@ -333,8 +333,8 @@ function Evalua() {
                           id="radio7"
                           type="radio"
                           name="p3"
-                          value="5"
-                          checked={fram3 == 5 ? true : false}
+                          value="25"
+                          checked={fram3 == 25 ? true : false}
                           onChange={cambioRadioFram3}
                         />
                         <Label for="radio7">Bueno</Label>
@@ -346,8 +346,8 @@ function Evalua() {
                           id="radio8"
                           type="radio"
                           name="p3"
-                          value="3"
-                          checked={fram3 == 3 ? true : false}
+                          value="13"
+                          checked={fram3 == 13 ? true : false}
                           onChange={cambioRadioFram3}
                         />
                         <Label for="radio8">Regular</Label>
@@ -377,8 +377,8 @@ function Evalua() {
                           id="radio10"
                           type="radio"
                           name="p4"
-                          value="5"
-                          checked={fram4 == 5 ? true : false}
+                          value="25"
+                          checked={fram4 == 25 ? true : false}
                           onChange={cambioRadioFram4}
                         />
                         <Label for="radio10">Bueno</Label>
@@ -390,8 +390,8 @@ function Evalua() {
                           id="radio11"
                           type="radio"
                           name="p4"
-                          value="3"
-                          checked={fram4 == 3 ? true : false}
+                          value="13"
+                          checked={fram4 == 13 ? true : false}
                           onChange={cambioRadioFram4}
                         />
                         <Label for="radio11">Regular</Label>
@@ -417,7 +417,7 @@ function Evalua() {
           </ModalBody>
           <ModalFooter>
             <Button color="success" size="lg" onClick={() => peticionPut()}>
-              GUARDAR
+              EVALUAR
             </Button>
             {"   "}
             <Button

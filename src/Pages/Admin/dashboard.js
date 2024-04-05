@@ -40,7 +40,7 @@ const Administrador = () => {
     await axios
       .get(`https://bqef-bo.com/api/A/anioAB.php`)
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         var respuesta = response.data;
         var auxAnio = [],
           auxAnioB = [];
@@ -63,7 +63,7 @@ const Administrador = () => {
     await axios
       .get(`https://bqef-bo.com/api/A/ciuCB.php`)
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         var respuesta = response.data;
         var auxCiu = [],
           auxReg = [];
@@ -85,7 +85,7 @@ const Administrador = () => {
     await axios
       .get(`https://bqef-bo.com/api/A/dashBE.php`)
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         setDataB(response.data);
       })
       .catch((error) => {
@@ -98,7 +98,7 @@ const Administrador = () => {
     await axios
       .get(`https://bqef-bo.com/api/A/dashPER.php`)
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         setDataP(response.data);
       })
       .catch((error) => {
@@ -113,7 +113,7 @@ const Administrador = () => {
     const peticionGetFI = async () => {
       try {
         const response = await axios.get(`https://bqef-bo.com/api/A/fecEI.php`);
-        console.log(response.data); // Imprime la respuesta en la consola
+        //console.log(response.data);; // Imprime la respuesta en la consola
         setDataFI(response.data);
       } catch (error) {
         console.error("Error fetching data: ", error);
@@ -124,7 +124,7 @@ const Administrador = () => {
     const peticionGetF = async () => {
       try {
         const response = await axios.get(`https://bqef-bo.com/api/A/fecEP.php`);
-        console.log(response.data); // Imprime la respuesta en la consola
+        //console.log(response.data);; // Imprime la respuesta en la consola
         setDataF(response.data);
       } catch (error) {
         console.error("Error fetching data: ", error);
@@ -148,7 +148,7 @@ const Administrador = () => {
     await axios
       .get(`https://bqef-bo.com/api/A/dashINF.php`)
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         setDataI(response.data);
       })
       .catch((error) => {
@@ -559,8 +559,8 @@ const Administrador = () => {
             <thead>
               <tr className="text-center tra title-form">
                 <th>N°</th>
-                <th>Usuario</th>
-                <th>Nom.Doc</th>
+                <th>Nombre Becario</th>
+                <th>N. Documento</th>
                 <th>Fecha E.</th>
                 <th>Estado</th>
               </tr>
@@ -598,7 +598,7 @@ const Administrador = () => {
                     return (
                       <tr className="text-center" key={item.id_doc}>
                         <td>{n1 + 1}</td>
-                        <td>{item.id_bec}</td>
+                        <td>{item.responsable}</td>
                         <td>{item.nom_doc}</td>
                         <td>{item.f_cargado}</td>
                         <td

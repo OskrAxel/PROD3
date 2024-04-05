@@ -57,7 +57,7 @@ const SidebarBec = () => {
         },
       })
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         setLista(response.data);
       })
       .catch((error) => {

@@ -51,7 +51,7 @@ function ListUserAdm() {
         },
       })
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         setDataAdm(response.data);
       })
       .catch((error) => {
@@ -65,7 +65,7 @@ function ListUserAdm() {
     await axios
       .get(baseUrl)
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         setDataP(response.data);
         setTablaUsuarios(response.data);
       })
@@ -126,7 +126,7 @@ function ListUserAdm() {
           }
         });
         setDataP(dataNueva);
-        console.log(response.data);
+        //console.log(response.data);;
         peticionGet();
         abrirCerrarModalEditar();
         mostrarAlertaU();

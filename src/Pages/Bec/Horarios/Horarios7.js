@@ -75,7 +75,7 @@ function Horarios7() {
         },
       })
       .then((response) => {
-        // // //console.log(response.data);
+        // // ////console.log(response.data);;
         setData(response.data);
       })
       .catch((error) => {

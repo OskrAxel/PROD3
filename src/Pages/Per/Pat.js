@@ -14,7 +14,7 @@ function ListPat() {
       await axios
         .get(baseUrl)
         .then((response) => {
-          console.log(response.data);
+          //console.log(response.data);;
           setDataP(response.data);
           setTablaUsuarios(response.data);
         })
@@ -50,6 +50,10 @@ function ListPat() {
           .toLowerCase()
           .includes(terminoBusqueda.toLowerCase()) ||
         elemento.celular
+          .toString()
+          .toLowerCase()
+          .includes(terminoBusqueda.toLowerCase()) ||
+        elemento.direccion
           .toString()
           .toLowerCase()
           .includes(terminoBusqueda.toLowerCase()) ||

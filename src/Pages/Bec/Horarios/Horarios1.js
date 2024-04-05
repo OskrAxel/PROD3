@@ -75,7 +75,7 @@ function Horarios1() {
         },
       })
       .then((response) => {
-        //console.log(response.data);
+        ////console.log(response.data);;
         setData(response.data);
       })
       .catch((error) => {
@@ -130,7 +130,7 @@ function Horarios1() {
         params: { id: data.id_B },
       })
       .then((response) => {
-        //console.log(response.data);
+        ////console.log(response.data);;
         setData(response.data);
         peticionGet();
         mostrarAlertaU();

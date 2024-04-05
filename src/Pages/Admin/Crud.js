@@ -50,7 +50,7 @@ function ListUser() {
         },
       })
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         setDataAdm(response.data);
       })
       .catch((error) => {
@@ -120,7 +120,7 @@ function ListUser() {
           }
         });
         setData(dataNueva);
-        console.log(response.data);
+        //console.log(response.data);;
         peticionGet();
         abrirCerrarModalEditar();
         mostrarAlertaU();

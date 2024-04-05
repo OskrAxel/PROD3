@@ -22,7 +22,7 @@ const SidebarAdm = () => {
     },
     {
       path: "usuarios",
-      name: "Usuarios",
+      name: "Becarios",
       icon: <FaIcons.FaUserGraduate />,
     },
     {

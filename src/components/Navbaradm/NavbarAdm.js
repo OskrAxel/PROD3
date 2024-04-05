@@ -49,7 +49,7 @@ function NavbarAdm(args) {
         },
       })
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         setDataAdm(response.data);
       })
       .catch((error) => {
@@ -226,8 +226,7 @@ function NavbarAdm(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalContra()}
-          >
+            onClick={() => abrirCerrarModalContra()}>
             Cancelar
           </Button>
         </ModalFooter>

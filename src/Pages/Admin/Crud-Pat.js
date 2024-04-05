@@ -51,7 +51,7 @@ function ListUserPat() {
         },
       })
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         setDataAdm(response.data);
       })
       .catch((error) => {

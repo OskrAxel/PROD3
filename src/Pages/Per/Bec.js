@@ -16,7 +16,7 @@ function ListBe() {
       await axios
         .get(baseUrl)
         .then((response) => {
-          console.log(response.data);
+          //console.log(response.data);;
           setDataB(response.data);
           setTablaUsuarios(response.data);
         })
@@ -25,7 +25,7 @@ function ListBe() {
         });
     };
     peticionGet();
-  });
+  }, []);
 
   ////BARRA BUSQUEDA
   const [busqueda, setBusqueda] = useState("");
@@ -43,8 +43,11 @@ function ListBe() {
         regex.test(elemento.nombre) ||
         regex.test(elemento.apellido) ||
         regex.test(elemento.email) ||
+        regex.test(elemento.carrera) ||
+        regex.test(elemento.anio) ||
+        regex.test(elemento.celular) ||
         regex.test(elemento.ciudad) ||
-        regex.test(elemento.celular)
+        regex.test(elemento.direccion)
       );
     });
     setDataB(resultadosBusqueda);
@@ -58,8 +61,7 @@ function ListBe() {
         <div id="subt">
           <Link
             to={"https://bqef-bo.com/api/PDF/reporte_pdf_becarios.php"}
-            target="_blank"
-          >
+            target="_blank">
             <Button color="primary" size="lg">
               <FaIcons.FaFileDownload /> Reporte
             </Button>

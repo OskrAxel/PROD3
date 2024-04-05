@@ -70,7 +70,7 @@ function NavbarBec(args) {
         },
       })
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         setData(response.data);
       })
       .catch((error) => {
@@ -135,7 +135,7 @@ function NavbarBec(args) {
     await axios
       .get(`https://bqef-bo.com/api/P/fecIP.php`)
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         setFec(response.data);
       })
       .catch((error) => {
@@ -153,7 +153,7 @@ function NavbarBec(args) {
         },
       })
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         setLista(response.data);
         peticionGet();
       })
@@ -175,7 +175,7 @@ function NavbarBec(args) {
       })
       .then((response) => {
         setData(response);
-        console.log(response.data);
+        //console.log(response.data);;
         abrirCerrarModalFoto();
         mostrarAlertaF();
         getImagenes();
@@ -309,7 +309,7 @@ function NavbarBec(args) {
           borderRadius: 10,
         }}
         onClick={() => abrirCerrarModalFecha()}>
-        AVISO&nbsp;
+        F. Entrega&nbsp;
         <FaIcons.FaExclamationCircle />
       </Button>
       {/* MODAL INFORME */}

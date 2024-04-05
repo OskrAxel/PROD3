@@ -40,9 +40,9 @@ const Analisis = () => {
     var f = new FormData();
     f.append("METHOD", "1BEC");
     await axios
-      .post(`https://bqef-bo.com/api/P/ana.php`, f)
+      .post(baseUrl, f)
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         var respuesta = response.data;
         var auxAnio = [],
           auxAnioB = [];
@@ -68,7 +68,7 @@ const Analisis = () => {
     await axios
       .post(baseUrl, f)
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         var respuesta = response.data;
         var auxCiu = [],
           auxReg = [];
@@ -93,7 +93,7 @@ const Analisis = () => {
     await axios
       .post(baseUrl, f)
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         setDataB(response.data);
       })
       .catch((error) => {
@@ -104,18 +104,17 @@ const Analisis = () => {
   const [dataP, setDataP] = useState([]);
   const peticionGetP = async () => {
     var f = new FormData();
-    f.append("METHOD", "PER");
+    f.append("METHOD", "PAT");
     await axios
       .post(baseUrl, f)
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         setDataP(response.data);
       })
       .catch((error) => {
         console.log(error);
       });
   };
-  ////
   ////GET FECHA
   const [dataF, setDataF] = useState([]);
 
@@ -125,7 +124,7 @@ const Analisis = () => {
     await axios
       .post(baseUrl, f)
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         setDataF(response.data);
       })
       .catch((error) => {
@@ -141,7 +140,7 @@ const Analisis = () => {
     await axios
       .post(baseUrl, f)
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         setDataFI(response.data);
       })
       .catch((error) => {
@@ -157,7 +156,7 @@ const Analisis = () => {
     await axios
       .post(baseUrl, f)
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         setDataI(response.data);
       })
       .catch((error) => {
@@ -227,32 +226,32 @@ const Analisis = () => {
         label: "# miembros",
         data: region,
         backgroundColor: [
-          "rgba(255, 99, 132, 0.5)",
-          "rgba(54, 162, 235, 0.5)",
-          "rgba(255, 206, 86, 0.5)",
-          "rgba(75, 192, 192, 0.5)",
-          "rgba(153, 102, 255, 0.5)",
-          "rgba(255, 159, 64, 0.5)",
+          "rgba(217, 83, 79, 0.6)",
+          "rgba(10, 49, 67, 0.6)",
+          "rgba(255, 206, 86, 0.6)",
+          "rgba(75, 192, 192, 0.6)",
+          "rgba(153, 102, 255, 0.6)",
+          "rgba(255, 159, 64, 0.6)",
         ],
         borderColor: [
-          "rgba(255, 99, 132, 0.7)",
-          "rgba(54, 162, 235, 0.7)",
-          "rgba(255, 206, 86, 0.7)",
-          "rgba(75, 192, 192, 0.7)",
-          "rgba(153, 102, 255, 0.7)",
-          "rgba(255, 159, 64, 0.7)",
-        ],
-        hoverBackgroundColor: [
-          "rgba(255, 99, 132, 0.8)",
-          "rgba(54, 162, 235, 0.8)",
+          "rgba(217, 83, 79, 0.8)",
+          "rgba(10, 49, 67, 0.8)",
           "rgba(255, 206, 86, 0.8)",
           "rgba(75, 192, 192, 0.8)",
           "rgba(153, 102, 255, 0.8)",
           "rgba(255, 159, 64, 0.8)",
         ],
+        hoverBackgroundColor: [
+          "rgba(217, 83, 79, 0.9)",
+          "rgba(10, 49, 67, 0.9)",
+          "rgba(255, 206, 86, 0.9)",
+          "rgba(75, 192, 192, 0.9)",
+          "rgba(153, 102, 255, 0.9)",
+          "rgba(255, 159, 64, 0.9)",
+        ],
         hoverBorderColor: [
-          "rgba(255, 99, 132)",
-          "rgba(54, 162, 235)",
+          "rgba(217, 83, 79)",
+          "rgba(10, 49, 67)",
           "rgba(255, 206, 86)",
           "rgba(75, 192, 192)",
           "rgba(153, 102, 255)",
@@ -345,7 +344,7 @@ const Analisis = () => {
                 <CardText>
                   {dataP.map((item) => (
                     <b key={item.id} style={{ color: "rgb(33 33 185)" }}>
-                      {item.CPer}
+                      {item.CPat}
                     </b>
                   ))}
                 </CardText>
@@ -376,7 +375,7 @@ const Analisis = () => {
             }}>
             <div className="row g-0">
               <CardBody className="col-md-4">
-                <CardTitle tag="h5">Comunicados</CardTitle>
+                <CardTitle tag="h5">Informes</CardTitle>
                 <CardSubtitle className="mb-2 text-muted" tag="h6">
                   Cargados
                 </CardSubtitle>

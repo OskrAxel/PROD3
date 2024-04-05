@@ -69,7 +69,7 @@ function NavbarBec(args) {
         },
       })
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         setDataPer(response.data);
       })
       .catch((error) => {
@@ -114,7 +114,7 @@ function NavbarBec(args) {
     await axios
       .get(`https://bqef-bo.com/api/P/fecIP.php`)
       .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);;
         setusuarioSeleccionado(response.data);
         setLista(response.data);
       })

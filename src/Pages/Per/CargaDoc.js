@@ -33,7 +33,7 @@ const CargaDoc = () => {
       })
       .then((response) => {
         setDataPer(response.data);
-        console.log(response.data);
+        //console.log(response.data);;
       })
       .catch((error) => {
         console.log(error);
