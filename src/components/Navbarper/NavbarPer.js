@@ -20,7 +20,11 @@ import {
   ModalHeader,
   Input,
   Label,
+  Row,
+  Card,
+  CardBody,
 } from "reactstrap";
+import * as FaIcons from "react-icons/fa";
 import { Outlet, useNavigate } from "react-router-dom";
 import SidebarPer from "./SidebarPer";
 import Swal from "sweetalert2";
@@ -109,14 +113,14 @@ function NavbarBec(args) {
       });
   };
   ////Mostrar fecha
-  const [lista, setLista] = useState([]);
+  const [listaF, setListaF] = useState([]);
   const peticionGetFecha = async () => {
     await axios
       .get(`https://bqef-bo.com/api/P/fecIP.php`)
       .then((response) => {
         //console.log(response.data);;
         setusuarioSeleccionado(response.data);
-        setLista(response.data);
+        setListaF(response.data);
       })
       .catch((error) => {
         console.log(error);
@@ -138,6 +142,30 @@ function NavbarBec(args) {
     peticionGetFecha();
     peticionGetContraseña();
   }, []);
+
+  ////Mostrar comunicados
+  const [lista, setLista] = useState([]);
+  const [selectedItem, setSelectedItem] = useState(null);
+  useEffect(() => {
+    getComunicado();
+  }, []);
+  async function getComunicado() {
+    const res = await axios.get("https://bqef-bo.com/api/A/comCA.php");
+    setLista(res.data);
+    // console.log(res.data);
+  }
+
+  ////Descargar PDF
+  const handleDescargarPdf = async () => {
+    var link = document.createElement("a");
+    link.setAttribute(
+      "href",
+      "data:application/pdf;base64," + selectedItem.archivo_com
+    );
+    link.setAttribute("download", selectedItem.nom_doc);
+    link.click();
+  };
+
   ////ALERTAS
   const mostrarAlertaU = () => {
     Swal.fire({
@@ -157,6 +185,19 @@ function NavbarBec(args) {
       icon: "success",
     });
   };
+  ////
+  const handleSelectItem = (item) => {
+    setSelectedItem(item);
+  };
+  ////Boton Cerrar
+  const closeBtn = () => {
+    setSelectedItem(null);
+  };
+  const cloBtn = (
+    <Button className="close" onClick={closeBtn}>
+      &times;
+    </Button>
+  );
   return (
     <div>
       <Navbar expand="md" {...args}>
@@ -189,9 +230,14 @@ function NavbarBec(args) {
                 <DropdownItem href="./pdfman" target="_blank">
                   Instrucciones
                 </DropdownItem>
-                <DropdownItem href="./Pdf2" target="_blank">
-                  Postulacion
-                </DropdownItem>
+                {lista.map((item) => (
+                  <DropdownItem
+                    key={item.id_com}
+                    onClick={() => handleSelectItem(item)}
+                  >
+                    Postulacion
+                  </DropdownItem>
+                ))}
                 <DropdownItem onClick={() => abrirCerrarModalFecha()}>
                   Fecha Entrega
                 </DropdownItem>
@@ -246,7 +292,8 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalContra()}>
+            onClick={() => abrirCerrarModalContra()}
+          >
             Cancelar
           </Button>
         </ModalFooter>
@@ -260,7 +307,7 @@ function NavbarBec(args) {
         <ModalBody>
           <div className="form-group">
             <Label>Fecha Establecida: </Label>
-            {lista.map((item) => (
+            {listaF.map((item) => (
               <h2 className="text-center" key={item.id_fech}>
                 "{item.fech_lit}"
               </h2>
@@ -283,10 +330,66 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalFecha()}>
+            onClick={() => abrirCerrarModalFecha()}
+          >
             Cancelar
           </Button>
         </ModalFooter>
+      </Modal>
+
+      {/* Modal VER */}
+      <Modal isOpen={selectedItem !== null} size="xl">
+        {selectedItem && (
+          <>
+            <ModalHeader className="header_m" close={cloBtn}>
+              {selectedItem.nom_doc}
+            </ModalHeader>
+            <ModalBody>
+              <Card>
+                <CardBody className="p-0">
+                  <Row className="justify-content-center">
+                    <object
+                      data={
+                        "data:application/pdf;base64," +
+                        selectedItem.archivo_com
+                      }
+                      type="application/pdf"
+                      alt="archivo_per"
+                      width="400"
+                      height="600"
+                    >
+                      <p>
+                        Tu navegador no puede mostrar este archivo PDF. Puedes
+                        descargarlo
+                        <a
+                          href={
+                            "data:application/pdf;base64," +
+                            selectedItem.archivo_com
+                          }
+                          download
+                        >
+                          aquí
+                        </a>
+                        .
+                      </p>
+                    </object>
+                  </Row>
+                </CardBody>
+              </Card>
+            </ModalBody>
+            <ModalFooter>
+              <Button
+                style={{ float: "right" }}
+                color="success"
+                size="lg"
+                onClick={handleDescargarPdf}
+              >
+                <FaIcons.FaDownload />
+                Download
+              </Button>
+            </ModalFooter>
+          </>
+        )}
       </Modal>
       <Outlet />
     </div>

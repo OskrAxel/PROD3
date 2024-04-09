@@ -224,7 +224,8 @@ function ListUserAdm() {
           <Button
             color="success"
             size="lg"
-            onClick={() => abrirCerrarModalInsertar()}>
+            onClick={() => abrirCerrarModalInsertar()}
+          >
             <FaIcons.FaPlus /> Añadir
           </Button>
         </div>
@@ -268,13 +269,15 @@ function ListUserAdm() {
                 <td>
                   <Button
                     color="warning"
-                    onClick={() => seleccionarUsuario(Usuario, "Editar")}>
+                    onClick={() => seleccionarUsuario(Usuario, "Editar")}
+                  >
                     Editar
                   </Button>{" "}
                   {"  "}
                   <Button
                     color="danger"
-                    onClick={() => seleccionarUsuario(Usuario, "Eliminar")}>
+                    onClick={() => seleccionarUsuario(Usuario, "Eliminar")}
+                  >
                     Eliminar
                   </Button>
                 </td>
@@ -350,7 +353,8 @@ function ListUserAdm() {
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalInsertar()}>
+              onClick={() => abrirCerrarModalInsertar()}
+            >
               Cancelar
             </Button>
           </ModalFooter>
@@ -421,7 +425,8 @@ function ListUserAdm() {
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalEditar()}>
+              onClick={() => abrirCerrarModalEditar()}
+            >
               Cancelar
             </Button>
           </ModalFooter>
@@ -437,13 +442,15 @@ function ListUserAdm() {
             <Button
               color="success"
               size="lg"
-              onClick={() => peticionDelete(usuarioSeleccionado.id_per)}>
+              onClick={() => peticionDelete(usuarioSeleccionado.id_per)}
+            >
               Sí
             </Button>
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalEliminar()}>
+              onClick={() => abrirCerrarModalEliminar()}
+            >
               No
             </Button>
           </ModalFooter>
