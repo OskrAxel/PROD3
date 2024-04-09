@@ -39,7 +39,6 @@ const CargaDoc = () => {
         console.log(error);
       });
   };
-  ////
   //modal ver
   const [modalVer, setModalVer] = useState(false);
   const abrirCerrarModalVer = () => {

@@ -134,9 +134,8 @@ const Administrador = () => {
     ////Listar Logs de eventos
     async function peticionGetLog() {
       const res = await axios.get(`https://bqef-bo.com/api/A/logLM.php`);
-      console.log(res.data);
       setDataL(res.data);
-      console.log(res.data);
+      // console.log(res.data);
     }
     peticionGetFI();
     peticionGetF();

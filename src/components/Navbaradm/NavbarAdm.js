@@ -18,7 +18,11 @@ import {
   ModalBody,
   ModalFooter,
   ModalHeader,
+  Row,
+  Card,
+  CardBody,
 } from "reactstrap";
+import * as FaIcons from "react-icons/fa";
 import { Outlet, useNavigate } from "react-router-dom";
 import SidebarAdm from "./SidebarAdm";
 import Swal from "sweetalert2";
@@ -63,7 +67,6 @@ function NavbarAdm(args) {
     localStorage.setItem("loginStatus", "Cierre de sesión satisfactoria!");
     naviget("/");
   }
-  // const user = localStorage.getItem("user");
 
   const [isOpen, setIsOpen] = useState(false);
 
@@ -93,6 +96,29 @@ function NavbarAdm(args) {
   useEffect(() => {
     peticionGetAdm();
   }, []);
+  ////Mostrar comunicados
+  const [lista, setLista] = useState([]);
+  const [selectedItem, setSelectedItem] = useState(null);
+  useEffect(() => {
+    getComunicado();
+  }, []);
+  async function getComunicado() {
+    const res = await axios.get("https://bqef-bo.com/api/A/comCA.php");
+    setLista(res.data);
+    // console.log(res.data);
+  }
+
+  ////Descargar PDF
+  const handleDescargarPdf = async () => {
+    var link = document.createElement("a");
+    link.setAttribute(
+      "href",
+      "data:application/pdf;base64," + selectedItem.archivo_com
+    );
+    link.setAttribute("download", selectedItem.nom_doc);
+    link.click();
+  };
+
   ////ALERTAS
   const mostrarAlertaU = () => {
     Swal.fire({
@@ -137,6 +163,19 @@ function NavbarAdm(args) {
         mostrarAlertaBackE();
       });
   };
+  ////
+  const handleSelectItem = (item) => {
+    setSelectedItem(item);
+  };
+  ////Boton Cerrar
+  const closeBtn = () => {
+    setSelectedItem(null);
+  };
+  const cloBtn = (
+    <Button className="close" onClick={closeBtn}>
+      &times;
+    </Button>
+  );
   return (
     <div>
       <Navbar expand="md" {...args}>
@@ -169,9 +208,13 @@ function NavbarAdm(args) {
                 <DropdownItem href="./pdfman2" target="_blank">
                   Instrucciones
                 </DropdownItem>
-                <DropdownItem href="./PdfConv2M" target="_blank">
-                  Postulacion
-                </DropdownItem>
+                {lista.map((item) => (
+                  <DropdownItem
+                    key={item.id_com}
+                    onClick={() => handleSelectItem(item)}>
+                    Postulacion
+                  </DropdownItem>
+                ))}
                 <DropdownItem href="http://www.bqef.org/" target="_blank">
                   Sobre Nosotros...
                 </DropdownItem>
@@ -195,7 +238,7 @@ function NavbarAdm(args) {
         <ModalHeader className="header_mo">Editar Contraseña</ModalHeader>
         <ModalBody>
           <div className="form-group">
-            <label>Clave Actual: </label>
+            <label>Clave Actual:</label>
             <br />
             <input
               disabled
@@ -230,6 +273,58 @@ function NavbarAdm(args) {
             Cancelar
           </Button>
         </ModalFooter>
+      </Modal>
+
+      {/* Modal VER */}
+      <Modal isOpen={selectedItem !== null} size="xl">
+        {selectedItem && (
+          <>
+            <ModalHeader className="header_m" close={cloBtn}>
+              {selectedItem.nom_doc}
+            </ModalHeader>
+            <ModalBody>
+              <Card>
+                <CardBody className="p-0">
+                  <Row className="justify-content-center">
+                    <object
+                      data={
+                        "data:application/pdf;base64," +
+                        selectedItem.archivo_com
+                      }
+                      type="application/pdf"
+                      alt="archivo_per"
+                      width="400"
+                      height="600">
+                      <p>
+                        Tu navegador no puede mostrar este archivo PDF. Puedes
+                        descargarlo
+                        <a
+                          href={
+                            "data:application/pdf;base64," +
+                            selectedItem.archivo_com
+                          }
+                          download>
+                          aquí
+                        </a>
+                        .
+                      </p>
+                    </object>
+                  </Row>
+                </CardBody>
+              </Card>
+            </ModalBody>
+            <ModalFooter>
+              <Button
+                style={{ float: "right" }}
+                color="success"
+                size="lg"
+                onClick={handleDescargarPdf}>
+                <FaIcons.FaDownload />
+                Download
+              </Button>
+            </ModalFooter>
+          </>
+        )}
       </Modal>
       <Outlet />
     </div>
