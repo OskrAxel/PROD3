@@ -23,6 +23,9 @@ import {
   CardImg,
   Input,
   Label,
+  Row,
+  Card,
+  CardBody,
 } from "reactstrap";
 import { Outlet, useNavigate } from "react-router-dom";
 import SidebarBec from "./SidebarBec";
@@ -143,7 +146,7 @@ function NavbarBec(args) {
       });
   };
   ////MOSTRAR IMAGEN
-  const [lista, setLista] = useState([]);
+  const [listaI, setListaI] = useState([]);
   ////MOSTRAR IMAGEN DE PERFIL
   const getImagenes = async () => {
     await axios
@@ -154,7 +157,7 @@ function NavbarBec(args) {
       })
       .then((response) => {
         //console.log(response.data);;
-        setLista(response.data);
+        setListaI(response.data);
         peticionGet();
       })
       .catch((error) => {
@@ -190,6 +193,30 @@ function NavbarBec(args) {
     getImagenes();
     peticionGetFecha();
   }, []);
+
+  ////Mostrar comunicados
+  const [lista, setLista] = useState([]);
+  const [selectedItem, setSelectedItem] = useState(null);
+  useEffect(() => {
+    getComunicado();
+  }, []);
+  async function getComunicado() {
+    const res = await axios.get("https://bqef-bo.com/api/A/comCA.php");
+    setLista(res.data);
+    // console.log(res.data);
+  }
+
+  ////Descargar PDF
+  const handleDescargarPdf = async () => {
+    var link = document.createElement("a");
+    link.setAttribute(
+      "href",
+      "data:application/pdf;base64," + selectedItem.archivo_com
+    );
+    link.setAttribute("download", selectedItem.nom_doc);
+    link.click();
+  };
+
   ////ALERTAS
   const mostrarAlertaC = () => {
     Swal.fire({
@@ -218,6 +245,19 @@ function NavbarBec(args) {
       icon: "success",
     });
   };
+  ////
+  const handleSelectItem = (item) => {
+    setSelectedItem(item);
+  };
+  ////Boton Cerrar
+  const closeBtn = () => {
+    setSelectedItem(null);
+  };
+  const cloBtn = (
+    <Button className="close" onClick={closeBtn}>
+      &times;
+    </Button>
+  );
   return (
     <div>
       <Navbar expand="md" {...args}>
@@ -242,13 +282,14 @@ function NavbarBec(args) {
                   marginTop: "5px",
                 }}
                 color="warning"
-                onClick={() => abrirCerrarModalInsertar()}>
+                onClick={() => abrirCerrarModalInsertar()}
+              >
                 <FaIcons.FaPlus /> ENVIAR INF
               </Button>
             </NavItem>
             <>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</>
             <NavItem>
-              {lista.map((item) => (
+              {listaI.map((item) => (
                 <div key={item.id}>
                   <CardImg
                     className="rounded-circle"
@@ -278,9 +319,14 @@ function NavbarBec(args) {
                 <DropdownItem href="./Pdfman1" target="_blank">
                   Instrucciones
                 </DropdownItem>
-                <DropdownItem href="./PdfConv2" target="_blank">
-                  Postulacion
-                </DropdownItem>
+                {lista.map((item) => (
+                  <DropdownItem
+                    key={item.id_com}
+                    onClick={() => handleSelectItem(item)}
+                  >
+                    Postulacion
+                  </DropdownItem>
+                ))}
                 <DropdownItem href="http://www.bqef.org/" target="_blank">
                   Sobre Nosotros...
                 </DropdownItem>
@@ -308,7 +354,8 @@ function NavbarBec(args) {
           border: 0,
           borderRadius: 10,
         }}
-        onClick={() => abrirCerrarModalFecha()}>
+        onClick={() => abrirCerrarModalFecha()}
+      >
         F. Entrega&nbsp;
         <FaIcons.FaExclamationCircle />
       </Button>
@@ -365,7 +412,8 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalInsertar()}>
+            onClick={() => abrirCerrarModalInsertar()}
+          >
             Cancelar
           </Button>
         </ModalFooter>
@@ -407,7 +455,8 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalContra()}>
+            onClick={() => abrirCerrarModalContra()}
+          >
             Cancelar
           </Button>
         </ModalFooter>
@@ -452,13 +501,15 @@ function NavbarBec(args) {
           <Button
             className="btn btn-success"
             size="lg"
-            onClick={() => peticionPuti()}>
+            onClick={() => peticionPuti()}
+          >
             Modificar
           </Button>
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalFoto()}>
+            onClick={() => abrirCerrarModalFoto()}
+          >
             Cancelar
           </Button>
         </ModalFooter>
@@ -480,10 +531,66 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalFecha()}>
+            onClick={() => abrirCerrarModalFecha()}
+          >
             Cerrar
           </Button>
         </ModalFooter>
+      </Modal>
+
+      {/* Modal VER */}
+      <Modal isOpen={selectedItem !== null} size="xl">
+        {selectedItem && (
+          <>
+            <ModalHeader className="header_m" close={cloBtn}>
+              {selectedItem.nom_doc}
+            </ModalHeader>
+            <ModalBody>
+              <Card>
+                <CardBody className="p-0">
+                  <Row className="justify-content-center">
+                    <object
+                      data={
+                        "data:application/pdf;base64," +
+                        selectedItem.archivo_com
+                      }
+                      type="application/pdf"
+                      alt="archivo_per"
+                      width="400"
+                      height="600"
+                    >
+                      <p>
+                        Tu navegador no puede mostrar este archivo PDF. Puedes
+                        descargarlo
+                        <a
+                          href={
+                            "data:application/pdf;base64," +
+                            selectedItem.archivo_com
+                          }
+                          download
+                        >
+                          aquí
+                        </a>
+                        .
+                      </p>
+                    </object>
+                  </Row>
+                </CardBody>
+              </Card>
+            </ModalBody>
+            <ModalFooter>
+              <Button
+                style={{ float: "right" }}
+                color="success"
+                size="lg"
+                onClick={handleDescargarPdf}
+              >
+                <FaIcons.FaDownload />
+                Download
+              </Button>
+            </ModalFooter>
+          </>
+        )}
       </Modal>
       <Outlet />
     </div>

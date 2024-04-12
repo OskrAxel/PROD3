@@ -92,6 +92,7 @@ function NavbarBec(args) {
   const [isOpen, setIsOpen] = useState(false);
 
   const toggle = () => setIsOpen(!isOpen);
+
   ////Modificar contraseña Personal Administrativo
   const peticionPutContra = async () => {
     var f = new FormData();

@@ -223,6 +223,10 @@ function NavbarAdm(args) {
                 <DropdownItem onClick={() => abrirCerrarModalContra()}>
                   Cambiar Contraseña
                 </DropdownItem>
+                <DropdownItem divider />
+                <DropdownItem onClick={() => abrirCerrarModalContra()}>
+                  Ver Backups
+                </DropdownItem>
                 <DropdownItem onClick={() => handleClick()}>
                   Generar Backup
                 </DropdownItem>

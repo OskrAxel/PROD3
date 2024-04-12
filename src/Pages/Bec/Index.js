@@ -1,6 +1,6 @@
 import React from "react";
 import "./bec.scss";
-import { Card, Button, CardTitle, CardText, Col } from "reactstrap";
+import { Card, Button, CardText, Col } from "reactstrap";
 
 function Becario() {
   return (
@@ -10,20 +10,19 @@ function Becario() {
           body
           className="text-center"
           style={{
-            width: "50rem",
-            background: "rgba(206, 207, 201, 1)",
-          }}>
-          <CardTitle>
-            <b>Nota:</b>
-          </CardTitle>
+            background: "rgba(232, 232, 232, 0.65)",
+          }}
+        >
           <CardText>
-            <p>
-              Bienvenido: En caso de que haya sido aceptado para recibir y
-              participar de la Beca en la institucion BQEF deberá completar el
-              registro de sus datos.
-              <br />
+            <h2>Bienvenido: </h2>
+            <>
+              <p>
+                En caso de que haya sido aceptado para recibir y participar de
+                la Beca en la institucion BQEF deberá completar el registro de
+                sus datos.
+              </p>
               <b>Por favor haga clic en el botón a continuación</b>
-            </p>
+            </>
           </CardText>
           <Button id="but" href="/Becario/regcomp">
             Continuar registro
