@@ -16,14 +16,37 @@ function Regper() {
     institucion: "",
     anio_inicio: "",
   });
-  ///
+  // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
+  const validation = {
+    nombre: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
+    apellido: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
+    institucion: { regex: /^[a-zA-Z\s]{1,30}$/, isValid: true },
+    carrera: { regex: /^[a-zA-Z\s]{1,30}$/, isValid: true },
+    email: {
+      regex:
+        /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/,
+      isValid: false,
+    },
+    celular: { regex: /^\d{8,12}$/, isValid: true },
+    anio_inicio: { regex: /^\d{4,4}$/, isValid: true },
+  };
+
+  const [isValid, setIsValid] = useState({
+    nombre: true,
+    apellido: true,
+    institucion: true,
+    carrera: true,
+    email: false,
+    celular: true,
+    anio_inicio: true,
+  });
+
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setData((prevState) => ({
-      ...prevState,
-      [name]: value,
-    }));
-    console.log(data);
+    setData((prevState) => ({ ...prevState, [name]: value }));
+
+    const isValidValue = validation[name].regex.test(value);
+    setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
   };
   ///Listar Datos Becarios
 
@@ -95,6 +118,11 @@ function Regper() {
                   onChange={handleChange}
                   value={data.nombre}
                 />
+                {!isValid.nombre && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 20 letras y espacios
+                  </span>
+                )}
               </FormGroup>
             </Col>
             <Col md={6}>
@@ -106,6 +134,11 @@ function Regper() {
                   onChange={handleChange}
                   value={data.apellido}
                 />
+                {!isValid.apellido && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 20 letras y espacios
+                  </span>
+                )}
               </FormGroup>
             </Col>
           </Row>
@@ -131,6 +164,11 @@ function Regper() {
                   onChange={handleChange}
                   value={data.carrera}
                 />
+                {!isValid.carrera && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 30 letras y espacios
+                  </span>
+                )}
               </FormGroup>
             </Col>
             <Col md={2}>
@@ -142,6 +180,9 @@ function Regper() {
                   onChange={handleChange}
                   value={data.celular}
                 />
+                {!isValid.celular && (
+                  <span style={{ color: "red" }}>Número celular no válido</span>
+                )}
               </FormGroup>
             </Col>
           </Row>
@@ -155,6 +196,11 @@ function Regper() {
                   onChange={handleChange}
                   value={data.institucion}
                 />
+                {!isValid.institucion && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 30 letras y espacios
+                  </span>
+                )}
               </FormGroup>
             </Col>
             <Col md={4}>
@@ -166,6 +212,9 @@ function Regper() {
                   onChange={handleChange}
                   value={data.anio_inicio}
                 />
+                {!isValid.anio_inicio && (
+                  <span style={{ color: "red" }}>Formato año no válido</span>
+                )}
               </FormGroup>
             </Col>
             <Col md={2}>
@@ -177,10 +226,25 @@ function Regper() {
                   onChange={handleChange}
                   value={data.email}
                 />
+                {!isValid.email && (
+                  <span style={{ color: "red" }}>Correo no válido</span>
+                )}
               </FormGroup>
             </Col>
           </Row>
-          <Button color="success" size="lg" onClick={() => peticionPut()}>
+          <Button
+            color="success"
+            size="lg"
+            onClick={() => peticionPut()}
+            disabled={
+              !isValid.nombre ||
+              !isValid.apellido ||
+              !isValid.email ||
+              !isValid.institucion ||
+              !isValid.carrera ||
+              !isValid.celular ||
+              !isValid.anio_inicio
+            }>
             Modificar
           </Button>
         </Form>

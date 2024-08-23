@@ -26,7 +26,6 @@ import * as FaIcons from "react-icons/fa";
 import { Outlet, useNavigate } from "react-router-dom";
 import SidebarAdm from "./SidebarAdm";
 import Swal from "sweetalert2";
-import "./backup.php";
 
 function NavbarAdm(args) {
   const [modalContra, setModalContra] = useState(false);
@@ -64,7 +63,7 @@ function NavbarAdm(args) {
   const naviget = useNavigate();
   function logoutSubmit() {
     localStorage.setItem("login", "");
-    localStorage.setItem("loginStatus", "Cierre de sesión satisfactoria!");
+    localStorage.setItem("loginStatus", mostrarAlertaCie(), 5000);
     naviget("/");
   }
 
@@ -147,19 +146,38 @@ function NavbarAdm(args) {
       icon: "error",
     });
   };
+  const mostrarAlertaCie = () => {
+    Swal.fire({
+      showConfirmButton: false,
+      text: "Cerrando sesión!",
+      timer: 5000,
+      icon: "warning",
+    });
+  };
   /////
   const [message, setMessage] = useState("");
-
-  const handleClick = () => {
+  ////Generar Backup
+  const [loading, setLoading] = useState(false);
+  const handleBackup = () => {
+    setLoading(true);
     axios
       .get("https://bqef-bo.com/api/A/backup.php")
       .then((response) => {
-        setMessage(response.data.message);
+        const blob = new Blob([response.data], { type: "application/sql" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        const fechaHora = new Date()
+          .toISOString()
+          .replace(/:/g, "-")
+          .replace(/\..+/, "");
+        link.download = `backup-${fechaHora}.sql`;
+        link.click();
+        setLoading(false);
         mostrarAlertaBack();
       })
       .catch((error) => {
-        console.log(error.message);
-        setMessage("Error: " + error.message);
+        console.error(error);
+        setLoading(false);
         mostrarAlertaBackE();
       });
   };
@@ -211,8 +229,7 @@ function NavbarAdm(args) {
                 {lista.map((item) => (
                   <DropdownItem
                     key={item.id_com}
-                    onClick={() => handleSelectItem(item)}
-                  >
+                    onClick={() => handleSelectItem(item)}>
                     Postulacion
                   </DropdownItem>
                 ))}
@@ -224,12 +241,14 @@ function NavbarAdm(args) {
                   Cambiar Contraseña
                 </DropdownItem>
                 <DropdownItem divider />
-                <DropdownItem onClick={() => abrirCerrarModalContra()}>
-                  Ver Backups
+                <DropdownItem onClick={() => handleBackup()} disabled={loading}>
+                  {loading ? "Generando backup..." : "Generar backup"}
                 </DropdownItem>
-                <DropdownItem onClick={() => handleClick()}>
-                  Generar Backup
-                </DropdownItem>
+                {/* <DropdownItem>
+                  <button onClick={handleBackup} disabled={loading}>
+                    {loading ? "Generando backup..." : "Generar backup"}
+                  </button>
+                </DropdownItem> */}
                 <DropdownItem divider />
                 <DropdownItem onClick={logoutSubmit}>Salir</DropdownItem>
               </DropdownMenu>
@@ -274,8 +293,7 @@ function NavbarAdm(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalContra()}
-          >
+            onClick={() => abrirCerrarModalContra()}>
             Cancelar
           </Button>
         </ModalFooter>
@@ -300,8 +318,7 @@ function NavbarAdm(args) {
                       type="application/pdf"
                       alt="archivo_per"
                       width="400"
-                      height="600"
-                    >
+                      height="600">
                       <p>
                         Tu navegador no puede mostrar este archivo PDF. Puedes
                         descargarlo
@@ -310,8 +327,7 @@ function NavbarAdm(args) {
                             "data:application/pdf;base64," +
                             selectedItem.archivo_com
                           }
-                          download
-                        >
+                          download>
                           aquí
                         </a>
                         .
@@ -326,8 +342,7 @@ function NavbarAdm(args) {
                 style={{ float: "right" }}
                 color="success"
                 size="lg"
-                onClick={handleDescargarPdf}
-              >
+                onClick={handleDescargarPdf}>
                 <FaIcons.FaDownload />
                 Download
               </Button>

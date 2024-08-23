@@ -84,7 +84,7 @@ function NavbarBec(args) {
   const naviget = useNavigate();
   function logoutSubmit() {
     localStorage.setItem("login", "");
-    localStorage.setItem("loginStatus", "Cierre de sesión satisfactoria!");
+    localStorage.setItem("loginStatus", mostrarAlertaCie(), 5000);
     naviget("/");
   }
   const iduser = localStorage.getItem("iduser");
@@ -94,6 +94,15 @@ function NavbarBec(args) {
   const [imagen, setImagen] = useState(null);
   ////CARGAR INFORMES
   async function addImagen(e) {
+    if (nom.trim() === "" || !imagen) {
+      if (nom.trim() === "") {
+        setErrorNom("Debe ingresar un nombre de documento");
+      }
+      if (!imagen) {
+        setErrorImagen("Debe seleccionar un archivo");
+      }
+      return;
+    }
     e.preventDefault();
     let fd = new FormData();
     fd.append("archivo_per", imagen);
@@ -192,7 +201,7 @@ function NavbarBec(args) {
     peticionGet();
     getImagenes();
     peticionGetFecha();
-  }, []);
+  });
 
   ////Mostrar comunicados
   const [lista, setLista] = useState([]);
@@ -245,6 +254,14 @@ function NavbarBec(args) {
       icon: "success",
     });
   };
+  const mostrarAlertaCie = () => {
+    Swal.fire({
+      showConfirmButton: false,
+      text: "Cerrando sesión!",
+      timer: 5000,
+      icon: "warning",
+    });
+  };
   ////
   const handleSelectItem = (item) => {
     setSelectedItem(item);
@@ -258,6 +275,26 @@ function NavbarBec(args) {
       &times;
     </Button>
   );
+  ////
+  const [errorNom, setErrorNom] = useState(null);
+  const [errorImagen, setErrorImagen] = useState(null);
+  const validarNombreDocumento = (e) => {
+    const valor = e.target.value;
+    const regex = /^[a-zA-Z\s]+$/;
+    if (!regex.test(valor)) {
+      setErrorNom(
+        "El nombre del documento solo puede contener letras y espacios"
+      );
+    } else {
+      setErrorNom(null);
+    }
+    setNom(e.target.value);
+  };
+  // const handleImagenChange = (e) => {
+  //   setImagen(e.target.files);
+  //   setErrorImagen(null);
+  // };
+  const isEnabled = nom.trim() !== "" && imagen !== null;
   return (
     <div>
       <Navbar expand="md" {...args}>
@@ -282,8 +319,7 @@ function NavbarBec(args) {
                   marginTop: "5px",
                 }}
                 color="warning"
-                onClick={() => abrirCerrarModalInsertar()}
-              >
+                onClick={() => abrirCerrarModalInsertar()}>
                 <FaIcons.FaPlus /> ENVIAR INF
               </Button>
             </NavItem>
@@ -322,8 +358,7 @@ function NavbarBec(args) {
                 {lista.map((item) => (
                   <DropdownItem
                     key={item.id_com}
-                    onClick={() => handleSelectItem(item)}
-                  >
+                    onClick={() => handleSelectItem(item)}>
                     Postulacion
                   </DropdownItem>
                 ))}
@@ -354,8 +389,7 @@ function NavbarBec(args) {
           border: 0,
           borderRadius: 10,
         }}
-        onClick={() => abrirCerrarModalFecha()}
-      >
+        onClick={() => abrirCerrarModalFecha()}>
         F. Entrega&nbsp;
         <FaIcons.FaExclamationCircle />
       </Button>
@@ -370,8 +404,9 @@ function NavbarBec(args) {
               type="text"
               className="form-control"
               name="nom_doc"
-              onChange={(e) => setNom(e.target.value)}
+              onChange={(e) => validarNombreDocumento(e)}
             />
+            {errorNom && <span style={{ color: "red" }}>{errorNom}</span>}
             <br />
             <label>Usuario: </label>
             <br />
@@ -406,14 +441,17 @@ function NavbarBec(args) {
           </div>
         </ModalBody>
         <ModalFooter>
-          <Button color="success" size="lg" onClick={(e) => addImagen(e)}>
+          <Button
+            color="success"
+            size="lg"
+            onClick={(e) => addImagen(e)}
+            disabled={!isEnabled}>
             Cargar
           </Button>
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalInsertar()}
-          >
+            onClick={() => abrirCerrarModalInsertar()}>
             Cancelar
           </Button>
         </ModalFooter>
@@ -455,8 +493,7 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalContra()}
-          >
+            onClick={() => abrirCerrarModalContra()}>
             Cancelar
           </Button>
         </ModalFooter>
@@ -501,15 +538,13 @@ function NavbarBec(args) {
           <Button
             className="btn btn-success"
             size="lg"
-            onClick={() => peticionPuti()}
-          >
+            onClick={() => peticionPuti()}>
             Modificar
           </Button>
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalFoto()}
-          >
+            onClick={() => abrirCerrarModalFoto()}>
             Cancelar
           </Button>
         </ModalFooter>
@@ -531,8 +566,7 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalFecha()}
-          >
+            onClick={() => abrirCerrarModalFecha()}>
             Cerrar
           </Button>
         </ModalFooter>
@@ -557,8 +591,7 @@ function NavbarBec(args) {
                       type="application/pdf"
                       alt="archivo_per"
                       width="400"
-                      height="600"
-                    >
+                      height="600">
                       <p>
                         Tu navegador no puede mostrar este archivo PDF. Puedes
                         descargarlo
@@ -567,8 +600,7 @@ function NavbarBec(args) {
                             "data:application/pdf;base64," +
                             selectedItem.archivo_com
                           }
-                          download
-                        >
+                          download>
                           aquí
                         </a>
                         .
@@ -583,8 +615,7 @@ function NavbarBec(args) {
                 style={{ float: "right" }}
                 color="success"
                 size="lg"
-                onClick={handleDescargarPdf}
-              >
+                onClick={handleDescargarPdf}>
                 <FaIcons.FaDownload />
                 Download
               </Button>

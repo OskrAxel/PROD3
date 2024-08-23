@@ -45,14 +45,33 @@ function Nota4() {
     anio_carr: "",
   });
   const iduser = localStorage.getItem("iduser");
-  ///
+  // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
+  const validation = {
+    nota_a1: { regex: /^(100|[0-9]|[1-9][0-9])$/, isValid: true },
+    nota_b1: { regex: /^(100|[0-9]|[1-9][0-9])$/, isValid: true },
+    nota_c1: { regex: /^(100|[0-9]|[1-9][0-9])$/, isValid: true },
+    nota_d1: { regex: /^(100|[0-9]|[1-9][0-9])$/, isValid: true },
+    nota_e1: { regex: /^(100|[0-9]|[1-9][0-9])$/, isValid: true },
+    nota_f1: { regex: /^(100|[0-9]|[1-9][0-9])$/, isValid: true },
+    nota_g1: { regex: /^(100|[0-9]|[1-9][0-9])$/, isValid: true },
+  };
+
+  const [isValid, setIsValid] = useState({
+    nota_a1: true,
+    nota_b1: true,
+    nota_c1: true,
+    nota_d1: true,
+    nota_e1: true,
+    nota_f1: true,
+    nota_g1: true,
+  });
+
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setData((prevState) => ({
-      ...prevState,
-      [name]: value,
-    }));
-    console.log(data);
+    setData((prevState) => ({ ...prevState, [name]: value }));
+
+    const isValidValue = validation[name].regex.test(value);
+    setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
   };
   ///Listar notas 4
   const peticionGet = async () => {
@@ -123,7 +142,7 @@ function Nota4() {
         <div className="tra title-form">
           <h2 className>Notas: {iduser}</h2>
         </div>
-        <Form id="tab_not">
+        <Form className="frm">
           <UncontrolledDropdown direction="down">
             <DropdownToggle caret color="danger">
               Registrar Notas
@@ -193,6 +212,11 @@ function Nota4() {
                 onChange={handleChange}
                 value={data.nota_a1}
               />
+              {!isValid.nota_a1 && (
+                <span style={{ color: "red" }}>
+                  Error formato, la nota debe estar entre 0-100
+                </span>
+              )}
             </Col>
             <Col
               md={2}
@@ -230,6 +254,11 @@ function Nota4() {
                 onChange={handleChange}
                 value={data.nota_b1}
               />
+              {!isValid.nota_b1 && (
+                <span style={{ color: "red" }}>
+                  Error formato, la nota debe estar entre 0-100
+                </span>
+              )}
             </Col>
             <Col
               md={2}
@@ -267,6 +296,11 @@ function Nota4() {
                 onChange={handleChange}
                 value={data.nota_c1}
               />
+              {!isValid.nota_c1 && (
+                <span style={{ color: "red" }}>
+                  Error formato, la nota debe estar entre 0-100
+                </span>
+              )}
             </Col>
             <Col
               md={2}
@@ -304,6 +338,11 @@ function Nota4() {
                 onChange={handleChange}
                 value={data.nota_d1}
               />
+              {!isValid.nota_d1 && (
+                <span style={{ color: "red" }}>
+                  Error formato, la nota debe estar entre 0-100
+                </span>
+              )}
             </Col>
             <Col
               md={2}
@@ -341,6 +380,11 @@ function Nota4() {
                 onChange={handleChange}
                 value={data.nota_e1}
               />
+              {!isValid.nota_e1 && (
+                <span style={{ color: "red" }}>
+                  Error formato, la nota debe estar entre 0-100
+                </span>
+              )}
             </Col>
             <Col
               md={2}
@@ -378,6 +422,11 @@ function Nota4() {
                 onChange={handleChange}
                 value={data.nota_f1}
               />
+              {!isValid.nota_f1 && (
+                <span style={{ color: "red" }}>
+                  Error formato, la nota debe estar entre 0-100
+                </span>
+              )}
             </Col>
             <Col
               md={2}
@@ -415,6 +464,11 @@ function Nota4() {
                 onChange={handleChange}
                 value={data.nota_g1}
               />
+              {!isValid.nota_g1 && (
+                <span style={{ color: "red" }}>
+                  Error formato, la nota debe estar entre 0-100
+                </span>
+              )}
             </Col>
             <Col
               md={2}
@@ -434,7 +488,19 @@ function Nota4() {
             </Col>
           </Row>
           <div id="fotb">
-            <Button color="success" size="lg" onClick={() => peticionPut()}>
+            <Button
+              color="success"
+              size="lg"
+              onClick={() => peticionPut()}
+              disabled={
+                !isValid.nota_a1 ||
+                !isValid.nota_b1 ||
+                !isValid.nota_c1 ||
+                !isValid.nota_d1 ||
+                !isValid.nota_e1 ||
+                !isValid.nota_f1 ||
+                !isValid.nota_g1
+              }>
               Modificar
             </Button>
           </div>

@@ -1,73 +1,36 @@
-#main_content {
-  padding: 40px;
-}
-#ali {
-  bottom: 0px;
-  position: absolute;
-}
-.tra {
-  font-size: 1rem;
-  border-radius: 3px;
-  background-color: rgba(232, 232, 232, 0.65);
-  box-shadow: 5px 5px 10px 0px rgba(0, 0, 0, 0.91);
+// Variables
+$primary-color: #df5200;
+$secondary-color: rgba(10, 49, 67, 0.85);
+$background-color: rgba(232, 232, 232, 0.65);
+$border-color: rgba(10, 49, 67);
+
+// Componentes
+.dashboard {
+  .tral,
+  .tra {
+    font-size: 1rem;
+    border-radius: 3px;
+    background-color: $background-color;
+    box-shadow: 5px 5px 10px 0px rgba(0, 0, 0, 0.91);
+  }
+  .card {
+    background-color: $background-color;
+    margin: 10px;
+    border-radius: 5px;
+  }
 }
 
-.title-form {
-  padding: 0.5rem;
-  background-color: rgba(10, 49, 67, 0.85);
-  color: rgb(255 255 255 / 80%);
-  text-align: center;
-}
-#subt {
-  padding: 20px;
-}
-#tab_not {
-  padding: 80px;
-}
-#fotb {
-  display: flex;
-  justify-content: flex-end;
-  padding-top: 10px;
-}
-.page-item.active .page-link {
-  z-index: 3;
-  color: #ffffff;
-  background-color: #df5200;
-  border-color: #df5200;
-}
-.tr1 {
-  border-radius: 3px;
-  vertical-align: initial;
-}
-#but {
-  background: #df5200;
-  border-color: #df5200;
-}
-#tabl {
-  --bs-table-bg: rgba(232, 232, 232, 0.65);
-  font-size: 0.9rem;
-  border-color: rgba(10, 49, 67);
-}
-//dashboard
-#main {
-  padding: 20px;
-}
-.tral {
-  font-size: 1rem;
-  border-radius: 3px;
-  background-color: rgba(232, 232, 232, 0.1);
-  box-shadow: 5px 5px 10px 0px rgba(0, 0, 0, 0.91);
-}
-.card {
-  background-color: rgba(232, 232, 232, 0.65);
-  margin: 10px;
-  border-radius: 5px;
-}
+// Formularios
 .frm {
   padding: 30px;
-  // background-color: rgba(232, 232, 232, 0.65);
+  background-color: $background-color;
 }
-//////
+
+// Inputs
+.inputBuscar {
+  width: 50% !important;
+}
+
 .containerInput {
   align-items: end;
   right: 0;
@@ -76,26 +39,73 @@
   padding-bottom: 25px;
   padding-right: 25px;
 }
-.inputBuscar {
-  width: 50% !important;
-}
 
+// Media queries
 @media (max-width: 988px) {
   .inputBuscar {
     width: 100% !important;
   }
-
   .containerInput {
     padding-bottom: 15px;
   }
 }
+
+// Estilos generales
+#main_content {
+  padding: 40px;
+}
+
+#ali {
+  bottom: 0px;
+  position: absolute;
+}
+
+.title-form {
+  padding: 0.5rem;
+  background-color: $secondary-color;
+  color: rgb(255 255 255 / 80%);
+  text-align: center;
+}
+
+#fotb {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 10px;
+}
+
+.page-item.active.page-link {
+  z-index: 3;
+  color: #ffffff;
+  background-color: $primary-color;
+  border-color: $primary-color;
+}
+
+.tr1 {
+  border-radius: 3px;
+  vertical-align: initial;
+}
+
+#but {
+  background: $primary-color;
+  border-color: $primary-color;
+}
+
+#tabl {
+  --bs-table-bg: $background-color;
+  font-size: 0.9rem;
+  border-color: $border-color;
+  th {
+    color: #fff;
+  }
+}
+
 .header_m {
   color: white;
-  background-color: rgba(10, 49, 67, 0.85);
+  background-color: $secondary-color;
 }
 
 #stahead {
   position: sticky;
   top: 0;
-  background-color: rgba(10, 49, 67);
+  background-color: $secondary-color;
 }

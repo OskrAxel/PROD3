@@ -17,8 +17,6 @@ const CargaDoc = () => {
   const [detalle, setDetalle] = useState("");
   const [nom, setNom] = useState("");
 
-  const [comunicado, setComunicado] = useState(null);
-
   const abrirCerrarModalInsertar = () => {
     setModalInsertar(!modalInsertar);
   };
@@ -44,40 +42,62 @@ const CargaDoc = () => {
   const abrirCerrarModalVer = () => {
     setModalVer(!modalVer);
   };
-  const [usuarioSeleccionado, setusuarioSeleccionado] = useState({
+  const [usuarioSeleccionado, setUsuarioSeleccionado] = useState({
     id_com: "",
     nom_doc: "",
     id_per: "",
     detalle: "",
-    archivo_com: "",
+    archivo_com: null,
   });
-  useEffect(() => {
-    getComunicado();
-    peticionGet();
-  }, []);
+
+  // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
+  const validation = {
+    nom_doc: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
+    detalle: { regex: /^[a-zA-Z\s]{1,50}$/, isValid: true },
+    archivo_com: { isValid: false },
+  };
+
+  const [isValid, setIsValid] = useState({
+    nom_doc: true,
+    detalle: true,
+    archivo_com: false,
+  });
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    // Manejar cambio de texto
+    setUsuarioSeleccionado((prevState) => ({ ...prevState, [name]: value }));
+    if (validation[name] && validation[name].regex) {
+      const isValidValue = validation[name].regex.test(value);
+      setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
+    }
+  };
+
   ////Mostrar comunicados
+  const baseUrl = "https://bqef-bo.com/api/P/comCP.php";
+  const [lista, setLista] = useState([]);
   async function getComunicado() {
-    const res = await axios.get("https://bqef-bo.com/api/P/comCP.php");
+    const res = await axios.get(baseUrl);
     setLista(res.data);
-    console.log(res.data);
+    // console.log(res.data);
     setTablaUsuarios(res.data);
   }
   ////Agregar comunicado
+  const [comunicado, setComunicado] = useState(null);
   async function addComunicado(e) {
     e.preventDefault();
     let fd = new FormData();
     fd.append("archivo_com", comunicado);
-    fd.append("detalle", detalle);
-    fd.append("nom_doc", nom);
+    fd.append("detalle", usuarioSeleccionado.detalle);
+    fd.append("nom_doc", usuarioSeleccionado.nom_doc);
     fd.append("nom_usu", dataPer.nombre + " " + dataPer.apellido);
-    const res = await axios.post("https://bqef-bo.com/api/P/comCP.php", fd);
+    const res = await axios.post(baseUrl, fd);
     console.log(res.data);
     mostrarAlertaN();
     abrirCerrarModalInsertar();
     getComunicado();
   }
   const seleccionarUsuario = (Usuario, caso) => {
-    setusuarioSeleccionado(Usuario);
+    setUsuarioSeleccionado(Usuario);
 
     caso === "Editar" ? abrirCerrarModalVer() : abrirCerrarModalEliminar();
   };
@@ -92,7 +112,6 @@ const CargaDoc = () => {
     console.log(res.data);
   }
   ////
-  const [lista, setLista] = useState([]);
   const [modalInsertar, setModalInsertar] = useState(false);
   //modal eliminar
   const [modalEliminar, setModalEliminar] = useState(false);
@@ -117,6 +136,10 @@ const CargaDoc = () => {
       &times;
     </Button>
   );
+  useEffect(() => {
+    getComunicado();
+    peticionGet();
+  }, []);
   ////BARRA BUSQUEDA
   const [busqueda, setBusqueda] = useState("");
   const [tablaUsuarios, setTablaUsuarios] = useState([]);
@@ -173,7 +196,7 @@ const CargaDoc = () => {
         <div className="tra title-form">
           <h2 className>Gestion Comunicados</h2>
         </div>
-        <div id="subt">
+        <div className="frm">
           <Link
             to={"https://bqef-bo.com/api/PDF/reporte_pdf_comunicados.php"}
             target="_blank">
@@ -189,7 +212,7 @@ const CargaDoc = () => {
             <FaIcons.FaPlus /> Añadir
           </Button>
         </div>
-        <div className="containerInput">
+        <div className="frm containerInput">
           <Input
             className="form-control inputBuscar"
             size="lg"
@@ -200,9 +223,10 @@ const CargaDoc = () => {
           <Button className="btn btn-success" size="lg">
             <FaIcons.FaSearch /> Buscar
           </Button>
+          <br />
         </div>
-        <br />
-        <Table responsive="sm" id="tabl">
+
+        <Table className="frm" responsive="sm" id="tabl">
           <thead>
             <tr className="text-center tra title-form">
               <th>#</th>
@@ -248,8 +272,14 @@ const CargaDoc = () => {
                 type="text"
                 className="form-control"
                 name="nom_doc"
-                onChange={(e) => setNom(e.target.value)}
+                value={usuarioSeleccionado.nom_doc}
+                onChange={handleChange}
               />
+              {!isValid.nom_doc && (
+                <span style={{ color: "red" }}>
+                  El texto debe tener como máximo 20 letras y espacios
+                </span>
+              )}
               <br />
               <Label>Usuario: </Label>
               <br />
@@ -278,13 +308,23 @@ const CargaDoc = () => {
                 type="text"
                 className="form-control"
                 name="detalle"
-                onChange={(e) => setDetalle(e.target.value)}
+                value={usuarioSeleccionado.detalle}
+                onChange={handleChange}
               />
+              {!isValid.detalle && (
+                <span style={{ color: "red" }}>
+                  El texto debe tener como máximo 50 letras y espacios
+                </span>
+              )}
               <br />
             </div>
           </ModalBody>
           <ModalFooter>
-            <Button color="success" size="lg" onClick={(e) => addComunicado(e)}>
+            <Button
+              color="success"
+              size="lg"
+              onClick={(e) => addComunicado(e)}
+              disabled={!isValid.nom_doc || !isValid.detalle}>
               Guardar
             </Button>
             <Button

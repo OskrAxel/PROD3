@@ -55,13 +55,19 @@ function NavbarBec(args) {
     fecha: "",
     fech_lit: "",
   });
+  const [fechaError, setFechaError] = useState(false);
+
   const handleChangefecha = (e) => {
     const { name, value } = e.target;
     setusuarioSeleccionado((prevState) => ({
       ...prevState,
       [name]: value,
     }));
-    console.log(usuarioSeleccionado);
+    if (value === "") {
+      setFechaError(true);
+    } else {
+      setFechaError(false);
+    }
   };
   /////Listar datos personal administrativo
   const [dataPer, setDataPer] = useState({});
@@ -84,7 +90,7 @@ function NavbarBec(args) {
   const naviget = useNavigate();
   function logoutSubmit() {
     localStorage.setItem("login", "");
-    localStorage.setItem("loginStatus", "Cierre de sesión satisfactoria!");
+    localStorage.setItem("loginStatus", mostrarAlertaCie(), 5000);
     naviget("/");
   }
   // const user = localStorage.getItem("user");
@@ -186,6 +192,14 @@ function NavbarBec(args) {
       icon: "success",
     });
   };
+  const mostrarAlertaCie = () => {
+    Swal.fire({
+      showConfirmButton: false,
+      text: "Cerrando sesión!",
+      timer: 5000,
+      icon: "warning",
+    });
+  };
   ////
   const handleSelectItem = (item) => {
     setSelectedItem(item);
@@ -234,8 +248,7 @@ function NavbarBec(args) {
                 {lista.map((item) => (
                   <DropdownItem
                     key={item.id_com}
-                    onClick={() => handleSelectItem(item)}
-                  >
+                    onClick={() => handleSelectItem(item)}>
                     Postulacion
                   </DropdownItem>
                 ))}
@@ -293,8 +306,7 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalContra()}
-          >
+            onClick={() => abrirCerrarModalContra()}>
             Cancelar
           </Button>
         </ModalFooter>
@@ -316,23 +328,32 @@ function NavbarBec(args) {
             <Label>Nueva Fecha: </Label>
             <br />
             <Input
-              type="datetime-local"
+              type="date"
               className="form-control"
               name="fecha"
+              value={usuarioSeleccionado.fecha}
               onChange={handleChangefecha}
             />
           </div>
         </ModalBody>
         <ModalFooter>
-          <Button color="success" size="lg" onClick={(e) => addFecha(e)}>
+          <Button
+            color="success"
+            size="lg"
+            onClick={addFecha}
+            disabled={fechaError || usuarioSeleccionado.fecha === ""}>
             Guardar
           </Button>
+          {fechaError && (
+            <span style={{ color: "red" }}>
+              Please select a valid date and time before saving
+            </span>
+          )}
           {"   "}
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalFecha()}
-          >
+            onClick={() => abrirCerrarModalFecha()}>
             Cancelar
           </Button>
         </ModalFooter>
@@ -357,8 +378,7 @@ function NavbarBec(args) {
                       type="application/pdf"
                       alt="archivo_per"
                       width="400"
-                      height="600"
-                    >
+                      height="600">
                       <p>
                         Tu navegador no puede mostrar este archivo PDF. Puedes
                         descargarlo
@@ -367,8 +387,7 @@ function NavbarBec(args) {
                             "data:application/pdf;base64," +
                             selectedItem.archivo_com
                           }
-                          download
-                        >
+                          download>
                           aquí
                         </a>
                         .
@@ -383,8 +402,7 @@ function NavbarBec(args) {
                 style={{ float: "right" }}
                 color="success"
                 size="lg"
-                onClick={handleDescargarPdf}
-              >
+                onClick={handleDescargarPdf}>
                 <FaIcons.FaDownload />
                 Download
               </Button>

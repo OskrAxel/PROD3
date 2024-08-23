@@ -6,6 +6,8 @@ import {
   ModalBody,
   ModalFooter,
   ModalHeader,
+  FormGroup,
+  Form,
 } from "reactstrap";
 import { Table, Button, Label, Input, Row } from "reactstrap";
 import * as FaIcons from "react-icons/fa";
@@ -14,20 +16,44 @@ import "../Bec/bec.scss";
 import Swal from "sweetalert2";
 
 function Informe2() {
-  const [usuarioSeleccionado, setusuarioSeleccionado] = useState({
+  const [usuarioSeleccionado, setUsuarioSeleccionado] = useState({
     id_doc: "",
     nom_doc: "",
     nom_usu: "",
-    archivo_per: "",
+    archivo_per: null,
     f_cargado: "",
+  });
+  // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
+  const validation = {
+    id_doc: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
+    nom_doc: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
+    nom_usu: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
+    f_cargado: { isValid: false },
+    archivo_per: { isValid: false },
+  };
+
+  const [isValid, setIsValid] = useState({
+    id_doc: true,
+    nom_doc: true,
+    nom_usu: true,
+    f_cargado: true,
+    archivo_per: false,
   });
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setusuarioSeleccionado((prevState) => ({
-      ...prevState,
-      [name]: value,
-    }));
-    console.log(usuarioSeleccionado);
+    if (name === "f_cargado") {
+      // Manejar cambio de fecha y hora
+      setUsuarioSeleccionado((prevState) => ({ ...prevState, [name]: value }));
+      const isValidValue = value !== "";
+      setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
+    } else {
+      // Manejar cambio de texto
+      setUsuarioSeleccionado((prevState) => ({ ...prevState, [name]: value }));
+      if (validation[name] && validation[name].regex) {
+        const isValidValue = validation[name].regex.test(value);
+        setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
+      }
+    }
   };
   //modal insertar
   const [modalInsertar, setModalInsertar] = useState(false);
@@ -67,20 +93,18 @@ function Informe2() {
   async function getImagenes() {
     const res = await axios.get(baseUrl);
     setData(res.data);
-    console.log(res.data);
+    // console.log(res.data);
     setTablaUsuarios(res.data);
   }
   /////Cargar informes
-  const [beca, setBec] = useState("");
-  const [nom, setNom] = useState("");
   const [informe, setInforme] = useState(null);
   async function cargarinfo(e) {
     e.preventDefault();
     let fd = new FormData();
     fd.append("archivo_per", informe);
     fd.append("usu_creacion", dataAdm.id_adm);
-    fd.append("nom_usu", beca);
-    fd.append("nom_doc", nom);
+    fd.append("nom_usu", usuarioSeleccionado.nom_usu);
+    fd.append("nom_doc", usuarioSeleccionado.nom_doc);
     fd.append("f_cargado", usuarioSeleccionado.f_cargado);
     const res = await axios.post(baseUrl, fd);
     console.log(res.data);
@@ -98,7 +122,7 @@ function Informe2() {
   }
 
   const seleccionarUsuario = (Usuario, caso) => {
-    setusuarioSeleccionado(Usuario);
+    setUsuarioSeleccionado(Usuario);
 
     caso === "Visualizar" ? abrirCerrarModalVer() : abrirCerrarModalEliminar();
   };
@@ -176,15 +200,16 @@ function Informe2() {
         <div className="tra title-form">
           <h2 className>Listado Informes</h2>
         </div>
-        <div id="subt">
+        <div className="frm">
           <Button
             color="success"
             size="lg"
-            onClick={() => abrirCerrarModalInsertar()}>
+            onClick={() => abrirCerrarModalInsertar()}
+          >
             <FaIcons.FaPlus /> Añadir
           </Button>
         </div>
-        <div className="containerInput">
+        <div className="frm containerInput">
           <Input
             className="form-control inputBuscar"
             size="lg"
@@ -196,8 +221,8 @@ function Informe2() {
             <FaIcons.FaSearch /> Buscar
           </Button>
         </div>
-        <br />
-        <Table responsive="sm" id="tabl">
+
+        <Table className="frm" responsive="sm" id="tabl">
           <thead id="stahead">
             <tr className="text-center">
               <th>#</th>
@@ -217,14 +242,16 @@ function Informe2() {
                 <td>
                   <Button
                     color="warning"
-                    onClick={() => seleccionarUsuario(item, "Visualizar")}>
+                    onClick={() => seleccionarUsuario(item, "Visualizar")}
+                  >
                     <FaIcons.FaRegEye />
                     &nbsp;&nbsp;Visualizar
                   </Button>
                   &nbsp;&nbsp;&nbsp;
                   <Button
                     color="danger"
-                    onClick={() => seleccionarUsuario(item, "Eliminar")}>
+                    onClick={() => seleccionarUsuario(item, "Eliminar")}
+                  >
                     Eliminar
                   </Button>
                 </td>
@@ -232,58 +259,84 @@ function Informe2() {
             ))}
           </tbody>
         </Table>
-
+        {/* Modal añadir informe */}
         <Modal isOpen={modalInsertar}>
           <ModalHeader className="header_mo">Cargar documento</ModalHeader>
           <ModalBody>
-            <div className="form-group">
-              <Label>Nombre documento: </Label>
-              <br />
-              <Input
-                type="text"
-                className="form-control"
-                name="nom_doc"
-                onChange={(e) => setNom(e.target.value)}
-              />
-              <br />
-              <Label>Usuario: </Label>
-              <br />
-              <Input
-                type="text"
-                className="form-control"
-                name="nom_usu"
-                onChange={(e) => setBec(e.target.value)}
-              />
-              <br />
-              <Label>Informe personal: </Label>
-              <br />
-              <Input
-                type="file"
-                className="form-control"
-                accept="archivo_per/*"
-                onChange={(e) => setInforme(e.target.files[0])}
-                multiple
-              />
-              <br />
-              <Label>Fecha cargado: </Label>
-              <br />
-              <Input
-                type="datetime-local"
-                className="form-control"
-                name="f_cargado"
-                onChange={handleChange}
-              />
-              <br />
-            </div>
+            <Form>
+              <FormGroup>
+                <Label>Nombre documento: </Label>
+                <br />
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="nom_doc"
+                  value={usuarioSeleccionado.nom_doc}
+                  onChange={handleChange}
+                />
+                {!isValid.nom_doc && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 20 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Usuario: </Label>
+                <br />
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="nom_usu"
+                  value={usuarioSeleccionado.nom_usu}
+                  onChange={handleChange}
+                />
+                {!isValid.nom_usu && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 20 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Informe personal: </Label>
+                <Input
+                  type="file"
+                  className="form-control"
+                  accept="archivo_per/*"
+                  onChange={(e) => setInforme(e.target.files[0])}
+                  multiple
+                />
+                <br />
+                <Label>Fecha cargado: </Label>
+                <Input
+                  type="date"
+                  className="form-control"
+                  name="f_cargado"
+                  onChange={handleChange}
+                />
+                {!isValid.f_cargado && (
+                  <span style={{ color: "red" }}>
+                    Debe seleccionar una fecha y hora válida
+                  </span>
+                )}
+              </FormGroup>
+            </Form>
           </ModalBody>
           <ModalFooter>
-            <Button color="success" size="lg" onClick={(e) => cargarinfo(e)}>
+            <Button
+              color="success"
+              size="lg"
+              onClick={(e) => cargarinfo(e)}
+              disabled={
+                !isValid.nom_doc || !isValid.nom_usu || !isValid.f_cargado
+              }
+            >
               Guardar
             </Button>
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalInsertar()}>
+              onClick={() => abrirCerrarModalInsertar()}
+            >
               Cancelar
             </Button>
           </ModalFooter>
@@ -301,13 +354,15 @@ function Informe2() {
             <Button
               color="success"
               size="lg"
-              onClick={() => deleteImagen(usuarioSeleccionado.id_doc)}>
+              onClick={() => deleteImagen(usuarioSeleccionado.id_doc)}
+            >
               Sí
             </Button>
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalEliminar()}>
+              onClick={() => abrirCerrarModalEliminar()}
+            >
               No
             </Button>
           </ModalFooter>
@@ -330,7 +385,8 @@ function Informe2() {
                     type="application/pdf"
                     alt="archivo_per"
                     width="400"
-                    height="600">
+                    height="600"
+                  >
                     <p>
                       Tu navegador no puede mostrar este archivo PDF. Puedes
                       descargarlo
@@ -339,7 +395,8 @@ function Informe2() {
                           "data:application/pdf;base64," +
                           usuarioSeleccionado.archivo_per
                         }
-                        download>
+                        download
+                      >
                         aquí
                       </a>
                       .
@@ -354,7 +411,8 @@ function Informe2() {
               style={{ float: "right" }}
               color="success"
               size="lg"
-              onClick={handleDescargarPdf}>
+              onClick={handleDescargarPdf}
+            >
               <FaIcons.FaDownload />
               Download
             </Button>

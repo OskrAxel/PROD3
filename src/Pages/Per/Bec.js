@@ -58,7 +58,7 @@ function ListBe() {
         <div className="tra title-form">
           <h2 className>Listado Becarios</h2>
         </div>
-        <div id="subt">
+        <div className="frm">
           <Link
             to={"https://bqef-bo.com/api/PDF/reporte_pdf_becarios.php"}
             target="_blank">
@@ -67,7 +67,7 @@ function ListBe() {
             </Button>
           </Link>
         </div>
-        <div className="containerInput">
+        <div className="frm containerInput">
           <Input
             className="form-control inputBuscar"
             size="lg"
@@ -78,9 +78,10 @@ function ListBe() {
           <Button className="btn btn-success" size="lg">
             <FaIcons.FaSearch /> Buscar
           </Button>
+          <br />
         </div>
-        <br />
-        <Table responsive="sm" id="tabl">
+
+        <Table className="frm" responsive="sm" id="tabl">
           <thead>
             <tr className="text-center tra title-form">
               <th>#</th>

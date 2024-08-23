@@ -6,13 +6,7 @@ function Personal({ nombre }) {
   return (
     <div className="d-flex p-5 justify-content-center">
       <Col>
-        <Card
-          body
-          className="text-center"
-          style={{
-            background: "rgba(232, 232, 232, 0.65)",
-          }}
-        >
+        <Card body className="frm text-center">
           <CardTitle tag="h4">Nota:</CardTitle>
           <CardText>
             <h2>Bienvenido: {user}</h2>

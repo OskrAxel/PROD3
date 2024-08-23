@@ -12,6 +12,7 @@ import {
   Row,
   Container,
 } from "reactstrap";
+import Swal from "sweetalert2";
 
 function LoginBec() {
   const navigate = useNavigate();
@@ -32,7 +33,7 @@ function LoginBec() {
       setTimeout(function () {
         localStorage.clear();
         window.location.reload();
-      }, 300);
+      }, 400);
     }
     setTimeout(function () {
       setMsg("");
@@ -65,7 +66,8 @@ function LoginBec() {
 
   function loginSubmit() {
     if (iduser === "" || pass === "" || userType === "") {
-      setError("Llenar todos los campos!");
+      // setError("Llenar todos los campos!");
+      mostrarAlertaE();
       return;
     }
 
@@ -94,6 +96,7 @@ function LoginBec() {
           setError(response[0].result);
         } else {
           setMsg(response[0].result);
+          mostrarAlertaS();
           setTimeout(function () {
             localStorage.setItem("login", true);
             localStorage.setItem("iduser", iduser);
@@ -107,7 +110,41 @@ function LoginBec() {
         console.log(err);
       });
   }
-
+  ////ALERTAS
+  const mostrarAlertaS = () => {
+    let timerInterval;
+    Swal.fire({
+      title: "Éxito!",
+      html: "Iniciando Sesión en <b></b> milisegundos.",
+      timer: 2000,
+      icon: "success",
+      timerProgressBar: true,
+      didOpen: () => {
+        Swal.showLoading();
+        const timer = Swal.getPopup().querySelector("b");
+        timerInterval = setInterval(() => {
+          timer.textContent = `${Swal.getTimerLeft()}`;
+        }, 100);
+      },
+      willClose: () => {
+        clearInterval(timerInterval);
+      },
+    }).then((result) => {
+      /* Read more about handling dismissals below */
+      if (result.dismiss === Swal.DismissReason.timer) {
+        console.log("I was closed by the timer");
+      }
+    });
+  };
+  const mostrarAlertaE = () => {
+    Swal.fire({
+      confirmButtonColor: "#f1a460",
+      title: "Ooops...!",
+      text: "Debe llenar los campos.",
+      timer: 5000,
+      icon: "warning",
+    });
+  };
   return (
     <Container className="text-center">
       <Row>
@@ -160,8 +197,7 @@ function LoginBec() {
                   className="form-select"
                   name="userType"
                   value={userType}
-                  onChange={(e) => handleInputChange(e, "userType")}
-                >
+                  onChange={(e) => handleInputChange(e, "userType")}>
                   <option value="">Seleccione el tipo de usuario</option>
                   <option value="Becario">Becario</option>
                   <option value="Personal">Personal</option>

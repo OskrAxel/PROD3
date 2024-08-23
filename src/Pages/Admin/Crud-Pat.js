@@ -1,5 +1,14 @@
 import React, { useState, useEffect } from "react";
-import { Input, Modal, ModalBody, ModalFooter, ModalHeader } from "reactstrap";
+import {
+  Input,
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  Label,
+  FormGroup,
+  Form,
+} from "reactstrap";
 import { Table, Button } from "reactstrap";
 import * as FaIcons from "react-icons/fa";
 import axios from "axios";
@@ -10,7 +19,7 @@ function ListUserPat() {
   const [modalInsertar, setModalInsertar] = useState(false);
   const [modalEditar, setModalEditar] = useState(false);
   const [modalEliminar, setModalEliminar] = useState(false);
-  const [usuarioSeleccionado, setusuarioSeleccionado] = useState({
+  const [usuarioSeleccionado, setUsuarioSeleccionado] = useState({
     id: "",
     nombre: "",
     id_pat: "",
@@ -20,14 +29,40 @@ function ListUserPat() {
     celular: "",
     institucion: "",
   });
+  // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
+  const validation = {
+    nombre: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
+    id_pat: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
+    pais: { regex: /^[a-zA-Z\s]{1,10}$/, isValid: true },
+    email: {
+      regex:
+        /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/,
+      isValid: false,
+    },
+    direccion: {
+      regex:
+        /^[a-zA-Z0-9\s.,-ñÑáéíóúÁÉÍÓÚüÜ#°ºª!@#$%&*()_+=[\]{};':"\\|,.<>?]{1,40}$/,
+      isValid: true,
+    },
+    celular: { regex: /^\d{8,8}$/, isValid: true },
+    institucion: { regex: /^[a-zA-Z\s]{1,30}$/, isValid: true },
+  };
 
+  const [isValid, setIsValid] = useState({
+    nombre: true,
+    id_pat: true,
+    pais: true,
+    email: false,
+    direccion: true,
+    celular: true,
+    institucion: true,
+  });
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setusuarioSeleccionado((prevState) => ({
-      ...prevState,
-      [name]: value,
-    }));
-    console.log(usuarioSeleccionado);
+    setUsuarioSeleccionado((prevState) => ({ ...prevState, [name]: value }));
+
+    const isValidValue = validation[name].regex.test(value);
+    setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
   };
 
   const abrirCerrarModalInsertar = () => {
@@ -74,24 +109,16 @@ function ListUserPat() {
       });
   };
   /////Crear Usuario patrocinador
-  const [nom, setNom] = useState("");
-  const [idpat, setPat] = useState("");
-  const [pai, setPai] = useState("");
-  const [ema, setEma] = useState("");
-  const [dir, setDir] = useState("");
-  const [cel, setCel] = useState("");
-  const [inst, setInst] = useState("");
-
   async function peticionPost(e) {
     e.preventDefault();
     let fd = new FormData();
-    fd.append("nombre", nom);
-    fd.append("id_pat", idpat);
-    fd.append("pais", pai);
-    fd.append("email", ema);
-    fd.append("direccion", dir);
-    fd.append("celular", cel);
-    fd.append("institucion", inst);
+    fd.append("nombre", usuarioSeleccionado.nombre);
+    fd.append("id_pat", usuarioSeleccionado.id_pat);
+    fd.append("pais", usuarioSeleccionado.pais);
+    fd.append("email", usuarioSeleccionado.email);
+    fd.append("direccion", usuarioSeleccionado.direccion);
+    fd.append("celular", usuarioSeleccionado.celular);
+    fd.append("institucion", usuarioSeleccionado.institucion);
     fd.append("usu_creacion", dataAdm.id_adm);
     try {
       const res = await axios.post(baseUrl, fd);
@@ -147,7 +174,7 @@ function ListUserPat() {
   }
 
   const seleccionarUsuario = (Usuario, caso) => {
-    setusuarioSeleccionado(Usuario);
+    setUsuarioSeleccionado(Usuario);
 
     caso === "Editar" ? abrirCerrarModalEditar() : abrirCerrarModalEliminar();
   };
@@ -224,15 +251,16 @@ function ListUserPat() {
         <div className="tra title-form">
           <h2 className>Listado Patrocinadores</h2>
         </div>
-        <div id="subt">
+        <div className="frm">
           <Button
             color="success"
             size="lg"
-            onClick={() => abrirCerrarModalInsertar()}>
+            onClick={() => abrirCerrarModalInsertar()}
+          >
             <FaIcons.FaPlus /> Añadir
           </Button>
         </div>
-        <div className="containerInput">
+        <div className="frm containerInput">
           <Input
             className="form-control inputBuscar"
             size="lg"
@@ -244,8 +272,8 @@ function ListUserPat() {
             <FaIcons.FaSearch /> Buscar
           </Button>
         </div>
-        <br />
-        <Table responsive="sm" id="tabl">
+
+        <Table className="frm" responsive="sm" id="tabl">
           <thead id="stahead">
             <tr className="text-center">
               <th>#</th>
@@ -273,13 +301,15 @@ function ListUserPat() {
                 <td>
                   <button
                     className="btn btn-warning"
-                    onClick={() => seleccionarUsuario(Usuario, "Editar")}>
+                    onClick={() => seleccionarUsuario(Usuario, "Editar")}
+                  >
                     Editar
                   </button>{" "}
                   {"  "}
                   <button
                     className="btn btn-danger"
-                    onClick={() => seleccionarUsuario(Usuario, "Eliminar")}>
+                    onClick={() => seleccionarUsuario(Usuario, "Eliminar")}
+                  >
                     Eliminar
                   </button>
                 </td>
@@ -287,153 +317,233 @@ function ListUserPat() {
             ))}
           </tbody>
         </Table>
-
+        {/* Modal añadir usuario */}
         <Modal isOpen={modalInsertar}>
           <ModalHeader className="header_mo">Insertar Patrocinador</ModalHeader>
           <ModalBody>
-            <div className="form-group">
-              <label>Nombres: </label>
-              <br />
-              <input
-                type="text"
-                className="form-control"
-                name="nombre"
-                onChange={(e) => setNom(e.target.value)}
-              />
-              <br />
-              <label>Id Usuario: </label>
-              <br />
-              <input
-                type="text"
-                className="form-control"
-                name="id_pat"
-                onChange={(e) => setPat(e.target.value)}
-              />
-              <br />
-              <label>Pais: </label>
-              <br />
-              <input
-                type="text"
-                className="form-control"
-                name="pais"
-                onChange={(e) => setPai(e.target.value)}
-              />
-              <br />
-              <label>Correo: </label>
-              <br />
-              <input
-                type="text"
-                className="form-control"
-                name="email"
-                onChange={(e) => setEma(e.target.value)}
-              />
-              <br />
-              <label>Direccion: </label>
-              <br />
-              <input
-                type="text"
-                className="form-control"
-                name="direccion"
-                onChange={(e) => setDir(e.target.value)}
-              />
-              <br />
-              <label>Celular: </label>
-              <br />
-              <input
-                type="text"
-                className="form-control"
-                name="celular"
-                onChange={(e) => setCel(e.target.value)}
-              />
-              <br />
-              <label>Institucion: </label>
-              <br />
-              <input
-                type="text"
-                className="form-control"
-                name="institucion"
-                onChange={(e) => setInst(e.target.value)}
-              />
-              <br />
-            </div>
+            <Form>
+              <FormGroup>
+                <Label>Nombres: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="nombre"
+                  value={usuarioSeleccionado.nombre}
+                  onChange={handleChange}
+                />
+                {!isValid.nombre && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 20 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Id Usuario: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="id_pat"
+                  value={usuarioSeleccionado.id_pat}
+                  onChange={handleChange}
+                />
+                {!isValid.id_pat && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 20 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Pais: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="pais"
+                  value={usuarioSeleccionado.pais}
+                  onChange={handleChange}
+                />
+                {!isValid.pais && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 10 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Correo: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="email"
+                  value={usuarioSeleccionado.email}
+                  onChange={handleChange}
+                />
+                {!isValid.email && (
+                  <span style={{ color: "red" }}>Correo no válido</span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Direccion: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="direccion"
+                  value={usuarioSeleccionado.direccion}
+                  onChange={handleChange}
+                />
+                {!isValid.direccion && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 40 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Celular: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="celular"
+                  value={usuarioSeleccionado.celular}
+                  onChange={handleChange}
+                />
+                {!isValid.celular && (
+                  <span style={{ color: "red" }}>Número celular no válido</span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Institucion: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="institucion"
+                  value={usuarioSeleccionado.institucion}
+                  onChange={handleChange}
+                />
+                {!isValid.institucion && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 30 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+            </Form>
           </ModalBody>
           <ModalFooter>
-            <Button color="success" size="lg" onClick={(e) => peticionPost(e)}>
+            <Button
+              color="success"
+              size="lg"
+              onClick={(e) => peticionPost(e)}
+              disabled={
+                !isValid.nombre ||
+                !isValid.id_pat ||
+                !isValid.pais ||
+                !isValid.email ||
+                !isValid.direccion ||
+                !isValid.celular ||
+                !isValid.institucion
+              }
+            >
               Guardar
             </Button>
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalInsertar()}>
+              onClick={() => abrirCerrarModalInsertar()}
+            >
               Cancelar
             </Button>
           </ModalFooter>
         </Modal>
-
+        {/* Modal Editar */}
         <Modal isOpen={modalEditar}>
           <ModalHeader className="header_mo">Editar Usuario</ModalHeader>
           <ModalBody>
-            <div className="form-group">
-              <label>Nombres: </label>
-              <br />
-              <input
-                type="text"
-                className="form-control"
-                name="nombre"
-                onChange={handleChange}
-                value={usuarioSeleccionado && usuarioSeleccionado.nombre}
-              />
-              <br />
-              <label>pais: </label>
-              <br />
-              <input
-                type="text"
-                className="form-control"
-                name="pais"
-                onChange={handleChange}
-                value={usuarioSeleccionado && usuarioSeleccionado.pais}
-              />
-              <br />
-              <label>Correo: </label>
-              <br />
-              <input
-                type="text"
-                className="form-control"
-                name="email"
-                onChange={handleChange}
-                value={usuarioSeleccionado && usuarioSeleccionado.email}
-              />
-              <br />
-              <label>Direccion: </label>
-              <br />
-              <input
-                type="text"
-                className="form-control"
-                name="direccion"
-                onChange={handleChange}
-                value={usuarioSeleccionado && usuarioSeleccionado.direccion}
-              />
-              <br />
-              <label>Celular: </label>
-              <br />
-              <input
-                type="text"
-                className="form-control"
-                name="celular"
-                onChange={handleChange}
-                value={usuarioSeleccionado && usuarioSeleccionado.celular}
-              />
-              <br />
-              <label>Institucion: </label>
-              <br />
-              <input
-                type="text"
-                className="form-control"
-                name="institucion"
-                onChange={handleChange}
-                value={usuarioSeleccionado && usuarioSeleccionado.institucion}
-              />
-            </div>
+            <Form>
+              <FormGroup>
+                <Label>Nombres: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="nombre"
+                  onChange={handleChange}
+                  value={usuarioSeleccionado && usuarioSeleccionado.nombre}
+                />
+                {!isValid.nombre && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 20 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>pais: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="pais"
+                  onChange={handleChange}
+                  value={usuarioSeleccionado && usuarioSeleccionado.pais}
+                />
+                {!isValid.pais && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 10 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Correo: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="email"
+                  onChange={handleChange}
+                  value={usuarioSeleccionado && usuarioSeleccionado.email}
+                />
+                {!isValid.email && (
+                  <span style={{ color: "red" }}>Correo no válido</span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Direccion: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="direccion"
+                  onChange={handleChange}
+                  value={usuarioSeleccionado && usuarioSeleccionado.direccion}
+                />
+                {!isValid.direccion && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 40 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Celular: </Label>
+                <br />
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="celular"
+                  onChange={handleChange}
+                  value={usuarioSeleccionado && usuarioSeleccionado.celular}
+                />
+                {!isValid.celular && (
+                  <span style={{ color: "red" }}>Número celular no válido</span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Institucion: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="institucion"
+                  onChange={handleChange}
+                  value={usuarioSeleccionado && usuarioSeleccionado.institucion}
+                />
+                {!isValid.institucion && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 30 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+            </Form>
           </ModalBody>
           <ModalFooter>
             <Button color="success" size="lg" onClick={() => peticionPut()}>
@@ -442,7 +552,8 @@ function ListUserPat() {
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalEditar()}>
+              onClick={() => abrirCerrarModalEditar()}
+            >
               Cancelar
             </Button>
           </ModalFooter>
@@ -458,13 +569,15 @@ function ListUserPat() {
             <Button
               color="success"
               size="lg"
-              onClick={() => peticionDelete(usuarioSeleccionado.id_pat)}>
+              onClick={() => peticionDelete(usuarioSeleccionado.id_pat)}
+            >
               Sí
             </Button>
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalEliminar()}>
+              onClick={() => abrirCerrarModalEliminar()}
+            >
               No
             </Button>
           </ModalFooter>

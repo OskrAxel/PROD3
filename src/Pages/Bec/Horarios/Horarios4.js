@@ -57,14 +57,182 @@ function Horarios4() {
     anio: "",
     anio_carr: "",
   });
-  ///
+  // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
+  const validation = {
+    anio: { regex: /^\d{4,4}$/, isValid: true },
+    mat_a1: { regex: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{1,25}$/, isValid: true },
+    mat_b1: { regex: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{1,25}$/, isValid: true },
+    mat_c1: { regex: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{1,25}$/, isValid: true },
+    mat_d1: { regex: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{1,25}$/, isValid: true },
+    mat_e1: { regex: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{1,25}$/, isValid: true },
+    mat_f1: { regex: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{1,25}$/, isValid: true },
+    mat_g1: { regex: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{1,25}$/, isValid: true },
+    dias_a1: {
+      regex:
+        /^(lunes|martes|miércoles|jueves|viernes|sábado|domingo)(, (lunes|martes|miércoles|jueves|viernes|sábado|domingo))*$/i,
+      isValid: true,
+    },
+    dias_b1: {
+      regex:
+        /^(lunes|martes|miércoles|jueves|viernes|sábado|domingo)(, (lunes|martes|miércoles|jueves|viernes|sábado|domingo))*$/i,
+      isValid: true,
+    },
+    dias_c1: {
+      regex:
+        /^(lunes|martes|miércoles|jueves|viernes|sábado|domingo)(, (lunes|martes|miércoles|jueves|viernes|sábado|domingo))*$/i,
+      isValid: true,
+    },
+    dias_d1: {
+      regex:
+        /^(lunes|martes|miércoles|jueves|viernes|sábado|domingo)(, (lunes|martes|miércoles|jueves|viernes|sábado|domingo))*$/i,
+      isValid: true,
+    },
+    dias_e1: {
+      regex:
+        /^(lunes|martes|miércoles|jueves|viernes|sábado|domingo)(, (lunes|martes|miércoles|jueves|viernes|sábado|domingo))*$/i,
+      isValid: true,
+    },
+    dias_f1: {
+      regex:
+        /^(lunes|martes|miércoles|jueves|viernes|sábado|domingo)(, (lunes|martes|miércoles|jueves|viernes|sábado|domingo))*$/i,
+      isValid: true,
+    },
+    dias_g1: {
+      regex:
+        /^(lunes|martes|miércoles|jueves|viernes|sábado|domingo)(, (lunes|martes|miércoles|jueves|viernes|sábado|domingo))*$/i,
+      isValid: true,
+    },
+    hor_a1: {
+      regex: /^([0-9]|0[0-9]|1[0-9]|2[0-3]):([0-5][0-9])$/,
+      isValid: true,
+    },
+    hor_a2: {
+      regex: /^([0-9]|0[0-9]|1[0-9]|2[0-3]):([0-5][0-9])$/,
+      isValid: true,
+    },
+    hor_a3: {
+      regex: /^([0-9]|0[0-9]|1[0-9]|2[0-3]):([0-5][0-9])$/,
+      isValid: true,
+    },
+    hor_b1: {
+      regex: /^([0-9]|0[0-9]|1[0-9]|2[0-3]):([0-5][0-9])$/,
+      isValid: true,
+    },
+    hor_b2: {
+      regex: /^([0-9]|0[0-9]|1[0-9]|2[0-3]):([0-5][0-9])$/,
+      isValid: true,
+    },
+    hor_b3: {
+      regex: /^([0-9]|0[0-9]|1[0-9]|2[0-3]):([0-5][0-9])$/,
+      isValid: true,
+    },
+    hor_c1: {
+      regex: /^([0-9]|0[0-9]|1[0-9]|2[0-3]):([0-5][0-9])$/,
+      isValid: true,
+    },
+    hor_c2: {
+      regex: /^([0-9]|0[0-9]|1[0-9]|2[0-3]):([0-5][0-9])$/,
+      isValid: true,
+    },
+    hor_c3: {
+      regex: /^([0-9]|0[0-9]|1[0-9]|2[0-3]):([0-5][0-9])$/,
+      isValid: true,
+    },
+    hor_d1: {
+      regex: /^([0-9]|0[0-9]|1[0-9]|2[0-3]):([0-5][0-9])$/,
+      isValid: true,
+    },
+    hor_d2: {
+      regex: /^([0-9]|0[0-9]|1[0-9]|2[0-3]):([0-5][0-9])$/,
+      isValid: true,
+    },
+    hor_d3: {
+      regex: /^([0-9]|0[0-9]|1[0-9]|2[0-3]):([0-5][0-9])$/,
+      isValid: true,
+    },
+    hor_e1: {
+      regex: /^([0-9]|0[0-9]|1[0-9]|2[0-3]):([0-5][0-9])$/,
+      isValid: true,
+    },
+    hor_e2: {
+      regex: /^([0-9]|0[0-9]|1[0-9]|2[0-3]):([0-5][0-9])$/,
+      isValid: true,
+    },
+    hor_e3: {
+      regex: /^([0-9]|0[0-9]|1[0-9]|2[0-3]):([0-5][0-9])$/,
+      isValid: true,
+    },
+    hor_f1: {
+      regex: /^([0-9]|0[0-9]|1[0-9]|2[0-3]):([0-5][0-9])$/,
+      isValid: true,
+    },
+    hor_f2: {
+      regex: /^([0-9]|0[0-9]|1[0-9]|2[0-3]):([0-5][0-9])$/,
+      isValid: true,
+    },
+    hor_f3: {
+      regex: /^([0-9]|0[0-9]|1[0-9]|2[0-3]):([0-5][0-9])$/,
+      isValid: true,
+    },
+    hor_g1: {
+      regex: /^([0-9]|0[0-9]|1[0-9]|2[0-3]):([0-5][0-9])$/,
+      isValid: true,
+    },
+    hor_g2: {
+      regex: /^([0-9]|0[0-9]|1[0-9]|2[0-3]):([0-5][0-9])$/,
+      isValid: true,
+    },
+    hor_g3: {
+      regex: /^([0-9]|0[0-9]|1[0-9]|2[0-3]):([0-5][0-9])$/,
+      isValid: true,
+    },
+  };
+
+  const [isValid, setIsValid] = useState({
+    anio: true,
+    mat_a1: true,
+    mat_b1: true,
+    mat_c1: true,
+    mat_d1: true,
+    mat_e1: true,
+    mat_f1: true,
+    mat_g1: true,
+    dias_a1: true,
+    dias_b1: true,
+    dias_c1: true,
+    dias_d1: true,
+    dias_e1: true,
+    dias_f1: true,
+    dias_g1: true,
+    hor_a1: true,
+    hor_a2: true,
+    hor_a3: true,
+    hor_b1: true,
+    hor_b2: true,
+    hor_b3: true,
+    hor_c1: true,
+    hor_c2: true,
+    hor_c3: true,
+    hor_d1: true,
+    hor_d2: true,
+    hor_d3: true,
+    hor_e1: true,
+    hor_e2: true,
+    hor_e3: true,
+    hor_f1: true,
+    hor_f2: true,
+    hor_f3: true,
+    hor_g1: true,
+    hor_g2: true,
+    hor_g3: true,
+  });
+
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setData((prevState) => ({
-      ...prevState,
-      [name]: value,
-    }));
-    console.log(data);
+    setData((prevState) => ({ ...prevState, [name]: value }));
+
+    const isValidValue = validation[name].regex.test(value);
+    setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
   };
   ///Listar horario 4
   const peticionGet = async () => {
@@ -158,7 +326,7 @@ function Horarios4() {
         <div className="tra title-form">
           <h2 className>Horario 4</h2>
         </div>
-        <div id="subt">
+        <div className="frm">
           <span>
             <b>Instrucciones:</b> - Llena el formulario con tu horario de clases
             actual y sus debidos horarios.
@@ -166,7 +334,7 @@ function Horarios4() {
           </span>
         </div>
 
-        <Form id="subt">
+        <Form className="frm">
           <Row>
             <Col md={3}>
               <h5>Seleccionar Año o Semestre Correspondiente:</h5>
@@ -201,6 +369,9 @@ function Horarios4() {
                   onChange={handleChange}
                   value={data.anio}
                 />
+                {!isValid.anio && (
+                  <span style={{ color: "red" }}>Formato año no válido</span>
+                )}
               </FormGroup>
             </Col>
           </Row>
@@ -224,6 +395,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.mat_a1}
               />
+              {!isValid.mat_a1 && (
+                <span style={{ color: "red" }}>
+                  El texto debe tener como máximo 25 letras y espacios
+                </span>
+              )}
             </Col>
             <Col md={3}>
               <Input
@@ -233,6 +409,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.dias_a1}
               />
+              {!isValid.dias_a1 && (
+                <span style={{ color: "red" }}>
+                  El texto debe tener como máximo 35 letras y espacios
+                </span>
+              )}
             </Col>
             <Col>
               <Input
@@ -241,6 +422,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.hor_a1}
               />
+              {!isValid.hor_a1 && (
+                <span style={{ color: "red" }}>
+                  El campo debe tener el formato establecido
+                </span>
+              )}
             </Col>
             <Col>
               <Input
@@ -249,6 +435,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.hor_a2}
               />
+              {!isValid.hor_a2 && (
+                <span style={{ color: "red" }}>
+                  El campo debe tener el formato establecido
+                </span>
+              )}
             </Col>
             <Col>
               <Input
@@ -257,6 +448,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.hor_a3}
               />
+              {!isValid.hor_a3 && (
+                <span style={{ color: "red" }}>
+                  El campo debe tener el formato establecido
+                </span>
+              )}
             </Col>
           </Row>
           <Row>
@@ -268,6 +464,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.mat_b1}
               />
+              {!isValid.mat_b1 && (
+                <span style={{ color: "red" }}>
+                  El texto debe tener como máximo 25 letras y espacios
+                </span>
+              )}
             </Col>
             <Col md={3}>
               <Input
@@ -277,6 +478,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.dias_b1}
               />
+              {!isValid.dias_b1 && (
+                <span style={{ color: "red" }}>
+                  El texto debe tener como máximo 25 letras y espacios
+                </span>
+              )}
             </Col>
             <Col>
               <Input
@@ -285,6 +491,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.hor_b1}
               />
+              {!isValid.hor_b1 && (
+                <span style={{ color: "red" }}>
+                  El campo debe tener el formato establecido
+                </span>
+              )}
             </Col>
             <Col>
               <Input
@@ -293,6 +504,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.hor_b2}
               />
+              {!isValid.hor_b2 && (
+                <span style={{ color: "red" }}>
+                  El campo debe tener el formato establecido
+                </span>
+              )}
             </Col>
             <Col>
               <Input
@@ -301,6 +517,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.hor_b3}
               />
+              {!isValid.hor_b3 && (
+                <span style={{ color: "red" }}>
+                  El campo debe tener el formato establecido
+                </span>
+              )}
             </Col>
           </Row>
           <Row>
@@ -312,6 +533,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.mat_c1}
               />
+              {!isValid.mat_c1 && (
+                <span style={{ color: "red" }}>
+                  El texto debe tener como máximo 25 letras y espacios
+                </span>
+              )}
             </Col>
             <Col md={3}>
               <Input
@@ -321,6 +547,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.dias_c1}
               />
+              {!isValid.dias_c1 && (
+                <span style={{ color: "red" }}>
+                  El texto debe tener como máximo 25 letras y espacios
+                </span>
+              )}
             </Col>
             <Col>
               <Input
@@ -329,6 +560,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.hor_c1}
               />
+              {!isValid.hor_c1 && (
+                <span style={{ color: "red" }}>
+                  El campo debe tener el formato establecido
+                </span>
+              )}
             </Col>
             <Col>
               <Input
@@ -337,6 +573,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.hor_c2}
               />
+              {!isValid.hor_c2 && (
+                <span style={{ color: "red" }}>
+                  El campo debe tener el formato establecido
+                </span>
+              )}
             </Col>
             <Col>
               <Input
@@ -345,6 +586,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.hor_c3}
               />
+              {!isValid.hor_c3 && (
+                <span style={{ color: "red" }}>
+                  El campo debe tener el formato establecido
+                </span>
+              )}
             </Col>
           </Row>
           <Row>
@@ -356,6 +602,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.mat_d1}
               />
+              {!isValid.mat_d1 && (
+                <span style={{ color: "red" }}>
+                  El texto debe tener como máximo 25 letras y espacios
+                </span>
+              )}
             </Col>
             <Col md={3}>
               <Input
@@ -365,6 +616,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.dias_d1}
               />
+              {!isValid.dias_d1 && (
+                <span style={{ color: "red" }}>
+                  El texto debe tener como máximo 25 letras y espacios
+                </span>
+              )}
             </Col>
             <Col>
               <Input
@@ -373,6 +629,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.hor_d1}
               />
+              {!isValid.hor_d1 && (
+                <span style={{ color: "red" }}>
+                  El campo debe tener el formato establecido
+                </span>
+              )}
             </Col>
             <Col>
               <Input
@@ -381,6 +642,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.hor_d2}
               />
+              {!isValid.hor_d2 && (
+                <span style={{ color: "red" }}>
+                  El campo debe tener el formato establecido
+                </span>
+              )}
             </Col>
             <Col>
               <Input
@@ -389,6 +655,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.hor_d3}
               />
+              {!isValid.hor_d3 && (
+                <span style={{ color: "red" }}>
+                  El campo debe tener el formato establecido
+                </span>
+              )}
             </Col>
           </Row>
           <Row>
@@ -400,6 +671,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.mat_e1}
               />
+              {!isValid.mat_e1 && (
+                <span style={{ color: "red" }}>
+                  El texto debe tener como máximo 25 letras y espacios
+                </span>
+              )}
             </Col>
             <Col md={3}>
               <Input
@@ -409,6 +685,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.dias_e1}
               />
+              {!isValid.dias_e1 && (
+                <span style={{ color: "red" }}>
+                  El texto debe tener como máximo 25 letras y espacios
+                </span>
+              )}
             </Col>
             <Col>
               <Input
@@ -417,6 +698,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.hor_e1}
               />
+              {!isValid.hor_e1 && (
+                <span style={{ color: "red" }}>
+                  El campo debe tener el formato establecido
+                </span>
+              )}
             </Col>
             <Col>
               <Input
@@ -425,6 +711,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.hor_e2}
               />
+              {!isValid.hor_e2 && (
+                <span style={{ color: "red" }}>
+                  El campo debe tener el formato establecido
+                </span>
+              )}
             </Col>
             <Col>
               <Input
@@ -433,6 +724,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.hor_e3}
               />
+              {!isValid.hor_e3 && (
+                <span style={{ color: "red" }}>
+                  El campo debe tener el formato establecido
+                </span>
+              )}
             </Col>
           </Row>
           <Row>
@@ -444,6 +740,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.mat_f1}
               />
+              {!isValid.mat_f1 && (
+                <span style={{ color: "red" }}>
+                  El texto debe tener como máximo 25 letras y espacios
+                </span>
+              )}
             </Col>
             <Col md={3}>
               <Input
@@ -453,6 +754,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.dias_f1}
               />
+              {!isValid.dias_f1 && (
+                <span style={{ color: "red" }}>
+                  El texto debe tener como máximo 25 letras y espacios
+                </span>
+              )}
             </Col>
             <Col>
               <Input
@@ -461,6 +767,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.hor_f1}
               />
+              {!isValid.hor_f1 && (
+                <span style={{ color: "red" }}>
+                  El campo debe tener el formato establecido
+                </span>
+              )}
             </Col>
             <Col>
               <Input
@@ -469,6 +780,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.hor_f2}
               />
+              {!isValid.hor_f2 && (
+                <span style={{ color: "red" }}>
+                  El campo debe tener el formato establecido
+                </span>
+              )}
             </Col>
             <Col>
               <Input
@@ -477,6 +793,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.hor_f3}
               />
+              {!isValid.hor_f3 && (
+                <span style={{ color: "red" }}>
+                  El campo debe tener el formato establecido
+                </span>
+              )}
             </Col>
           </Row>
           <Row>
@@ -488,6 +809,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.mat_g1}
               />
+              {!isValid.mat_g1 && (
+                <span style={{ color: "red" }}>
+                  El texto debe tener como máximo 25 letras y espacios
+                </span>
+              )}
             </Col>
             <Col md={3}>
               <Input
@@ -497,6 +823,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.dias_g1}
               />
+              {!isValid.dias_g1 && (
+                <span style={{ color: "red" }}>
+                  El texto debe tener como máximo 25 letras y espacios
+                </span>
+              )}
             </Col>
             <Col>
               <Input
@@ -505,6 +836,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.hor_g1}
               />
+              {!isValid.hor_g1 && (
+                <span style={{ color: "red" }}>
+                  El campo debe tener el formato establecido
+                </span>
+              )}
             </Col>
             <Col>
               <Input
@@ -513,6 +849,11 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.hor_g2}
               />
+              {!isValid.hor_g2 && (
+                <span style={{ color: "red" }}>
+                  El campo debe tener el formato establecido
+                </span>
+              )}
             </Col>
             <Col>
               <Input
@@ -521,17 +862,61 @@ function Horarios4() {
                 onChange={handleChange}
                 value={data.hor_g3}
               />
+              {!isValid.hor_g3 && (
+                <span style={{ color: "red" }}>
+                  El campo debe tener el formato establecido
+                </span>
+              )}
             </Col>
           </Row>
           <div id="fotb">
-            <Button color="success" size="lg" onClick={() => peticionPut()}>
+            <Button
+              color="success"
+              size="lg"
+              onClick={() => peticionPut()}
+              disabled={
+                !isValid.anio ||
+                !isValid.mat_a1 ||
+                !isValid.mat_b1 ||
+                !isValid.mat_c1 ||
+                !isValid.mat_d1 ||
+                !isValid.mat_e1 ||
+                !isValid.mat_f1 ||
+                !isValid.mat_g1 ||
+                !isValid.dias_a1 ||
+                !isValid.dias_b1 ||
+                !isValid.dias_c1 ||
+                !isValid.dias_d1 ||
+                !isValid.dias_e1 ||
+                !isValid.dias_f1 ||
+                !isValid.dias_g1 ||
+                !isValid.hor_a1 ||
+                !isValid.hor_a2 ||
+                !isValid.hor_a3 ||
+                !isValid.hor_b1 ||
+                !isValid.hor_b2 ||
+                !isValid.hor_b3 ||
+                !isValid.hor_c1 ||
+                !isValid.hor_c2 ||
+                !isValid.hor_c3 ||
+                !isValid.hor_d1 ||
+                !isValid.hor_d2 ||
+                !isValid.hor_d3 ||
+                !isValid.hor_e1 ||
+                !isValid.hor_e2 ||
+                !isValid.hor_e3 ||
+                !isValid.hor_f1 ||
+                !isValid.hor_f2 ||
+                !isValid.hor_f3 ||
+                !isValid.hor_g1 ||
+                !isValid.hor_g2 ||
+                !isValid.hor_g3
+              }>
               Modificar
             </Button>
           </div>
         </Form>
-        <Pagination
-          aria-label="Page navigation example"
-          className="pagination justify-content-center">
+        <Pagination className="frm pagination justify-content-center">
           <PaginationItem>
             <PaginationLink first href="/Becario/horarios1" />
           </PaginationItem>

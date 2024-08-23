@@ -287,8 +287,8 @@ const Analisis = () => {
     </Button>
   );
   return (
-    <div id="main">
-      <div className="tral">
+    <div id="main_content">
+      <div className="tra">
         <CardGroup>
           <Card
             color=""

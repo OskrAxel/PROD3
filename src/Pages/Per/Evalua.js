@@ -32,28 +32,46 @@ function Evalua() {
     nota_eva: "",
   });
   ////1
-  const [fram1, setFram1] = useState();
+  const [fram1, setFram1] = useState("");
+  const [isValid, setIsValid] = useState({
+    p1: false,
+    p2: false,
+    p3: false,
+    p4: false,
+  });
 
   const cambioRadioFram1 = (e) => {
-    setFram1(e.target.value);
+    const { value } = e.target;
+    setFram1(value);
+    const isValidValue = value === "25" || value === "13" || value === "1";
+    setIsValid((prevState) => ({ ...prevState, p1: isValidValue }));
   };
   ///2
   const [fram2, setFram2] = useState();
 
   const cambioRadioFram2 = (e) => {
-    setFram2(e.target.value);
+    const { value } = e.target;
+    setFram2(value);
+    const isValidValue = value === "25" || value === "13" || value === "1";
+    setIsValid((prevState) => ({ ...prevState, p2: isValidValue }));
   };
   ///3
   const [fram3, setFram3] = useState();
 
   const cambioRadioFram3 = (e) => {
-    setFram3(e.target.value);
+    const { value } = e.target;
+    setFram3(value);
+    const isValidValue = value === "25" || value === "13" || value === "1";
+    setIsValid((prevState) => ({ ...prevState, p3: isValidValue }));
   };
   ///4
   const [fram4, setFram4] = useState();
 
   const cambioRadioFram4 = (e) => {
-    setFram4(e.target.value);
+    const { value } = e.target;
+    setFram4(value);
+    const isValidValue = value === "25" || value === "13" || value === "1";
+    setIsValid((prevState) => ({ ...prevState, p4: isValidValue }));
   };
   ////
   const abrirCerrarModalEditar = () => {
@@ -157,7 +175,7 @@ function Evalua() {
         <div className="tra title-form">
           <h2 className>Listado Becarios</h2>
         </div>
-        <div id="subt">
+        <div className="frm">
           <Link
             to={"https://bqef-bo.com/api/PDF/reporte_pdf_Evaluacion.php"}
             target="_blank">
@@ -166,7 +184,7 @@ function Evalua() {
             </Button>
           </Link>
         </div>
-        <div className="containerInput">
+        <div className="frm containerInput">
           <Input
             className="form-control inputBuscar"
             size="lg"
@@ -177,9 +195,10 @@ function Evalua() {
           <Button className="btn btn-success" size="lg">
             <FaIcons.FaSearch /> Buscar
           </Button>
+          <br />
         </div>
-        <br />
-        <Table responsive="sm" id="tabl">
+
+        <Table className="frm" responsive="sm" id="tabl">
           <thead>
             <tr className="text-center tra title-form">
               <th>#</th>
@@ -187,7 +206,7 @@ function Evalua() {
               <th>Correo</th>
               <th>Telf/Cel</th>
               <th>Acciones</th>
-              <th>Evaluación Sist.</th>
+              {/* <th>Evaluación Sist.</th> */}
               <th>Evaluación P.</th>
               <th>Nota Final</th>
             </tr>
@@ -209,7 +228,7 @@ function Evalua() {
                     &nbsp;EVALUAR
                   </Button>
                 </td>
-                <td>{item.not_sist}</td>
+                {/* <td>{item.not_sist}</td> */}
                 <td>{item.nota_eva}</td>
                 <td>
                   <strong>{item.nota_eva}</strong>
@@ -218,7 +237,7 @@ function Evalua() {
             ))}
           </tbody>
         </Table>
-
+        {/*MODAL EVALUAR */}
         <Modal isOpen={modalEditar}>
           <ModalHeader className="header_mo">Evaluar Becario</ModalHeader>
           <ModalBody>
@@ -246,7 +265,7 @@ function Evalua() {
                           type="radio"
                           name="p1"
                           value="25"
-                          checked={fram1 == 25 ? true : false}
+                          checked={fram1 === "25"}
                           onChange={cambioRadioFram1}
                         />
                         <Label for="radio1">Bueno</Label>
@@ -259,7 +278,7 @@ function Evalua() {
                           type="radio"
                           name="p1"
                           value="13"
-                          checked={fram1 == 13 ? true : false}
+                          checked={fram1 === "13"}
                           onChange={cambioRadioFram1}
                         />
                         <Label for="radio2">Regular</Label>
@@ -272,11 +291,16 @@ function Evalua() {
                           type="radio"
                           name="p1"
                           value="1"
-                          checked={fram1 == 1 ? true : false}
+                          checked={fram1 === "1"}
                           onChange={cambioRadioFram1}
                         />
                         <Label for="radio3">Malo</Label>
                       </FormGroup>
+                      {isValid.p1 ? null : (
+                        <span style={{ color: "red" }}>
+                          Por favor seleccione una opción
+                        </span>
+                      )}
                     </Col>
                   </Row>
                   <Row>
@@ -290,7 +314,7 @@ function Evalua() {
                           type="radio"
                           name="p2"
                           value="25"
-                          checked={fram2 == 25 ? true : false}
+                          checked={fram2 === "25"}
                           onChange={cambioRadioFram2}
                         />
                         <Label for="radio4">Bueno</Label>
@@ -303,7 +327,7 @@ function Evalua() {
                           type="radio"
                           name="p2"
                           value="13"
-                          checked={fram2 == 13 ? true : false}
+                          checked={fram2 === "13"}
                           onChange={cambioRadioFram2}
                         />
                         <Label for="radio5">Regular</Label>
@@ -316,11 +340,16 @@ function Evalua() {
                           type="radio"
                           name="p2"
                           value="1"
-                          checked={fram2 == 1 ? true : false}
+                          checked={fram2 === "1"}
                           onChange={cambioRadioFram2}
                         />
                         <Label for="radio6">Malo</Label>
                       </FormGroup>
+                      {isValid.p2 ? null : (
+                        <span style={{ color: "red" }}>
+                          Por favor seleccione una opción
+                        </span>
+                      )}
                     </Col>
                   </Row>
                   <Row>
@@ -334,7 +363,7 @@ function Evalua() {
                           type="radio"
                           name="p3"
                           value="25"
-                          checked={fram3 == 25 ? true : false}
+                          checked={fram3 === "25"}
                           onChange={cambioRadioFram3}
                         />
                         <Label for="radio7">Bueno</Label>
@@ -347,7 +376,7 @@ function Evalua() {
                           type="radio"
                           name="p3"
                           value="13"
-                          checked={fram3 == 13 ? true : false}
+                          checked={fram3 === "13"}
                           onChange={cambioRadioFram3}
                         />
                         <Label for="radio8">Regular</Label>
@@ -360,11 +389,16 @@ function Evalua() {
                           type="radio"
                           name="p3"
                           value="1"
-                          checked={fram3 == 1 ? true : false}
+                          checked={fram3 === "1"}
                           onChange={cambioRadioFram3}
                         />
                         <Label for="radio9">Malo</Label>
                       </FormGroup>
+                      {isValid.p3 ? null : (
+                        <span style={{ color: "red" }}>
+                          Por favor seleccione una opción
+                        </span>
+                      )}
                     </Col>
                   </Row>
                   <Row>
@@ -378,7 +412,7 @@ function Evalua() {
                           type="radio"
                           name="p4"
                           value="25"
-                          checked={fram4 == 25 ? true : false}
+                          checked={fram4 === "25"}
                           onChange={cambioRadioFram4}
                         />
                         <Label for="radio10">Bueno</Label>
@@ -391,7 +425,7 @@ function Evalua() {
                           type="radio"
                           name="p4"
                           value="13"
-                          checked={fram4 == 13 ? true : false}
+                          checked={fram4 === "13"}
                           onChange={cambioRadioFram4}
                         />
                         <Label for="radio11">Regular</Label>
@@ -404,11 +438,16 @@ function Evalua() {
                           type="radio"
                           name="p4"
                           value="1"
-                          checked={fram4 == 1 ? true : false}
+                          checked={fram4 === "1"}
                           onChange={cambioRadioFram4}
                         />
                         <Label for="radio12">Malo</Label>
                       </FormGroup>
+                      {isValid.p4 ? null : (
+                        <span style={{ color: "red" }}>
+                          Por favor seleccione una opción
+                        </span>
+                      )}
                     </Col>
                   </Row>
                 </Container>
@@ -416,7 +455,11 @@ function Evalua() {
             </div>
           </ModalBody>
           <ModalFooter>
-            <Button color="success" size="lg" onClick={() => peticionPut()}>
+            <Button
+              color="success"
+              size="lg"
+              onClick={peticionPut}
+              disabled={!fram1 || !fram2 || !fram3 || !fram4}>
               EVALUAR
             </Button>
             {"   "}

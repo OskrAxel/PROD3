@@ -25,8 +25,10 @@ import {
   Tooltip,
   Legend,
   ArcElement,
+  LineElement,
+  PointElement,
 } from "chart.js";
-import { Bar, Doughnut } from "react-chartjs-2";
+import { Bar, Doughnut, Line } from "react-chartjs-2";
 import axios from "axios";
 import * as FaIcons from "react-icons/fa";
 import { Link } from "react-router-dom";
@@ -35,12 +37,13 @@ const Administrador = () => {
   ////GET BECARIOS AÑOS
   const [anio, setAnio] = useState([]);
   const [anioB, setAnioB] = useState([]);
+  const [incrementos, setIncrementos] = useState([]);
+  const [estimado, setEstimado] = useState([]);
   ///Listar años becarios
   const peticionGet1bec = async () => {
     await axios
       .get(`https://bqef-bo.com/api/A/anioAB.php`)
       .then((response) => {
-        //console.log(response.data);;
         var respuesta = response.data;
         var auxAnio = [],
           auxAnioB = [];
@@ -50,11 +53,38 @@ const Administrador = () => {
         });
         setAnio(auxAnio);
         setAnioB(auxAnioB);
+        const incrementos = calcularIncremento(auxAnioB);
+        setIncrementos(incrementos);
+        const estimado = calcularEstimado(auxAnioB, incrementos);
+        setEstimado(estimado); // Actualizar el estado con el estimado poblacional
       })
       .catch((error) => {
         console.log(error);
       });
   };
+
+  const calcularIncremento = (anioB) => {
+    const incrementos = [];
+    for (let i = 1; i < anioB.length; i++) {
+      const incremento = ((anioB[i] - anioB[i - 1]) / anioB[i - 1]) * 100;
+      incrementos.push(incremento);
+    }
+    return incrementos;
+  };
+
+  const calcularEstimado = (anioB, incrementos) => {
+    const estimado = [];
+    const promedioIncremento =
+      incrementos.reduce((a, b) => a + b, 0) / incrementos.length;
+    for (let i = 0; i < 5; i++) {
+      // Predecir los próximos 5 años
+      const ultimoValor = anioB[anioB.length - 1];
+      const estimadoValor = ultimoValor * (1 + promedioIncremento / 100);
+      estimado.push(estimadoValor);
+    }
+    return estimado;
+  };
+
   ////Listar region becarios
   const [ciudad, setCiudad] = useState([]);
   const [region, setRegion] = useState([]);
@@ -282,16 +312,75 @@ const Administrador = () => {
   const abrirCerrarModalEliminar = () => {
     setModalEliminar(!modalEliminar);
   };
+  ////Modal Proyeccion
+  const [modalProy, setModalProy] = useState(false);
+  const abrirCerrarModalProy = () => {
+    setModalProy(!modalProy);
+  };
+  /////proyección
+  ChartJS.register(CategoryScale, LinearScale, LineElement, PointElement);
+  const datosGrafico = {
+    labels: anio,
+    datasets: [
+      {
+        label: "Registros actuales",
+        data: anioB,
+        borderColor: "rgb(49, 51, 124, 0.5)",
+        backgroundColor: "rgb(49, 51, 124, 0.5)",
+        pointBackgroundColor: "rgb(49, 51, 124, 0.8)",
+        pointBorderColor: "rgb(49, 51, 124, 0.5)",
+        pointBorderWidth: 1,
+        pointRadius: 3,
+        pointHoverRadius: 5,
+        pointHoverBackgroundColor: "rgb(49, 51, 124, 0.2)",
+        pointHoverBorderColor: "rgb(49, 51, 124, 0.5)",
+      },
+      {
+        label: "Incremento poblacional para el siguiente año",
+        data: incrementos,
+        borderColor: "rgba(54, 162, 235, 1)",
+        backgroundColor: "rgba(54, 162, 235, 0.2)",
+        pointBackgroundColor: "rgba(54, 162, 235, 1)",
+        pointBorderColor: "rgba(54, 162, 235, 1)",
+        pointBorderWidth: 1,
+        pointRadius: 3,
+        pointHoverRadius: 5,
+        pointHoverBackgroundColor: "rgba(54, 162, 235, 1)",
+        pointHoverBorderColor: "rgba(54, 162, 235, 1)",
+      },
+      {
+        label: "Estimado Poblacional",
+        data: estimado,
+        backgroundColor: "rgba(255, 206, 86, 0.2)",
+        borderColor: "rgba(255, 206, 86, 1)",
+        borderWidth: 1,
+      },
+    ],
+  };
+
+  const opcionesGrafico = {
+    title: {
+      display: true,
+      text: "Proyección de cantidad de registros para el siguiente año",
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+      },
+    },
+  };
+
   return (
-    <div id="main">
-      <div className="tral">
+    <div id="main_content">
+      <div className="tra">
         <CardGroup>
           <Card
             color=""
             style={{
               color: "black",
               width: "18rem",
-            }}>
+            }}
+          >
             <div className="row g-0">
               <CardBody className="col-md-4">
                 <CardTitle tag="h5">Cuentas</CardTitle>
@@ -319,7 +408,8 @@ const Administrador = () => {
                   justifyContent: "center",
                   fontSize: "8rem",
                   boxSizing: "border-box",
-                }}>
+                }}
+              >
                 <FaIcons.FaUserGraduate />
               </CardBody>
             </div>
@@ -330,7 +420,8 @@ const Administrador = () => {
             style={{
               color: "black",
               width: "18rem",
-            }}>
+            }}
+          >
             <div className="row g-0">
               <CardBody className="col-md-4">
                 <CardTitle tag="h5">Cuentas</CardTitle>
@@ -358,7 +449,8 @@ const Administrador = () => {
                   justifyContent: "center",
                   fontSize: "8rem",
                   boxSizing: "border-box",
-                }}>
+                }}
+              >
                 <FaIcons.FaUserTie />
               </CardBody>
             </div>
@@ -368,7 +460,8 @@ const Administrador = () => {
             style={{
               color: "black",
               width: "18rem",
-            }}>
+            }}
+          >
             <div className="row g-0">
               <CardBody className="col-md-4">
                 <CardTitle tag="h5">Informes</CardTitle>
@@ -396,7 +489,8 @@ const Administrador = () => {
                   justifyContent: "center",
                   fontSize: "8rem",
                   boxSizing: "border-box",
-                }}>
+                }}
+              >
                 <FaIcons.FaReadme />
               </CardBody>
             </div>
@@ -406,7 +500,8 @@ const Administrador = () => {
             style={{
               color: "black",
               width: "18rem",
-            }}>
+            }}
+          >
             <div className="row g-0">
               <CardBody className="col-md-4">
                 <CardTitle tag="h5">Fecha Entrega</CardTitle>
@@ -434,7 +529,8 @@ const Administrador = () => {
                   justifyContent: "center",
                   fontSize: "8rem",
                   boxSizing: "border-box",
-                }}>
+                }}
+              >
                 <FaIcons.FaRegCalendarCheck />
               </CardBody>
             </div>
@@ -447,7 +543,8 @@ const Administrador = () => {
               <CardTitle tag="h5">Histórico de registros:</CardTitle>
               <CardText
                 className="text-center"
-                style={{ color: "rgb(33 33 185)" }}>
+                style={{ color: "rgb(33 33 185)" }}
+              >
                 <b>Becarios</b>
               </CardText>
               <div style={{ width: "100%", height: "400px" }}>
@@ -460,7 +557,8 @@ const Administrador = () => {
               <CardTitle tag="h5">Registro según región:</CardTitle>
               <CardText
                 className="text-center"
-                style={{ color: "rgb(33 33 185)" }}>
+                style={{ color: "rgb(33 33 185)" }}
+              >
                 <b>Becarios</b>
               </CardText>
               <div style={{ width: "100%", height: "400px" }}>
@@ -473,7 +571,10 @@ const Administrador = () => {
               <CardTitle tag="h5">Actividades recientes:</CardTitle>
               <div style={{ width: "100%", height: "450px" }}>
                 <div className="table-responsive" style={{ height: "450px" }}>
-                  <Table id="tabl" style={{ backgroundColor: "lightgray" }}>
+                  <Table
+                    className="frm"
+                    style={{ backgroundColor: "lightgray" }}
+                  >
                     <thead id="stahead">
                       <tr className="text-center">
                         <th>#</th>
@@ -500,6 +601,21 @@ const Administrador = () => {
         </Row>
       </div>
       <Button
+        className="btn btn-info btn-lg b-seg"
+        style={{
+          fontSize: 18,
+          bottom: "11%",
+          right: 0,
+          position: "absolute",
+          border: 0,
+          borderRadius: 10,
+        }}
+        onClick={() => abrirCerrarModalProy()}
+      >
+        <FaIcons.FaChartLine />
+        &nbsp; PROYECCIÓN
+      </Button>
+      <Button
         className="btn btn-danger btn-lg b-seg"
         style={{
           fontSize: 18,
@@ -509,7 +625,8 @@ const Administrador = () => {
           border: 0,
           borderRadius: 10,
         }}
-        onClick={() => abrirCerrarModalEliminar()}>
+        onClick={() => abrirCerrarModalEliminar()}
+      >
         <FaIcons.FaExclamationCircle />
         &nbsp; INFORMES
       </Button>
@@ -527,13 +644,15 @@ const Administrador = () => {
                   data={"https://bqef-bo.com/api/PDF/reporte_pdf_Informes.php"}
                   type="application/pdf"
                   width="400"
-                  height="600">
+                  height="600"
+                >
                   <div
                     style={{
                       position: "absolute",
                       width: "100%",
                       height: "100%",
-                    }}></div>
+                    }}
+                  ></div>
                 </object>
               </Row>
             </CardBody>
@@ -544,17 +663,18 @@ const Administrador = () => {
       {/* Modal VER REPORTE INFORMES*/}
       <Modal isOpen={modalEliminar} size="xl">
         <ModalHeader className="header_mo">Estado Informes</ModalHeader>
-        <div id="subt">
+        <div className="frm">
           <Link
             to={"https://bqef-bo.com/api/PDF/reporte_pdf_Informes.php"}
-            target="_blank">
+            target="_blank"
+          >
             <Button color="primary" size="lg">
               <FaIcons.FaFileDownload /> Reporte
             </Button>
           </Link>
         </div>
         <ModalBody>
-          <Table responsive="sm" id="tabl">
+          <Table responsive="sm" className="frm">
             <thead>
               <tr className="text-center tra title-form">
                 <th>N°</th>
@@ -602,7 +722,8 @@ const Administrador = () => {
                         <td>{item.f_cargado}</td>
                         <td
                           align="center"
-                          style={{ color: "white", backgroundColor: color }}>
+                          style={{ color: "white", backgroundColor: color }}
+                        >
                           {estado}
                         </td>
                       </tr>
@@ -617,7 +738,36 @@ const Administrador = () => {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalEliminar()}>
+            onClick={() => abrirCerrarModalEliminar()}
+          >
+            Cerrar
+          </Button>
+        </ModalFooter>
+      </Modal>
+
+      {/* Modal proyección*/}
+      <Modal isOpen={modalProy} size="lg">
+        <ModalHeader className="header_mo">Proyeccción</ModalHeader>
+        <ModalBody>
+          <Card body>
+            <CardTitle tag="h6">Proyección poblacional de becarios</CardTitle>
+            <CardText
+              className="text-center"
+              style={{ color: "rgb(33 33 185)" }}
+            >
+              <b>Becarios</b>
+            </CardText>
+            <div style={{ width: "100%", height: "400px" }}>
+              <Line data={datosGrafico} options={opcionesGrafico} />
+            </div>
+          </Card>
+        </ModalBody>
+        <ModalFooter>
+          <Button
+            color="danger"
+            size="lg"
+            onClick={() => abrirCerrarModalProy()}
+          >
             Cerrar
           </Button>
         </ModalFooter>

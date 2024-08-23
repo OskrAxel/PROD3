@@ -20,14 +20,45 @@ function RegComp() {
     nom_pad: "",
     nom_mad: "",
   });
-  ///
+  // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
+  const validation = {
+    nombre: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
+    apellido: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
+    institucion: { regex: /^[a-zA-Z\s]{1,30}$/, isValid: true },
+    carrera: { regex: /^[a-zA-Z\s]{1,30}$/, isValid: true },
+    email: {
+      regex:
+        /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/,
+      isValid: false,
+    },
+    ciudad: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
+    direccion: { regex: /^[a-zA-Z\s]{1,40}$/, isValid: true },
+    nom_pad: { regex: /^[a-zA-Z\s]{1,30}$/, isValid: true },
+    nom_mad: { regex: /^[a-zA-Z\s]{1,30}$/, isValid: true },
+    celular: { regex: /^\d{8,12}$/, isValid: true },
+    anio: { regex: /^\d{4,4}$/, isValid: true },
+  };
+
+  const [isValid, setIsValid] = useState({
+    nombre: true,
+    apellido: true,
+    institucion: true,
+    carrera: true,
+    email: false,
+    ciudad: true,
+    direccion: true,
+    nom_pad: true,
+    nom_mad: true,
+    celular: true,
+    anio: true,
+  });
+
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setData((prevState) => ({
-      ...prevState,
-      [name]: value,
-    }));
-    console.log(data);
+    setData((prevState) => ({ ...prevState, [name]: value }));
+
+    const isValidValue = validation[name].regex.test(value);
+    setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
   };
   ///Mostrar Datos Becario
   const peticionGet = async () => {
@@ -103,6 +134,11 @@ function RegComp() {
                   onChange={handleChange}
                   value={data.nombre}
                 />
+                {!isValid.nombre && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 20 letras y espacios
+                  </span>
+                )}
               </FormGroup>
             </Col>
             <Col md={4}>
@@ -114,6 +150,11 @@ function RegComp() {
                   onChange={handleChange}
                   value={data.apellido}
                 />
+                {!isValid.apellido && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 20 letras y espacios
+                  </span>
+                )}
               </FormGroup>
             </Col>
             <Col md={4}>
@@ -139,6 +180,11 @@ function RegComp() {
                   onChange={handleChange}
                   value={data.institucion}
                 />
+                {!isValid.institucion && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 30 letras y espacios
+                  </span>
+                )}
               </FormGroup>
             </Col>
             <Col md={3}>
@@ -150,6 +196,11 @@ function RegComp() {
                   onChange={handleChange}
                   value={data.carrera}
                 />
+                {!isValid.carrera && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 30 letras y espacios
+                  </span>
+                )}
               </FormGroup>
             </Col>
             <Col md={3}>
@@ -161,6 +212,9 @@ function RegComp() {
                   onChange={handleChange}
                   value={data.email}
                 />
+                {!isValid.email && (
+                  <span style={{ color: "red" }}>Correo no válido</span>
+                )}
               </FormGroup>
             </Col>
 
@@ -173,11 +227,14 @@ function RegComp() {
                   onChange={handleChange}
                   value={data.celular}
                 />
+                {!isValid.celular && (
+                  <span style={{ color: "red" }}>Número celular no válido</span>
+                )}
               </FormGroup>
             </Col>
           </Row>
           <Row>
-            <Col md={6}>
+            <Col md={4}>
               <FormGroup>
                 <Label>Ciudad:</Label>
                 <Input
@@ -186,9 +243,14 @@ function RegComp() {
                   onChange={handleChange}
                   value={data.ciudad}
                 />
+                {!isValid.ciudad && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 20 letras y espacios
+                  </span>
+                )}
               </FormGroup>
             </Col>
-            <Col md={5}>
+            <Col md={7}>
               <FormGroup>
                 <Label>Dirección:</Label>
                 <Input
@@ -197,6 +259,11 @@ function RegComp() {
                   onChange={handleChange}
                   value={data.direccion}
                 />
+                {!isValid.direccion && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 40 letras y espacios
+                  </span>
+                )}
               </FormGroup>
             </Col>
             <Col md={1}>
@@ -208,6 +275,9 @@ function RegComp() {
                   onChange={handleChange}
                   value={data.anio}
                 />
+                {!isValid.anio && (
+                  <span style={{ color: "red" }}>Formato año no válido</span>
+                )}
               </FormGroup>
             </Col>
           </Row>
@@ -221,6 +291,11 @@ function RegComp() {
                   onChange={handleChange}
                   value={data.nom_pad}
                 />
+                {!isValid.nom_pad && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 30 letras y espacios
+                  </span>
+                )}
               </FormGroup>
             </Col>
             <Col md={6}>
@@ -232,13 +307,31 @@ function RegComp() {
                   onChange={handleChange}
                   value={data.nom_mad}
                 />
+                {!isValid.nom_mad && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 30 letras y espacios
+                  </span>
+                )}
               </FormGroup>
             </Col>
           </Row>
           <Button
             className="btn btn-success"
             size="lg"
-            onClick={() => peticionPut()}>
+            onClick={() => peticionPut()}
+            disabled={
+              !isValid.nombre ||
+              !isValid.apellido ||
+              !isValid.email ||
+              !isValid.institucion ||
+              !isValid.carrera ||
+              !isValid.celular ||
+              !isValid.ciudad ||
+              !isValid.direccion ||
+              !isValid.anio ||
+              !isValid.nom_pad ||
+              !isValid.nom_mad
+            }>
             Modificar
           </Button>
         </Form>
