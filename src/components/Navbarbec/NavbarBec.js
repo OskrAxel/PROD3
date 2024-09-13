@@ -32,16 +32,6 @@ import SidebarBec from "./SidebarBec";
 import Swal from "sweetalert2";
 
 function NavbarBec(args) {
-  ////
-  const [data, setData] = useState({
-    id: "",
-    contrasena: "",
-    contrasena_lit: "",
-    id_bec: "",
-    nombre: "",
-    apellido: "",
-  });
-
   const [modalContra, setModalContra] = useState(false);
   const abrirCerrarModalContra = () => {
     setModalContra(!modalContra);
@@ -64,34 +54,104 @@ function NavbarBec(args) {
     }));
     console.log(data);
   };
-  ////CONTRASEÑA
+  // Constantes
+  const API_URL = "https://bqef-bo.com/api/B";
+  const API_URL_P = "https://bqef-bo.com/api/P";
+  const API_URL_A = "https://bqef-bo.com/api/A";
+
+  // Funciones de petición GET
   const peticionGet = async () => {
-    await axios
-      .get(`https://bqef-bo.com/api/B/contrabec.php`, {
+    try {
+      const response = await axios.get(`${API_URL}/contrabec.php`, {
         params: {
           id: localStorage.getItem("iduser"),
         },
-      })
-      .then((response) => {
-        //console.log(response.data);;
-        setData(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
       });
+      const { data } = response;
+      setData(data);
+    } catch (error) {
+      console.error("Error al obtener datos del usuario:", error);
+      mostrarMensajeError("Error al obtener datos del usuario");
+    }
   };
-  ////LOGOUT
-  const naviget = useNavigate();
-  function logoutSubmit() {
+  const peticionGetFecha = async () => {
+    try {
+      const response = await axios.get(`${API_URL_P}/fecIP.php`);
+      const { data } = response;
+      setFec(data);
+    } catch (error) {
+      console.error("Error al obtener fecha:", error);
+    }
+  };
+  const getImagenes = async () => {
+    try {
+      const response = await axios.get(`${API_URL}/imgPB.php`, {
+        params: {
+          id: localStorage.getItem("iduser"),
+        },
+      });
+      const { data } = response;
+      setListaI(data);
+    } catch (error) {
+      console.error("Error al obtener imágenes:", error);
+    }
+  };
+  const getComunicado = async () => {
+    try {
+      const response = await axios.get(`${API_URL_A}/comCA.php`);
+      const { data } = response;
+      setLista(data);
+    } catch (error) {
+      console.error("Error al obtener comunicados:", error);
+    }
+  };
+  // Funciones de petición PUT
+  const peticionPutContra = async () => {
+    try {
+      var f = new FormData();
+      f.append("contrasena", data.contrasena);
+      f.append("contrasena_lit", data.contrasena_lit);
+      f.append("METHOD", "PUT");
+      const response = await axios.post(`${API_URL}/contrabec.php`, f, {
+        params: { idb: data.id },
+      });
+      setData(response);
+      mostrarAlertaPA();
+      abrirCerrarModalContra();
+      peticionGet(); // Llama a la función peticionGet después de ejecutarse
+      await peticionGet(); // Espera a que se resuelva la promesa de peticionGet
+    } catch (error) {
+      console.error("Error al actualizar contraseña:", error);
+    }
+  };
+
+  const peticionPuti = async () => {
+    try {
+      var f = new FormData();
+      f.append("archivo_foto", imagenP);
+      f.append("METHOD", "PUT");
+      const response = await axios.post(`${API_URL}/fotB.php`, f, {
+        params: { id: data.id },
+      });
+      setData(response);
+      abrirCerrarModalFoto();
+      mostrarAlertaF();
+      getImagenes();
+    } catch (error) {
+      console.error("Error al actualizar imagen de perfil:", error);
+    }
+  };
+
+  // Otras funciones
+  const logoutSubmit = () => {
     localStorage.setItem("login", "");
     localStorage.setItem("loginStatus", mostrarAlertaCie(), 5000);
     naviget("/");
-  }
+  };
+  ////LOGOUT
+  const naviget = useNavigate();
   const iduser = localStorage.getItem("iduser");
-  const [isOpen, setIsOpen] = useState(false);
   const toggle = () => setIsOpen(!isOpen);
-  const [nom, setNom] = useState("");
-  const [imagen, setImagen] = useState(null);
   ////CARGAR INFORMES
   async function addImagen(e) {
     if (nom.trim() === "" || !imagen) {
@@ -114,106 +174,10 @@ function NavbarBec(args) {
     console.log(res.data);
     abrirCerrarModalInsertar();
     mostrarAlertaC();
-    peticionGet();
   }
-  const [modalInsertar, setModalInsertar] = useState(false);
   const abrirCerrarModalInsertar = () => {
     setModalInsertar(!modalInsertar);
   };
-  ////LEER CONTRASEÑA LITERAL MYSQL
-  const peticionPutContra = async () => {
-    var f = new FormData();
-
-    f.append("contrasena", data.contrasena);
-    f.append("contrasena_lit", data.contrasena_lit);
-    f.append("METHOD", "PUT");
-    await axios
-      .post(`https://bqef-bo.com/api/B/contrabec.php`, f, {
-        params: { idb: data.id },
-      })
-      .then((response) => {
-        setData(response);
-        mostrarAlertaPA();
-        abrirCerrarModalContra();
-        peticionGet();
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-  ////Mostrar fecha
-  const [fec, setFec] = useState([]);
-  const peticionGetFecha = async () => {
-    await axios
-      .get(`https://bqef-bo.com/api/P/fecIP.php`)
-      .then((response) => {
-        //console.log(response.data);;
-        setFec(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-  ////MOSTRAR IMAGEN
-  const [listaI, setListaI] = useState([]);
-  ////MOSTRAR IMAGEN DE PERFIL
-  const getImagenes = async () => {
-    await axios
-      .get(`https://bqef-bo.com/api/B/imgPB.php`, {
-        params: {
-          id: localStorage.getItem("iduser"),
-        },
-      })
-      .then((response) => {
-        //console.log(response.data);;
-        setListaI(response.data);
-        peticionGet();
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-
-  ////CAMBIAR IMAGEN PERFIL
-  const [imagenP, setImagenP] = useState(null);
-
-  const peticionPuti = async () => {
-    var f = new FormData();
-    f.append("archivo_foto", imagenP);
-    f.append("METHOD", "PUT");
-    await axios
-      .post(`https://bqef-bo.com/api/B/fotB.php`, f, {
-        params: { id: data.id },
-      })
-      .then((response) => {
-        setData(response);
-        //console.log(response.data);;
-        abrirCerrarModalFoto();
-        mostrarAlertaF();
-        getImagenes();
-        peticionGet();
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-  useEffect(() => {
-    peticionGet();
-    getImagenes();
-    peticionGetFecha();
-  });
-
-  ////Mostrar comunicados
-  const [lista, setLista] = useState([]);
-  const [selectedItem, setSelectedItem] = useState(null);
-  useEffect(() => {
-    getComunicado();
-  }, []);
-  async function getComunicado() {
-    const res = await axios.get("https://bqef-bo.com/api/A/comCA.php");
-    setLista(res.data);
-    // console.log(res.data);
-  }
 
   ////Descargar PDF
   const handleDescargarPdf = async () => {
@@ -225,8 +189,36 @@ function NavbarBec(args) {
     link.setAttribute("download", selectedItem.nom_doc);
     link.click();
   };
+  // Estado y efectos
+  const [data, setData] = useState({});
+  const [fec, setFec] = useState([]);
+  const [listaI, setListaI] = useState([]);
+  const [lista, setLista] = useState([]);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [imagenP, setImagenP] = useState(null);
+  const [nom, setNom] = useState("");
+  const [imagen, setImagen] = useState(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [modalInsertar, setModalInsertar] = useState(false);
 
+  useEffect(() => {
+    peticionGet();
+    getImagenes();
+    peticionGetFecha();
+  }, []);
+
+  useEffect(() => {
+    getComunicado();
+  }, []);
   ////ALERTAS
+  const mostrarMensajeError = (mensaje) => {
+    Swal.fire({
+      icon: "error",
+      title: "Error",
+      text: mensaje,
+      timer: 5000, // cerrar automáticamente el mensaje de error después de 5 segundos
+    });
+  };
   const mostrarAlertaC = () => {
     Swal.fire({
       confirmButtonColor: "#2E8B57",
@@ -319,7 +311,8 @@ function NavbarBec(args) {
                   marginTop: "5px",
                 }}
                 color="warning"
-                onClick={() => abrirCerrarModalInsertar()}>
+                onClick={() => abrirCerrarModalInsertar()}
+              >
                 <FaIcons.FaPlus /> ENVIAR INF
               </Button>
             </NavItem>
@@ -358,7 +351,8 @@ function NavbarBec(args) {
                 {lista.map((item) => (
                   <DropdownItem
                     key={item.id_com}
-                    onClick={() => handleSelectItem(item)}>
+                    onClick={() => handleSelectItem(item)}
+                  >
                     Postulacion
                   </DropdownItem>
                 ))}
@@ -389,7 +383,8 @@ function NavbarBec(args) {
           border: 0,
           borderRadius: 10,
         }}
-        onClick={() => abrirCerrarModalFecha()}>
+        onClick={() => abrirCerrarModalFecha()}
+      >
         F. Entrega&nbsp;
         <FaIcons.FaExclamationCircle />
       </Button>
@@ -445,13 +440,15 @@ function NavbarBec(args) {
             color="success"
             size="lg"
             onClick={(e) => addImagen(e)}
-            disabled={!isEnabled}>
+            disabled={!isEnabled}
+          >
             Cargar
           </Button>
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalInsertar()}>
+            onClick={() => abrirCerrarModalInsertar()}
+          >
             Cancelar
           </Button>
         </ModalFooter>
@@ -493,7 +490,8 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalContra()}>
+            onClick={() => abrirCerrarModalContra()}
+          >
             Cancelar
           </Button>
         </ModalFooter>
@@ -506,7 +504,7 @@ function NavbarBec(args) {
           <div className="form-group">
             <label>Foto Actual: </label>
             <br />
-            {lista.map((item) => (
+            {listaI.map((item) => (
               <div key={item.id}>
                 <CardImg
                   className="rounded-circle"
@@ -515,10 +513,15 @@ function NavbarBec(args) {
                   style={{
                     height: 200,
                     width: 200,
-                    marginLeft: "28%",
+                    marginTop: "2px",
                     border: "5px solid rgba(10, 49, 67, 1)",
+                    objectFit: "cover", // Ajusta la imagen al tamaño del contenedor
+                    display: "block", // Comportamiento de bloque para centrar la imagen
+                    marginLeft: "auto", // Centra la imagen horizontalmente
+                    marginRight: "auto", // Centra la imagen horizontalmente
                   }}
                   width="100%"
+                  onClick={() => abrirCerrarModalFoto()}
                 />
               </div>
             ))}
@@ -538,13 +541,15 @@ function NavbarBec(args) {
           <Button
             className="btn btn-success"
             size="lg"
-            onClick={() => peticionPuti()}>
+            onClick={() => peticionPuti()}
+          >
             Modificar
           </Button>
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalFoto()}>
+            onClick={() => abrirCerrarModalFoto()}
+          >
             Cancelar
           </Button>
         </ModalFooter>
@@ -566,7 +571,8 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalFecha()}>
+            onClick={() => abrirCerrarModalFecha()}
+          >
             Cerrar
           </Button>
         </ModalFooter>
@@ -591,7 +597,8 @@ function NavbarBec(args) {
                       type="application/pdf"
                       alt="archivo_per"
                       width="400"
-                      height="600">
+                      height="600"
+                    >
                       <p>
                         Tu navegador no puede mostrar este archivo PDF. Puedes
                         descargarlo
@@ -600,7 +607,8 @@ function NavbarBec(args) {
                             "data:application/pdf;base64," +
                             selectedItem.archivo_com
                           }
-                          download>
+                          download
+                        >
                           aquí
                         </a>
                         .
@@ -615,7 +623,8 @@ function NavbarBec(args) {
                 style={{ float: "right" }}
                 color="success"
                 size="lg"
-                onClick={handleDescargarPdf}>
+                onClick={handleDescargarPdf}
+              >
                 <FaIcons.FaDownload />
                 Download
               </Button>

@@ -15,6 +15,7 @@ import {
   ModalFooter,
   ModalHeader,
   Table,
+  Input,
 } from "reactstrap";
 import {
   Chart as ChartJS,
@@ -138,6 +139,7 @@ const Administrador = () => {
   const [dataF, setDataF] = useState([]);
   const [dataFI, setDataFI] = useState([]);
   const [dataL, setDataL] = useState([]);
+
   ///Mostrar fecha cargado informe
   useEffect(() => {
     const peticionGetFI = async () => {
@@ -160,7 +162,6 @@ const Administrador = () => {
         console.error("Error fetching data: ", error);
       }
     };
-
     ////Listar Logs de eventos
     async function peticionGetLog() {
       const res = await axios.get(`https://bqef-bo.com/api/A/logLM.php`);
@@ -171,6 +172,7 @@ const Administrador = () => {
     peticionGetF();
     peticionGetLog();
   }, []);
+
   ////Listar informes entregados
   const [dataI, setDataI] = useState([]);
   const peticionGetI = async () => {
@@ -189,10 +191,7 @@ const Administrador = () => {
     peticionGetbecC();
     peticionGetB();
     peticionGetP();
-    // peticionGetF();
     peticionGetI();
-    // peticionGetFI();
-    // peticionGetLog();
   }, []);
   ////GRAFICO BARRAS
   ChartJS.register(
@@ -308,10 +307,16 @@ const Administrador = () => {
     </Button>
   );
   ////Modal REPORTE INFORMES
-  const [modalEliminar, setModalEliminar] = useState(false);
-  const abrirCerrarModalEliminar = () => {
-    setModalEliminar(!modalEliminar);
+  const [modalVerInf, setModalVerInf] = useState(false);
+  const abrirCerrarModalVerInf = () => {
+    setModalVerInf(!modalVerInf);
   };
+  ////Modal REPORTE NOTAS
+  const [modalVerNot, setModalVerNot] = useState(false);
+  const abrirCerrarModalVerNot = () => {
+    setModalVerNot(!modalVerNot);
+  };
+
   ////Modal Proyeccion
   const [modalProy, setModalProy] = useState(false);
   const abrirCerrarModalProy = () => {
@@ -369,7 +374,59 @@ const Administrador = () => {
       },
     },
   };
+  ////Listar Notas Gestión Becarios
+  const [dataNG, setDataNG] = useState([]);
+  const [selectedUser, setSelectedUser] = useState("");
+  const [datosGraficoN, setDatosGrafico] = useState({});
+  const [opcionesGraficoN, setOpcionesGrafico] = useState({});
 
+  useEffect(() => {
+    // Cargar datos desde un API o un archivo JSON
+    fetch("https://bqef-bo.com/api/A/dashNotB.php")
+      .then((res) => res.json())
+      .then((data) => setDataNG(data));
+  }, []);
+
+  const handleSelectUser = (event) => {
+    setSelectedUser(event.target.value);
+  };
+
+  useEffect(() => {
+    // Filtrar datos para el usuario seleccionado
+    const filteredData = dataNG.filter((iteb) => iteb.id_bec === selectedUser);
+
+    // Crear datos para el gráfico
+    const data = {
+      labels: filteredData.map((iteb) => iteb.anio), // Año en el eje X
+      datasets: [
+        {
+          label: "Notas Gestión", // Etiqueta del conjunto de datos
+          data: filteredData.map((iteb) => iteb.promedio_semestre), // Nota A1 en el eje Y
+          borderColor: "rgb(49, 51, 124)", // Color de la línea
+          backgroundColor: "rgba(217, 83, 79, 0.6)", //
+          borderWidth: 2, // Ancho de la línea
+        },
+      ],
+    };
+
+    // Crear opciones para el gráfico
+    const options = {
+      scales: {
+        y: {
+          beginAtZero: true, // Comienza el eje Y en 0
+        },
+      },
+    };
+
+    setDatosGrafico(data);
+    setOpcionesGrafico(options);
+  }, [selectedUser, dataNG]);
+  const uniqueUsers = {};
+  dataNG.forEach((iteb) => {
+    if (!uniqueUsers[iteb.nombre]) {
+      uniqueUsers[iteb.nombre] = iteb.id_bec;
+    }
+  });
   return (
     <div id="main_content">
       <div className="tra">
@@ -379,8 +436,7 @@ const Administrador = () => {
             style={{
               color: "black",
               width: "18rem",
-            }}
-          >
+            }}>
             <div className="row g-0">
               <CardBody className="col-md-4">
                 <CardTitle tag="h5">Cuentas</CardTitle>
@@ -394,7 +450,9 @@ const Administrador = () => {
                     </b>
                   ))}
                 </CardText>
-                <Button className="btn-success" href="./usuarios">
+                <Button
+                  className="btn-success"
+                  onClick={() => abrirCerrarModalVerNot()}>
                   Ver
                 </Button>
               </CardBody>
@@ -408,8 +466,7 @@ const Administrador = () => {
                   justifyContent: "center",
                   fontSize: "8rem",
                   boxSizing: "border-box",
-                }}
-              >
+                }}>
                 <FaIcons.FaUserGraduate />
               </CardBody>
             </div>
@@ -420,8 +477,7 @@ const Administrador = () => {
             style={{
               color: "black",
               width: "18rem",
-            }}
-          >
+            }}>
             <div className="row g-0">
               <CardBody className="col-md-4">
                 <CardTitle tag="h5">Cuentas</CardTitle>
@@ -449,8 +505,7 @@ const Administrador = () => {
                   justifyContent: "center",
                   fontSize: "8rem",
                   boxSizing: "border-box",
-                }}
-              >
+                }}>
                 <FaIcons.FaUserTie />
               </CardBody>
             </div>
@@ -460,8 +515,7 @@ const Administrador = () => {
             style={{
               color: "black",
               width: "18rem",
-            }}
-          >
+            }}>
             <div className="row g-0">
               <CardBody className="col-md-4">
                 <CardTitle tag="h5">Informes</CardTitle>
@@ -475,7 +529,9 @@ const Administrador = () => {
                     </b>
                   ))}
                 </CardText>
-                <Button className="btn-success" href="./informe2">
+                <Button
+                  className="btn-success"
+                  onClick={() => abrirCerrarModalVerInf()}>
                   Ver
                 </Button>
               </CardBody>
@@ -489,8 +545,7 @@ const Administrador = () => {
                   justifyContent: "center",
                   fontSize: "8rem",
                   boxSizing: "border-box",
-                }}
-              >
+                }}>
                 <FaIcons.FaReadme />
               </CardBody>
             </div>
@@ -500,8 +555,7 @@ const Administrador = () => {
             style={{
               color: "black",
               width: "18rem",
-            }}
-          >
+            }}>
             <div className="row g-0">
               <CardBody className="col-md-4">
                 <CardTitle tag="h5">Fecha Entrega</CardTitle>
@@ -529,8 +583,7 @@ const Administrador = () => {
                   justifyContent: "center",
                   fontSize: "8rem",
                   boxSizing: "border-box",
-                }}
-              >
+                }}>
                 <FaIcons.FaRegCalendarCheck />
               </CardBody>
             </div>
@@ -543,8 +596,7 @@ const Administrador = () => {
               <CardTitle tag="h5">Histórico de registros:</CardTitle>
               <CardText
                 className="text-center"
-                style={{ color: "rgb(33 33 185)" }}
-              >
+                style={{ color: "rgb(33 33 185)" }}>
                 <b>Becarios</b>
               </CardText>
               <div style={{ width: "100%", height: "400px" }}>
@@ -557,8 +609,7 @@ const Administrador = () => {
               <CardTitle tag="h5">Registro según región:</CardTitle>
               <CardText
                 className="text-center"
-                style={{ color: "rgb(33 33 185)" }}
-              >
+                style={{ color: "rgb(33 33 185)" }}>
                 <b>Becarios</b>
               </CardText>
               <div style={{ width: "100%", height: "400px" }}>
@@ -573,8 +624,7 @@ const Administrador = () => {
                 <div className="table-responsive" style={{ height: "450px" }}>
                   <Table
                     className="frm"
-                    style={{ backgroundColor: "lightgray" }}
-                  >
+                    style={{ backgroundColor: "lightgray" }}>
                     <thead id="stahead">
                       <tr className="text-center">
                         <th>#</th>
@@ -604,31 +654,15 @@ const Administrador = () => {
         className="btn btn-info btn-lg b-seg"
         style={{
           fontSize: 18,
-          bottom: "11%",
-          right: 0,
-          position: "absolute",
-          border: 0,
-          borderRadius: 10,
-        }}
-        onClick={() => abrirCerrarModalProy()}
-      >
-        <FaIcons.FaChartLine />
-        &nbsp; PROYECCIÓN
-      </Button>
-      <Button
-        className="btn btn-danger btn-lg b-seg"
-        style={{
-          fontSize: 18,
           bottom: "5%",
           right: 0,
           position: "absolute",
           border: 0,
           borderRadius: 10,
         }}
-        onClick={() => abrirCerrarModalEliminar()}
-      >
-        <FaIcons.FaExclamationCircle />
-        &nbsp; INFORMES
+        onClick={() => abrirCerrarModalProy()}>
+        <FaIcons.FaChartLine />
+        &nbsp; PROYECCIÓN
       </Button>
 
       {/* Modal VER */}
@@ -644,15 +678,13 @@ const Administrador = () => {
                   data={"https://bqef-bo.com/api/PDF/reporte_pdf_Informes.php"}
                   type="application/pdf"
                   width="400"
-                  height="600"
-                >
+                  height="600">
                   <div
                     style={{
                       position: "absolute",
                       width: "100%",
                       height: "100%",
-                    }}
-                  ></div>
+                    }}></div>
                 </object>
               </Row>
             </CardBody>
@@ -661,13 +693,14 @@ const Administrador = () => {
       </Modal>
 
       {/* Modal VER REPORTE INFORMES*/}
-      <Modal isOpen={modalEliminar} size="xl">
-        <ModalHeader className="header_mo">Estado Informes</ModalHeader>
+      <Modal isOpen={modalVerInf} size="xl">
+        <ModalHeader className="header_mo">
+          Estado Informes Entregados
+        </ModalHeader>
         <div className="frm">
           <Link
             to={"https://bqef-bo.com/api/PDF/reporte_pdf_Informes.php"}
-            target="_blank"
-          >
+            target="_blank">
             <Button color="primary" size="lg">
               <FaIcons.FaFileDownload /> Reporte
             </Button>
@@ -722,8 +755,7 @@ const Administrador = () => {
                         <td>{item.f_cargado}</td>
                         <td
                           align="center"
-                          style={{ color: "white", backgroundColor: color }}
-                        >
+                          style={{ color: "white", backgroundColor: color }}>
                           {estado}
                         </td>
                       </tr>
@@ -738,8 +770,80 @@ const Administrador = () => {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalEliminar()}
-          >
+            onClick={() => abrirCerrarModalVerInf()}>
+            Cerrar
+          </Button>
+        </ModalFooter>
+      </Modal>
+
+      {/* Modal VER REPORTE CUENTAS BECARIOS*/}
+      <Modal isOpen={modalVerNot} size="lg">
+        <ModalHeader className="header_mo">
+          Estado Académico Becarios
+        </ModalHeader>
+        {/* <div className="frm">
+          <Link
+            to={"https://bqef-bo.com/api/PDF/reporte_pdf_Informes.php"}
+            target="_blank">
+            <Button color="primary" size="lg">
+              <FaIcons.FaFileDownload /> Reporte
+            </Button>
+          </Link>
+        </div> */}
+        <ModalBody>
+          <Input type="select" onChange={handleSelectUser}>
+            <option value="">Seleccione becario</option>
+            {Object.keys(uniqueUsers).map((nombre, index) => (
+              <option key={index} value={uniqueUsers[nombre]}>
+                {nombre}
+              </option>
+            ))}
+          </Input>
+          <Table striped responsive="sm" className="frm">
+            <thead>
+              <tr className="text-center tra title-form">
+                <th>N°</th>
+                <th>Nombre Becario</th>
+                <th>N. Académica</th>
+                <th>Gestión</th>
+                <th>Semestre</th>
+                <th>N. Evaluación</th>
+              </tr>
+            </thead>
+            <tbody>
+              {dataNG
+                .filter((iteb) => iteb.id_bec === selectedUser)
+                .map((iteb, nb) => (
+                  <tr className="text-center" key={iteb.id_bec}>
+                    <td>{nb + 1}</td>
+                    <td>{iteb.nombre}</td>
+                    <td>{iteb.promedio_semestre}</td>
+                    <td>{iteb.anio}</td>
+                    <td>{iteb.semestre}</td>
+                    <td>{iteb.nota_eva}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </Table>
+          <Card body>
+            <CardTitle tag="h6">Estadísticas</CardTitle>
+            <CardText
+              className="text-center"
+              style={{ color: "rgb(33 33 185)" }}>
+              <b>
+                Becario: {selectedUser ? selectedUser : "Seleccione un becario"}
+              </b>
+            </CardText>
+            <div style={{ width: "100%", height: "400px" }}>
+              <Line data={datosGraficoN} options={opcionesGraficoN} />
+            </div>
+          </Card>
+        </ModalBody>
+        <ModalFooter>
+          <Button
+            color="danger"
+            size="lg"
+            onClick={() => abrirCerrarModalVerNot()}>
             Cerrar
           </Button>
         </ModalFooter>
@@ -753,8 +857,7 @@ const Administrador = () => {
             <CardTitle tag="h6">Proyección poblacional de becarios</CardTitle>
             <CardText
               className="text-center"
-              style={{ color: "rgb(33 33 185)" }}
-            >
+              style={{ color: "rgb(33 33 185)" }}>
               <b>Becarios</b>
             </CardText>
             <div style={{ width: "100%", height: "400px" }}>
@@ -766,8 +869,7 @@ const Administrador = () => {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalProy()}
-          >
+            onClick={() => abrirCerrarModalProy()}>
             Cerrar
           </Button>
         </ModalFooter>
