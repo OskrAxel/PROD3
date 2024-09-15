@@ -79,15 +79,21 @@ function ListUser() {
     await axios
       .get(`https://bqef-bo.com/api/A/contraadm.php`, {
         params: {
-          id: localStorage.getItem("user"),
+          id: localStorage.getItem("iduser"),
         },
       })
       .then((response) => {
-        //console.log(response.data);;
+        // console.log(response.data);
         setDataAdm(response.data);
       })
       .catch((error) => {
         console.log(error);
+        Swal.fire({
+          icon: "error",
+          title: "Error",
+          text: "Ha ocurrido un error al cargar los datos.",
+          footer: `Código de error: ${error.response.status}`,
+        });
       });
   };
   /////Listado usuarios becarios
@@ -95,10 +101,20 @@ function ListUser() {
   const UrlUpd = "https://bqef-bo.com/api/A/cruUB.php";
   const [data, setData] = useState([]);
   async function peticionGet() {
-    const res = await axios.get(baseUrl);
-    setData(res.data);
-    console.log(res.data);
-    setTablaUsuarios(res.data);
+    try {
+      const res = await axios.get(baseUrl);
+      setData(res.data);
+      // console.log(res.data);
+      setTablaUsuarios(res.data);
+    } catch (error) {
+      console.error(error);
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: "Ha ocurrido un error al cargar los datos.",
+        footer: `Código de error: ${error.response.status}`,
+      });
+    }
   }
   /////Crear Usuario becario
   async function peticionPost(e) {
@@ -108,7 +124,7 @@ function ListUser() {
     fd.append("apellido", usuarioSeleccionado.apellido);
     fd.append("id_bec", usuarioSeleccionado.id_bec);
     fd.append("email", usuarioSeleccionado.email);
-    fd.append("contrasena", usuarioSeleccionado.contrasena);
+    fd.append("contrasena_lit", usuarioSeleccionado.contrasena_lit);
     fd.append("celular", usuarioSeleccionado.celular);
     fd.append("usu_creacion", dataAdm.id_adm);
     try {
@@ -234,7 +250,7 @@ function ListUser() {
       title: "Error!",
       text: "No se pudo registrar.",
       timer: 5000,
-      icon: "danger",
+      icon: "error",
     });
   };
   return (
