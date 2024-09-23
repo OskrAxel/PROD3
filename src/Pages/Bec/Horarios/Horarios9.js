@@ -59,7 +59,9 @@ function Horarios9() {
   });
   // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
   const validation = {
+    anio_carr: { regex: /^\s*(\d{4,4})?\s*$/, isValid: true },
     anio: { regex: /^\d{4,4}$/, isValid: true },
+    semestre: { regex: /^\d{1,2}-Semestre$/, isValid: true },
     mat_a1: { regex: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s ]{0,35}$/, isValid: true },
     mat_b1: { regex: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s ]{0,35}$/, isValid: true },
     mat_c1: { regex: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s ]{0,35}$/, isValid: true },
@@ -189,6 +191,8 @@ function Horarios9() {
   };
 
   const [isValid, setIsValid] = useState({
+    anio_carr: true,
+    semestre: true,
     anio: true,
     mat_a1: true,
     mat_b1: true,
@@ -296,7 +300,9 @@ function Horarios9() {
     f.append("METHOD", "PUT");
     await axios
       .post(`https://bqef-bo.com/api/B/hor9.php`, f, {
-        params: { id: data.id_B },
+        params: {
+          id: localStorage.getItem("iduser"),
+        },
       })
       .then((response) => {
         setData(response);
@@ -348,6 +354,9 @@ function Horarios9() {
                   onChange={handleChange}
                   value={data.anio_carr}
                 />
+                {!isValid.anio_carr && (
+                  <span style={{ color: "red" }}>Formato año no válido</span>
+                )}
               </FormGroup>
             </Col>
             <Col md={3}>
@@ -355,10 +364,13 @@ function Horarios9() {
                 <Input
                   name="semestre"
                   type="text"
-                  placeholder="I-Semestre"
+                  placeholder="1-Semestre"
                   onChange={handleChange}
                   value={data.semestre}
                 />
+                {!isValid.semestre && (
+                  <span style={{ color: "red" }}>Formato año no válido</span>
+                )}
               </FormGroup>
             </Col>
             <Col md={3}>
@@ -876,6 +888,8 @@ function Horarios9() {
               onClick={() => peticionPut()}
               disabled={
                 !isValid.anio ||
+                !isValid.anio_carr ||
+                !isValid.semestre ||
                 !isValid.mat_a1 ||
                 !isValid.mat_b1 ||
                 !isValid.mat_c1 ||
@@ -911,7 +925,8 @@ function Horarios9() {
                 !isValid.hor_g1 ||
                 !isValid.hor_g2 ||
                 !isValid.hor_g3
-              }>
+              }
+            >
               Modificar
             </Button>
           </div>

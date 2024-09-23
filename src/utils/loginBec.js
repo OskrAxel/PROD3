@@ -197,7 +197,8 @@ function LoginBec() {
                   className="form-select"
                   name="userType"
                   value={userType}
-                  onChange={(e) => handleInputChange(e, "userType")}>
+                  onChange={(e) => handleInputChange(e, "userType")}
+                >
                   <option value="">Seleccione el tipo de usuario</option>
                   <option value="Becario">Becario</option>
                   <option value="Personal">Personal</option>
