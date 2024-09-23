@@ -11,8 +11,7 @@ function Becario() {
           className="text-center"
           style={{
             background: "rgba(232, 232, 232, 0.65)",
-          }}
-        >
+          }}>
           <CardText>
             <h2>Bienvenido: </h2>
             <>

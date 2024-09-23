@@ -60,46 +60,46 @@ function Horarios7() {
   // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
   const validation = {
     anio: { regex: /^\d{4,4}$/, isValid: true },
-    mat_a1: { regex: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{1,25}$/, isValid: true },
-    mat_b1: { regex: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{1,25}$/, isValid: true },
-    mat_c1: { regex: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{1,25}$/, isValid: true },
-    mat_d1: { regex: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{1,25}$/, isValid: true },
-    mat_e1: { regex: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{1,25}$/, isValid: true },
-    mat_f1: { regex: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{1,25}$/, isValid: true },
-    mat_g1: { regex: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{1,25}$/, isValid: true },
+    mat_a1: { regex: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s ]{0,35}$/, isValid: true },
+    mat_b1: { regex: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s ]{0,35}$/, isValid: true },
+    mat_c1: { regex: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s ]{0,35}$/, isValid: true },
+    mat_d1: { regex: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s ]{0,35}$/, isValid: true },
+    mat_e1: { regex: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s ]{0,35}$/, isValid: true },
+    mat_f1: { regex: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s ]{0,35}$/, isValid: true },
+    mat_g1: { regex: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s ]{0,35}$/, isValid: true },
     dias_a1: {
       regex:
-        /^(lunes|martes|miércoles|jueves|viernes|sábado|domingo)(, (lunes|martes|miércoles|jueves|viernes|sábado|domingo))*$/i,
+        /^(?:(lunes|martes|miércoles|jueves|viernes|sábado|domingo)(, (lunes|martes|miércoles|jueves|viernes|sábado|domingo))*)?$/i,
       isValid: true,
     },
     dias_b1: {
       regex:
-        /^(lunes|martes|miércoles|jueves|viernes|sábado|domingo)(, (lunes|martes|miércoles|jueves|viernes|sábado|domingo))*$/i,
+        /^(?:(lunes|martes|miércoles|jueves|viernes|sábado|domingo)(, (lunes|martes|miércoles|jueves|viernes|sábado|domingo))*)?$/i,
       isValid: true,
     },
     dias_c1: {
       regex:
-        /^(lunes|martes|miércoles|jueves|viernes|sábado|domingo)(, (lunes|martes|miércoles|jueves|viernes|sábado|domingo))*$/i,
+        /^(?:(lunes|martes|miércoles|jueves|viernes|sábado|domingo)(, (lunes|martes|miércoles|jueves|viernes|sábado|domingo))*)?$/i,
       isValid: true,
     },
     dias_d1: {
       regex:
-        /^(lunes|martes|miércoles|jueves|viernes|sábado|domingo)(, (lunes|martes|miércoles|jueves|viernes|sábado|domingo))*$/i,
+        /^(?:(lunes|martes|miércoles|jueves|viernes|sábado|domingo)(, (lunes|martes|miércoles|jueves|viernes|sábado|domingo))*)?$/i,
       isValid: true,
     },
     dias_e1: {
       regex:
-        /^(lunes|martes|miércoles|jueves|viernes|sábado|domingo)(, (lunes|martes|miércoles|jueves|viernes|sábado|domingo))*$/i,
+        /^(?:(lunes|martes|miércoles|jueves|viernes|sábado|domingo)(, (lunes|martes|miércoles|jueves|viernes|sábado|domingo))*)?$/i,
       isValid: true,
     },
     dias_f1: {
       regex:
-        /^(lunes|martes|miércoles|jueves|viernes|sábado|domingo)(, (lunes|martes|miércoles|jueves|viernes|sábado|domingo))*$/i,
+        /^(?:(lunes|martes|miércoles|jueves|viernes|sábado|domingo)(, (lunes|martes|miércoles|jueves|viernes|sábado|domingo))*)?$/i,
       isValid: true,
     },
     dias_g1: {
       regex:
-        /^(lunes|martes|miércoles|jueves|viernes|sábado|domingo)(, (lunes|martes|miércoles|jueves|viernes|sábado|domingo))*$/i,
+        /^(?:(lunes|martes|miércoles|jueves|viernes|sábado|domingo)(, (lunes|martes|miércoles|jueves|viernes|sábado|domingo))*)?$/i,
       isValid: true,
     },
     hor_a1: {
@@ -397,7 +397,7 @@ function Horarios7() {
               />
               {!isValid.mat_a1 && (
                 <span style={{ color: "red" }}>
-                  El texto debe tener como máximo 25 letras y espacios
+                  El texto debe tener como máximo 35 letras y espacios
                 </span>
               )}
             </Col>
@@ -418,7 +418,7 @@ function Horarios7() {
             <Col>
               <Input
                 name="hor_a1"
-                type="text"
+                type="time"
                 onChange={handleChange}
                 value={data.hor_a1}
               />
@@ -431,7 +431,7 @@ function Horarios7() {
             <Col>
               <Input
                 name="hor_a2"
-                type="text"
+                type="time"
                 onChange={handleChange}
                 value={data.hor_a2}
               />
@@ -444,7 +444,7 @@ function Horarios7() {
             <Col>
               <Input
                 name="hor_a3"
-                type="text"
+                type="time"
                 onChange={handleChange}
                 value={data.hor_a3}
               />
@@ -466,7 +466,7 @@ function Horarios7() {
               />
               {!isValid.mat_b1 && (
                 <span style={{ color: "red" }}>
-                  El texto debe tener como máximo 25 letras y espacios
+                  El texto debe tener como máximo 35 letras y espacios
                 </span>
               )}
             </Col>
@@ -480,14 +480,14 @@ function Horarios7() {
               />
               {!isValid.dias_b1 && (
                 <span style={{ color: "red" }}>
-                  El texto debe tener como máximo 25 letras y espacios
+                  El texto debe tener como máximo 35 letras y espacios
                 </span>
               )}
             </Col>
             <Col>
               <Input
                 name="hor_b1"
-                type="text"
+                type="time"
                 onChange={handleChange}
                 value={data.hor_b1}
               />
@@ -500,7 +500,7 @@ function Horarios7() {
             <Col>
               <Input
                 name="hor_b2"
-                type="text"
+                type="time"
                 onChange={handleChange}
                 value={data.hor_b2}
               />
@@ -513,7 +513,7 @@ function Horarios7() {
             <Col>
               <Input
                 name="hor_b3"
-                type="text"
+                type="time"
                 onChange={handleChange}
                 value={data.hor_b3}
               />
@@ -535,7 +535,7 @@ function Horarios7() {
               />
               {!isValid.mat_c1 && (
                 <span style={{ color: "red" }}>
-                  El texto debe tener como máximo 25 letras y espacios
+                  El texto debe tener como máximo 35 letras y espacios
                 </span>
               )}
             </Col>
@@ -549,14 +549,14 @@ function Horarios7() {
               />
               {!isValid.dias_c1 && (
                 <span style={{ color: "red" }}>
-                  El texto debe tener como máximo 25 letras y espacios
+                  El texto debe tener como máximo 35 letras y espacios
                 </span>
               )}
             </Col>
             <Col>
               <Input
                 name="hor_c1"
-                type="text"
+                type="time"
                 onChange={handleChange}
                 value={data.hor_c1}
               />
@@ -569,7 +569,7 @@ function Horarios7() {
             <Col>
               <Input
                 name="hor_c2"
-                type="text"
+                type="time"
                 onChange={handleChange}
                 value={data.hor_c2}
               />
@@ -582,7 +582,7 @@ function Horarios7() {
             <Col>
               <Input
                 name="hor_c3"
-                type="text"
+                type="time"
                 onChange={handleChange}
                 value={data.hor_c3}
               />
@@ -604,7 +604,7 @@ function Horarios7() {
               />
               {!isValid.mat_d1 && (
                 <span style={{ color: "red" }}>
-                  El texto debe tener como máximo 25 letras y espacios
+                  El texto debe tener como máximo 35 letras y espacios
                 </span>
               )}
             </Col>
@@ -618,14 +618,14 @@ function Horarios7() {
               />
               {!isValid.dias_d1 && (
                 <span style={{ color: "red" }}>
-                  El texto debe tener como máximo 25 letras y espacios
+                  El texto debe tener como máximo 35 letras y espacios
                 </span>
               )}
             </Col>
             <Col>
               <Input
                 name="hor_d1"
-                type="text"
+                type="time"
                 onChange={handleChange}
                 value={data.hor_d1}
               />
@@ -638,7 +638,7 @@ function Horarios7() {
             <Col>
               <Input
                 name="hor_d2"
-                type="text"
+                type="time"
                 onChange={handleChange}
                 value={data.hor_d2}
               />
@@ -651,7 +651,7 @@ function Horarios7() {
             <Col>
               <Input
                 name="hor_d3"
-                type="text"
+                type="time"
                 onChange={handleChange}
                 value={data.hor_d3}
               />
@@ -673,7 +673,7 @@ function Horarios7() {
               />
               {!isValid.mat_e1 && (
                 <span style={{ color: "red" }}>
-                  El texto debe tener como máximo 25 letras y espacios
+                  El texto debe tener como máximo 35 letras y espacios
                 </span>
               )}
             </Col>
@@ -687,14 +687,14 @@ function Horarios7() {
               />
               {!isValid.dias_e1 && (
                 <span style={{ color: "red" }}>
-                  El texto debe tener como máximo 25 letras y espacios
+                  El texto debe tener como máximo 35 letras y espacios
                 </span>
               )}
             </Col>
             <Col>
               <Input
                 name="hor_e1"
-                type="text"
+                type="time"
                 onChange={handleChange}
                 value={data.hor_e1}
               />
@@ -707,7 +707,7 @@ function Horarios7() {
             <Col>
               <Input
                 name="hor_e2"
-                type="text"
+                type="time"
                 onChange={handleChange}
                 value={data.hor_e2}
               />
@@ -720,7 +720,7 @@ function Horarios7() {
             <Col>
               <Input
                 name="hor_e3"
-                type="text"
+                type="time"
                 onChange={handleChange}
                 value={data.hor_e3}
               />
@@ -742,7 +742,7 @@ function Horarios7() {
               />
               {!isValid.mat_f1 && (
                 <span style={{ color: "red" }}>
-                  El texto debe tener como máximo 25 letras y espacios
+                  El texto debe tener como máximo 35 letras y espacios
                 </span>
               )}
             </Col>
@@ -756,14 +756,14 @@ function Horarios7() {
               />
               {!isValid.dias_f1 && (
                 <span style={{ color: "red" }}>
-                  El texto debe tener como máximo 25 letras y espacios
+                  El texto debe tener como máximo 35 letras y espacios
                 </span>
               )}
             </Col>
             <Col>
               <Input
                 name="hor_f1"
-                type="text"
+                type="time"
                 onChange={handleChange}
                 value={data.hor_f1}
               />
@@ -776,7 +776,7 @@ function Horarios7() {
             <Col>
               <Input
                 name="hor_f2"
-                type="text"
+                type="time"
                 onChange={handleChange}
                 value={data.hor_f2}
               />
@@ -789,7 +789,7 @@ function Horarios7() {
             <Col>
               <Input
                 name="hor_f3"
-                type="text"
+                type="time"
                 onChange={handleChange}
                 value={data.hor_f3}
               />
@@ -811,7 +811,7 @@ function Horarios7() {
               />
               {!isValid.mat_g1 && (
                 <span style={{ color: "red" }}>
-                  El texto debe tener como máximo 25 letras y espacios
+                  El texto debe tener como máximo 35 letras y espacios
                 </span>
               )}
             </Col>
@@ -825,14 +825,14 @@ function Horarios7() {
               />
               {!isValid.dias_g1 && (
                 <span style={{ color: "red" }}>
-                  El texto debe tener como máximo 25 letras y espacios
+                  El texto debe tener como máximo 35 letras y espacios
                 </span>
               )}
             </Col>
             <Col>
               <Input
                 name="hor_g1"
-                type="text"
+                type="time"
                 onChange={handleChange}
                 value={data.hor_g1}
               />
@@ -845,7 +845,7 @@ function Horarios7() {
             <Col>
               <Input
                 name="hor_g2"
-                type="text"
+                type="time"
                 onChange={handleChange}
                 value={data.hor_g2}
               />
@@ -858,7 +858,7 @@ function Horarios7() {
             <Col>
               <Input
                 name="hor_g3"
-                type="text"
+                type="time"
                 onChange={handleChange}
                 value={data.hor_g3}
               />

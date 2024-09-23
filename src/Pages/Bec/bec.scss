@@ -109,3 +109,29 @@ $border-color: rgba(10, 49, 67);
   top: 0;
   background-color: $secondary-color;
 }
+///notificacion Dashboard
+@keyframes slideIn {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+/* Agrega consultas de medios para ajustar el estilo para dispositivos móviles */
+@media only screen and (max-width: 768px) {
+  /* Para dispositivos móviles con ancho de pantalla <= 768px */
+  .alert {
+    font-size: 14px;
+    padding: 10px;
+  }
+}
+
+@media only screen and (max-width: 480px) {
+  /* Para dispositivos móviles con ancho de pantalla <= 480px */
+  .alert {
+    font-size: 12px;
+    padding: 8px;
+  }
+}

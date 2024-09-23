@@ -16,6 +16,7 @@ import {
   ModalHeader,
   Table,
   Input,
+  Alert,
 } from "reactstrap";
 import {
   Chart as ChartJS,
@@ -427,6 +428,14 @@ const Administrador = () => {
       uniqueUsers[iteb.nombre] = iteb.id_bec;
     }
   });
+  /////
+  const [alertVisible, setAlertVisible] = useState(true);
+  const onDismiss = () => setAlertVisible(false);
+  const abrirCerrarModalProyec = () => {
+    // Aquí va el código para abrir el modalProy
+    setModalProy(!modalProy);
+  };
+
   return (
     <div id="main_content">
       <div className="tra">
@@ -650,21 +659,29 @@ const Administrador = () => {
           </Col>
         </Row>
       </div>
-      <Button
-        className="btn btn-info btn-lg b-seg"
+      <Alert
+        color="info"
+        isOpen={alertVisible}
+        toggle={onDismiss}
         style={{
-          fontSize: 18,
-          bottom: "5%",
-          right: 0,
+          maxWidth: "80vw", // utiliza unidad relativa vw para ancho
           position: "absolute",
-          border: 0,
-          borderRadius: 10,
-        }}
-        onClick={() => abrirCerrarModalProy()}>
-        <FaIcons.FaChartLine />
-        &nbsp; PROYECCIÓN
-      </Button>
-
+          top: "50%",
+          right: "0%",
+          transform: "translate(-50%, -50%)",
+          animation: "slideIn 0.8s forwards",
+        }}>
+        <span
+          style={{
+            cursor: "pointer",
+            display: "flex", // Agregamos display: flex para alinear elementos
+            alignItems: "center", // Centramos verticalmente los elementos
+          }}
+          onClick={() => abrirCerrarModalProyec()}>
+          <FaIcons.FaChartLine />
+          PROYECCIÓN
+        </span>
+      </Alert>
       {/* Modal VER */}
       <Modal isOpen={modalVer} size="xl">
         <ModalHeader className="header_m" close={closeBtn}>
