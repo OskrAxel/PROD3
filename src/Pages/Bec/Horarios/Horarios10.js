@@ -362,13 +362,16 @@ function Horarios10() {
             <Col md={3}>
               <FormGroup>
                 <Input
-                  name="anio"
+                  name="semestre"
                   type="text"
+                  placeholder="1-Semestre"
                   onChange={handleChange}
-                  value={data.anio}
+                  value={data.semestre}
                 />
-                {!isValid.anio && (
-                  <span style={{ color: "red" }}>Formato año no válido</span>
+                {!isValid.semestre && (
+                  <span style={{ color: "red" }}>
+                    Formato semestre no válido
+                  </span>
                 )}
               </FormGroup>
             </Col>
@@ -924,8 +927,7 @@ function Horarios10() {
                 !isValid.hor_g1 ||
                 !isValid.hor_g2 ||
                 !isValid.hor_g3
-              }
-            >
+              }>
               Modificar
             </Button>
           </div>

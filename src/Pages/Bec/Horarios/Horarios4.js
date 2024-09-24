@@ -369,7 +369,9 @@ function Horarios4() {
                   value={data.semestre}
                 />
                 {!isValid.semestre && (
-                  <span style={{ color: "red" }}>Formato año no válido</span>
+                  <span style={{ color: "red" }}>
+                    Formato semestre no válido
+                  </span>
                 )}
               </FormGroup>
             </Col>
@@ -925,8 +927,7 @@ function Horarios4() {
                 !isValid.hor_g1 ||
                 !isValid.hor_g2 ||
                 !isValid.hor_g3
-              }
-            >
+              }>
               Modificar
             </Button>
           </div>
