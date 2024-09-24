@@ -44,7 +44,7 @@ function RegComp() {
     apellido: true,
     institucion: true,
     carrera: true,
-    email: false,
+    email: true,
     ciudad: true,
     direccion: true,
     nom_pad: true,
@@ -331,7 +331,8 @@ function RegComp() {
               !isValid.anio ||
               !isValid.nom_pad ||
               !isValid.nom_mad
-            }>
+            }
+          >
             Modificar
           </Button>
         </Form>

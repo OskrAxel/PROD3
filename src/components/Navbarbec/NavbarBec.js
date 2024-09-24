@@ -320,7 +320,8 @@ function NavbarBec(args) {
                   marginTop: "5px",
                 }}
                 color="warning"
-                onClick={() => abrirCerrarModalInsertar()}>
+                onClick={() => abrirCerrarModalInsertar()}
+              >
                 <FaIcons.FaPlus /> ENVIAR INF
               </Button>
             </NavItem>
@@ -359,7 +360,8 @@ function NavbarBec(args) {
                 {lista.map((item) => (
                   <DropdownItem
                     key={item.id_com}
-                    onClick={() => handleSelectItem(item)}>
+                    onClick={() => handleSelectItem(item)}
+                  >
                     Postulacion
                   </DropdownItem>
                 ))}
@@ -390,17 +392,20 @@ function NavbarBec(args) {
           top: "50%",
           right: "0%",
           transform: "translate(-50%, -50%)",
-          animation: "slideIn 0.8s forwards",
-        }}>
+          animation: "slideIn 1s forwards",
+          zIndex: 1000, // Agregamos z-index para que el Alert esté al frente
+        }}
+      >
         <span
           style={{
             cursor: "pointer",
             display: "flex", // Agregamos display: flex para alinear elementos
             alignItems: "center", // Centramos verticalmente los elementos
           }}
-          onClick={() => abrirCerrarModalProyec()}>
+          onClick={() => abrirCerrarModalProyec()}
+        >
           <FaIcons.FaExclamationCircle />
-          &nbsp; F. Entrega
+          &nbsp; F. Entrega &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
         </span>
       </Alert>
       {/* MODAL INFORME */}
@@ -455,13 +460,15 @@ function NavbarBec(args) {
             color="success"
             size="lg"
             onClick={(e) => addImagen(e)}
-            disabled={!isEnabled}>
+            disabled={!isEnabled}
+          >
             Cargar
           </Button>
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalInsertar()}>
+            onClick={() => abrirCerrarModalInsertar()}
+          >
             Cancelar
           </Button>
         </ModalFooter>
@@ -503,7 +510,8 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalContra()}>
+            onClick={() => abrirCerrarModalContra()}
+          >
             Cancelar
           </Button>
         </ModalFooter>
@@ -553,13 +561,15 @@ function NavbarBec(args) {
           <Button
             className="btn btn-success"
             size="lg"
-            onClick={() => peticionPuti()}>
+            onClick={() => peticionPuti()}
+          >
             Modificar
           </Button>
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalFoto()}>
+            onClick={() => abrirCerrarModalFoto()}
+          >
             Cancelar
           </Button>
         </ModalFooter>
@@ -581,7 +591,8 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalFecha()}>
+            onClick={() => abrirCerrarModalFecha()}
+          >
             Cerrar
           </Button>
         </ModalFooter>
@@ -606,7 +617,8 @@ function NavbarBec(args) {
                       type="application/pdf"
                       alt="archivo_per"
                       width="400"
-                      height="600">
+                      height="600"
+                    >
                       <p>
                         Tu navegador no puede mostrar este archivo PDF. Puedes
                         descargarlo
@@ -615,7 +627,8 @@ function NavbarBec(args) {
                             "data:application/pdf;base64," +
                             selectedItem.archivo_com
                           }
-                          download>
+                          download
+                        >
                           aquí
                         </a>
                         .
@@ -630,7 +643,8 @@ function NavbarBec(args) {
                 style={{ float: "right" }}
                 color="success"
                 size="lg"
-                onClick={handleDescargarPdf}>
+                onClick={handleDescargarPdf}
+              >
                 <FaIcons.FaDownload />
                 Download
               </Button>
