@@ -47,14 +47,73 @@ function NavbarBec(args) {
   const abrirCerrarModalFecha = () => {
     setModalFecha(!modalFecha);
   };
+  const naviget = useNavigate();
+  /////tempo
+  const [timer, setTimer] = useState(null);
+  const [timeRemaining, setTimeRemaining] = useState(120000); // 2 minutos
+  // Función para formatear el tiempo restante
+  const formatTime = (time) => {
+    const minutes = Math.floor(time / 60000);
+    const seconds = Math.floor((time % 60000) / 1000);
+    return `${minutes} minutos y ${seconds} segundos`;
+  };
+
+  // Función para reiniciar el temporizador
+  const restartTimer = () => {
+    clearTimeout(timer);
+    setTimer(null);
+    setTimeRemaining(120000); // Reset time remaining to 2 minutes
+  };
+
+  // Agregamos un listener de eventos para reiniciar el temporizador al hacer clic o interactuar en la ventana
+  useEffect(() => {
+    const handleWindowEvent = () => {
+      restartTimer();
+    };
+    window.addEventListener("click", handleWindowEvent);
+    window.addEventListener("keydown", handleWindowEvent);
+    return () => {
+      window.removeEventListener("click", handleWindowEvent);
+      window.removeEventListener("keydown", handleWindowEvent);
+    };
+  }, []);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setData((prevState) => ({
       ...prevState,
       [name]: value,
     }));
-    console.log(data);
+    console.log(data); // Reiniciamos el temporizador en cada cambio de entrada
+    restartTimer();
   };
+
+  // Establecemos el temporizador al montar el componente
+  useEffect(() => {
+    setTimer(
+      setTimeout(() => {
+        setTimeRemaining(0); // Set time remaining to 0
+      }, 120000) // 2 minutos
+    );
+  }, []);
+
+  // Actualizamos el tiempo restante cada segundo
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      setTimeRemaining(timeRemaining - 1000);
+      if (timeRemaining <= 0) {
+        logoutSubmit(); // Llamar a la función handleLogout cuando el timer llegue a 0
+      }
+    }, 1000);
+    return () => clearInterval(intervalId);
+  }, [timeRemaining]);
+  // Limpiamos el temporizador al desmontar el componente
+  useEffect(() => {
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [timer]);
+
   // Constantes
   const API_URL = "https://bqef-bo.com/api/B";
   const API_URL_P = "https://bqef-bo.com/api/P";
@@ -150,7 +209,6 @@ function NavbarBec(args) {
     naviget("/");
   };
   ////LOGOUT
-  const naviget = useNavigate();
   const iduser = localStorage.getItem("iduser");
   const toggle = () => setIsOpen(!isOpen);
   ////CARGAR INFORMES
@@ -314,13 +372,18 @@ function NavbarBec(args) {
         <NavbarToggler onClick={toggle} />
         <Collapse isOpen={isOpen} navbar>
           <Nav className="ms-auto" navbar>
+            <NavbarText className="text-light">
+              <span>Tiempo restante: {formatTime(timeRemaining)}</span>
+            </NavbarText>
+            <>&nbsp;&nbsp;&nbsp;</>
             <NavItem>
               <Button
                 style={{
                   marginTop: "5px",
                 }}
                 color="warning"
-                onClick={() => abrirCerrarModalInsertar()}>
+                onClick={() => abrirCerrarModalInsertar()}
+              >
                 <FaIcons.FaPlus /> ENVIAR INF
               </Button>
             </NavItem>
@@ -359,7 +422,8 @@ function NavbarBec(args) {
                 {lista.map((item) => (
                   <DropdownItem
                     key={item.id_com}
-                    onClick={() => handleSelectItem(item)}>
+                    onClick={() => handleSelectItem(item)}
+                  >
                     Postulacion
                   </DropdownItem>
                 ))}
@@ -392,14 +456,16 @@ function NavbarBec(args) {
           transform: "translate(-50%, -50%)",
           animation: "slideIn 1s forwards",
           zIndex: 1000, // Agregamos z-index para que el Alert esté al frente
-        }}>
+        }}
+      >
         <span
           style={{
             cursor: "pointer",
             display: "flex", // Agregamos display: flex para alinear elementos
             alignItems: "center", // Centramos verticalmente los elementos
           }}
-          onClick={() => abrirCerrarModalProyec()}>
+          onClick={() => abrirCerrarModalProyec()}
+        >
           <FaIcons.FaExclamationCircle />
           &nbsp; F. Entrega &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
         </span>
@@ -456,13 +522,15 @@ function NavbarBec(args) {
             color="success"
             size="lg"
             onClick={(e) => addImagen(e)}
-            disabled={!isEnabled}>
+            disabled={!isEnabled}
+          >
             Cargar
           </Button>
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalInsertar()}>
+            onClick={() => abrirCerrarModalInsertar()}
+          >
             Cancelar
           </Button>
         </ModalFooter>
@@ -504,7 +572,8 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalContra()}>
+            onClick={() => abrirCerrarModalContra()}
+          >
             Cancelar
           </Button>
         </ModalFooter>
@@ -554,13 +623,15 @@ function NavbarBec(args) {
           <Button
             className="btn btn-success"
             size="lg"
-            onClick={() => peticionPuti()}>
+            onClick={() => peticionPuti()}
+          >
             Modificar
           </Button>
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalFoto()}>
+            onClick={() => abrirCerrarModalFoto()}
+          >
             Cancelar
           </Button>
         </ModalFooter>
@@ -582,7 +653,8 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalFecha()}>
+            onClick={() => abrirCerrarModalFecha()}
+          >
             Cerrar
           </Button>
         </ModalFooter>
@@ -607,7 +679,8 @@ function NavbarBec(args) {
                       type="application/pdf"
                       alt="archivo_per"
                       width="400"
-                      height="600">
+                      height="600"
+                    >
                       <p>
                         Tu navegador no puede mostrar este archivo PDF. Puedes
                         descargarlo
@@ -616,7 +689,8 @@ function NavbarBec(args) {
                             "data:application/pdf;base64," +
                             selectedItem.archivo_com
                           }
-                          download>
+                          download
+                        >
                           aquí
                         </a>
                         .
@@ -631,7 +705,8 @@ function NavbarBec(args) {
                 style={{ float: "right" }}
                 color="success"
                 size="lg"
-                onClick={handleDescargarPdf}>
+                onClick={handleDescargarPdf}
+              >
                 <FaIcons.FaDownload />
                 Download
               </Button>
