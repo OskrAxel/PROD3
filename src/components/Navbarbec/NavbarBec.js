@@ -49,26 +49,61 @@ function NavbarBec(args) {
   };
   const naviget = useNavigate();
   /////tempo
-  const [timer, setTimer] = useState(null);
-  const [timeRemaining, setTimeRemaining] = useState(120000); // 2 minutos
+  const [timeRemaining, setTimeRemaining] = useState(
+    parseInt(localStorage.getItem("timeRemaining")) || 120000
+  ); // 2 minutos
+  const [timer, setTimer] = useState(null); // Define timer y setTimer
   // Función para formatear el tiempo restante
   const formatTime = (time) => {
     const minutes = Math.floor(time / 60000);
     const seconds = Math.floor((time % 60000) / 1000);
     return `${minutes} minutos y ${seconds} segundos`;
   };
-
   // Función para reiniciar el temporizador
   const restartTimer = () => {
     clearTimeout(timer);
     setTimer(null);
+    localStorage.removeItem("timeRemaining");
     setTimeRemaining(120000); // Reset time remaining to 2 minutes
   };
+
+  useEffect(() => {
+    localStorage.setItem("timeRemaining", timeRemaining);
+  }, [timeRemaining]);
+
+  // Establecemos el temporizador al montar el componente
+  useEffect(() => {
+    if (!timer) {
+      setTimer(
+        setTimeout(() => {
+          setTimeRemaining(0); // Set time remaining to 0
+        }, timeRemaining) // Utilizar el valor almacenado
+      );
+    }
+  }, [timeRemaining]);
+
+  // Actualizamos el tiempo restante cada segundo
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      setTimeRemaining(timeRemaining - 1000);
+      if (timeRemaining <= 0) {
+        logoutSubmit(); // Llamar a la función handleLogout cuando el timer llegue a 0
+      }
+    }, 1000);
+    return () => clearInterval(intervalId);
+  }, [timeRemaining]);
+
+  // Limpiamos el temporizador al desmontar el componente
+  useEffect(() => {
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [timer]);
 
   // Agregamos un listener de eventos para reiniciar el temporizador al hacer clic o interactuar en la ventana
   useEffect(() => {
     const handleWindowEvent = () => {
-      restartTimer();
+      restartTimer(); // Reiniciar el cronómetro cuando el usuario interactúa con la ventana
     };
     window.addEventListener("click", handleWindowEvent);
     window.addEventListener("keydown", handleWindowEvent);
@@ -87,33 +122,6 @@ function NavbarBec(args) {
     console.log(data); // Reiniciamos el temporizador en cada cambio de entrada
     restartTimer();
   };
-
-  // Establecemos el temporizador al montar el componente
-  useEffect(() => {
-    setTimer(
-      setTimeout(() => {
-        setTimeRemaining(0); // Set time remaining to 0
-      }, 120000) // 2 minutos
-    );
-  }, []);
-
-  // Actualizamos el tiempo restante cada segundo
-  useEffect(() => {
-    const intervalId = setInterval(() => {
-      setTimeRemaining(timeRemaining - 1000);
-      if (timeRemaining <= 0) {
-        logoutSubmit(); // Llamar a la función handleLogout cuando el timer llegue a 0
-      }
-    }, 1000);
-    return () => clearInterval(intervalId);
-  }, [timeRemaining]);
-  // Limpiamos el temporizador al desmontar el componente
-  useEffect(() => {
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [timer]);
-
   // Constantes
   const API_URL = "https://bqef-bo.com/api/B";
   const API_URL_P = "https://bqef-bo.com/api/P";

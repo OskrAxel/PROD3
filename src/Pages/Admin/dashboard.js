@@ -78,11 +78,12 @@ const Administrador = () => {
     const estimado = [];
     const promedioIncremento =
       incrementos.reduce((a, b) => a + b, 0) / incrementos.length;
+    let ultimoValor = anioB[anioB.length - 1];
     for (let i = 0; i < 5; i++) {
       // Predecir los próximos 5 años
-      const ultimoValor = anioB[anioB.length - 1];
       const estimadoValor = ultimoValor * (1 + promedioIncremento / 100);
       estimado.push(estimadoValor);
+      ultimoValor = estimadoValor; // Actualizar el último valor para la próxima iteración
     }
     return estimado;
   };
@@ -452,7 +453,8 @@ const Administrador = () => {
             style={{
               color: "black",
               width: "18rem",
-            }}>
+            }}
+          >
             <div className="row g-0">
               <CardBody className="col-md-4">
                 <CardTitle tag="h5">Cuentas</CardTitle>
@@ -468,7 +470,8 @@ const Administrador = () => {
                 </CardText>
                 <Button
                   className="btn-success"
-                  onClick={() => abrirCerrarModalVerNot()}>
+                  onClick={() => abrirCerrarModalVerNot()}
+                >
                   Ver
                 </Button>
               </CardBody>
@@ -482,7 +485,8 @@ const Administrador = () => {
                   justifyContent: "center",
                   fontSize: "8rem",
                   boxSizing: "border-box",
-                }}>
+                }}
+              >
                 <FaIcons.FaUserGraduate />
               </CardBody>
             </div>
@@ -493,7 +497,8 @@ const Administrador = () => {
             style={{
               color: "black",
               width: "18rem",
-            }}>
+            }}
+          >
             <div className="row g-0">
               <CardBody className="col-md-4">
                 <CardTitle tag="h5">Cuentas</CardTitle>
@@ -521,7 +526,8 @@ const Administrador = () => {
                   justifyContent: "center",
                   fontSize: "8rem",
                   boxSizing: "border-box",
-                }}>
+                }}
+              >
                 <FaIcons.FaUserTie />
               </CardBody>
             </div>
@@ -531,7 +537,8 @@ const Administrador = () => {
             style={{
               color: "black",
               width: "18rem",
-            }}>
+            }}
+          >
             <div className="row g-0">
               <CardBody className="col-md-4">
                 <CardTitle tag="h5">Informes</CardTitle>
@@ -547,7 +554,8 @@ const Administrador = () => {
                 </CardText>
                 <Button
                   className="btn-success"
-                  onClick={() => abrirCerrarModalVerInf()}>
+                  onClick={() => abrirCerrarModalVerInf()}
+                >
                   Ver
                 </Button>
               </CardBody>
@@ -561,7 +569,8 @@ const Administrador = () => {
                   justifyContent: "center",
                   fontSize: "8rem",
                   boxSizing: "border-box",
-                }}>
+                }}
+              >
                 <FaIcons.FaReadme />
               </CardBody>
             </div>
@@ -571,7 +580,8 @@ const Administrador = () => {
             style={{
               color: "black",
               width: "18rem",
-            }}>
+            }}
+          >
             <div className="row g-0">
               <CardBody className="col-md-4">
                 <CardTitle tag="h5">Fecha Entrega</CardTitle>
@@ -599,7 +609,8 @@ const Administrador = () => {
                   justifyContent: "center",
                   fontSize: "8rem",
                   boxSizing: "border-box",
-                }}>
+                }}
+              >
                 <FaIcons.FaRegCalendarCheck />
               </CardBody>
             </div>
@@ -612,7 +623,8 @@ const Administrador = () => {
               <CardTitle tag="h5">Histórico de registros:</CardTitle>
               <CardText
                 className="text-center"
-                style={{ color: "rgb(33 33 185)" }}>
+                style={{ color: "rgb(33 33 185)" }}
+              >
                 <b>Becarios</b>
               </CardText>
               <div style={{ width: "100%", height: "400px" }}>
@@ -625,7 +637,8 @@ const Administrador = () => {
               <CardTitle tag="h5">Registro según región:</CardTitle>
               <CardText
                 className="text-center"
-                style={{ color: "rgb(33 33 185)" }}>
+                style={{ color: "rgb(33 33 185)" }}
+              >
                 <b>Becarios</b>
               </CardText>
               <div style={{ width: "100%", height: "400px" }}>
@@ -640,7 +653,8 @@ const Administrador = () => {
                 <div className="table-responsive" style={{ height: "450px" }}>
                   <Table
                     className="frm"
-                    style={{ backgroundColor: "lightgray" }}>
+                    style={{ backgroundColor: "lightgray" }}
+                  >
                     <thead id="stahead">
                       <tr className="text-center">
                         <th>#</th>
@@ -677,14 +691,16 @@ const Administrador = () => {
           right: "0%",
           transform: "translate(-50%, -50%)",
           animation: "slideIn 0.8s forwards",
-        }}>
+        }}
+      >
         <span
           style={{
             cursor: "pointer",
             display: "flex", // Agregamos display: flex para alinear elementos
             alignItems: "center", // Centramos verticalmente los elementos
           }}
-          onClick={() => abrirCerrarModalProyec()}>
+          onClick={() => abrirCerrarModalProyec()}
+        >
           <FaIcons.FaChartLine />
           &nbsp; PROYECCIÓN &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
         </span>
@@ -702,13 +718,15 @@ const Administrador = () => {
                   data={"https://bqef-bo.com/api/PDF/reporte_pdf_Informes.php"}
                   type="application/pdf"
                   width="400"
-                  height="600">
+                  height="600"
+                >
                   <div
                     style={{
                       position: "absolute",
                       width: "100%",
                       height: "100%",
-                    }}></div>
+                    }}
+                  ></div>
                 </object>
               </Row>
             </CardBody>
@@ -724,7 +742,8 @@ const Administrador = () => {
         <div className="frm">
           <Link
             to={"https://bqef-bo.com/api/PDF/reporte_pdf_Informes.php"}
-            target="_blank">
+            target="_blank"
+          >
             <Button color="primary" size="lg">
               <FaIcons.FaFileDownload /> Reporte
             </Button>
@@ -779,7 +798,8 @@ const Administrador = () => {
                         <td>{item.f_cargado}</td>
                         <td
                           align="center"
-                          style={{ color: "white", backgroundColor: color }}>
+                          style={{ color: "white", backgroundColor: color }}
+                        >
                           {estado}
                         </td>
                       </tr>
@@ -794,7 +814,8 @@ const Administrador = () => {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalVerInf()}>
+            onClick={() => abrirCerrarModalVerInf()}
+          >
             Cerrar
           </Button>
         </ModalFooter>
@@ -851,7 +872,8 @@ const Administrador = () => {
             <CardTitle tag="h6">Estadísticas</CardTitle>
             <CardText
               className="text-center"
-              style={{ color: "rgb(33 33 185)" }}>
+              style={{ color: "rgb(33 33 185)" }}
+            >
               <b>
                 Becario: {selectedUser ? selectedUser : "Seleccione un becario"}
               </b>
@@ -865,7 +887,8 @@ const Administrador = () => {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalVerNot()}>
+            onClick={() => abrirCerrarModalVerNot()}
+          >
             Cerrar
           </Button>
         </ModalFooter>
@@ -873,13 +896,15 @@ const Administrador = () => {
 
       {/* Modal proyección*/}
       <Modal isOpen={modalProy} size="lg">
-        <ModalHeader className="header_mo">Proyeccción</ModalHeader>
+        <ModalHeader className="header_mo">
+          Proyección poblacional de becarios
+        </ModalHeader>
         <ModalBody>
           <Card body>
-            <CardTitle tag="h6">Proyección poblacional de becarios</CardTitle>
             <CardText
               className="text-center"
-              style={{ color: "rgb(33 33 185)" }}>
+              style={{ color: "rgb(33 33 185)" }}
+            >
               <b>Becarios</b>
             </CardText>
             <div style={{ width: "100%", height: "400px" }}>
@@ -891,7 +916,8 @@ const Administrador = () => {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalProy()}>
+            onClick={() => abrirCerrarModalProy()}
+          >
             Cerrar
           </Button>
         </ModalFooter>
