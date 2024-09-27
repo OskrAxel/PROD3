@@ -48,10 +48,10 @@ function NavbarBec(args) {
     setModalFecha(!modalFecha);
   };
   const naviget = useNavigate();
-  /////tempo
+  /////Cronometro de sesión
   const [timeRemaining, setTimeRemaining] = useState(
-    parseInt(localStorage.getItem("timeRemaining")) || 120000
-  ); // 2 minutos
+    parseInt(localStorage.getItem("timeRemaining")) || 300000 // 5 minutos
+  );
   const [timer, setTimer] = useState(null); // Define timer y setTimer
   // Función para formatear el tiempo restante
   const formatTime = (time) => {
@@ -64,7 +64,7 @@ function NavbarBec(args) {
     clearTimeout(timer);
     setTimer(null);
     localStorage.removeItem("timeRemaining");
-    setTimeRemaining(120000); // Reset time remaining to 2 minutes
+    setTimeRemaining(300000); // Reset time remaining to 5 minutes
   };
 
   useEffect(() => {
@@ -119,8 +119,7 @@ function NavbarBec(args) {
       ...prevState,
       [name]: value,
     }));
-    console.log(data); // Reiniciamos el temporizador en cada cambio de entrada
-    restartTimer();
+    console.log(data);
   };
   // Constantes
   const API_URL = "https://bqef-bo.com/api/B";
