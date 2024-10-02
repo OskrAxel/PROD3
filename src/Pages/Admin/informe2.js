@@ -194,6 +194,26 @@ function Informe2() {
       icon: "success",
     });
   };
+  //////Filtrar columnas
+  const [sortField, setSortField] = useState(null);
+  const [order, setOrder] = useState("asc");
+
+  const handleSortingChange = (accessor) => {
+    const sortOrder =
+      accessor === sortField && order === "asc" ? "desc" : "asc";
+    setSortField(accessor);
+    setOrder(sortOrder);
+  };
+
+  const sortedData = data.sort((a, b) => {
+    if (a[sortField] < b[sortField]) {
+      return order === "asc" ? -1 : 1;
+    }
+    if (a[sortField] > b[sortField]) {
+      return order === "asc" ? 1 : -1;
+    }
+    return 0;
+  });
   return (
     <div id="main_content">
       <div className="tra">
@@ -225,15 +245,48 @@ function Informe2() {
         <Table className="frm" responsive="sm" id="tabl">
           <thead id="stahead">
             <tr className="text-center">
-              <th>#</th>
-              <th>Nombre documento</th>
-              <th>Usuario</th>
-              <th>Fecha cargado</th>
+              <th>N°</th>
+              <th>
+                <span onClick={() => handleSortingChange("nom_doc")}>
+                  Nombre documento
+                  {sortField === "nom_doc" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "nom_doc" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("nom_usu")}>
+                  Usuario
+                  {sortField === "nom_usu" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "nom_usu" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("f_cargado")}>
+                  Fecha Cargado
+                  {sortField === "f_cargado" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "f_cargado" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
               <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
-            {data.map((item, n2) => (
+            {sortedData.map((item, n2) => (
               <tr className="text-center" key={item.id_doc}>
                 <td>{n2 + 1}</td>
                 <td>{item.nom_doc}</td>

@@ -245,6 +245,26 @@ function ListUserPat() {
       icon: "danger",
     });
   };
+  //////Filtrar columnas
+  const [sortField, setSortField] = useState(null);
+  const [order, setOrder] = useState("asc");
+
+  const handleSortingChange = (accessor) => {
+    const sortOrder =
+      accessor === sortField && order === "asc" ? "desc" : "asc";
+    setSortField(accessor);
+    setOrder(sortOrder);
+  };
+
+  const sortedData = data.sort((a, b) => {
+    if (a[sortField] < b[sortField]) {
+      return order === "asc" ? -1 : 1;
+    }
+    if (a[sortField] > b[sortField]) {
+      return order === "asc" ? 1 : -1;
+    }
+    return 0;
+  });
   return (
     <div id="main_content">
       <div className="tra">
@@ -255,7 +275,8 @@ function ListUserPat() {
           <Button
             color="success"
             size="lg"
-            onClick={() => abrirCerrarModalInsertar()}>
+            onClick={() => abrirCerrarModalInsertar()}
+          >
             <FaIcons.FaPlus /> Añadir
           </Button>
         </div>
@@ -275,19 +296,96 @@ function ListUserPat() {
         <Table className="frm" responsive="sm" id="tabl">
           <thead id="stahead">
             <tr className="text-center">
-              <th>#</th>
-              <th>Nombres</th>
-              <th>ID Patrocinador</th>
-              <th>Pais</th>
-              <th>Correo</th>
-              <th>Direccion</th>
-              <th>Celular</th>
-              <th>Institucion</th>
+              <th>N°</th>
+              <th>
+                <span onClick={() => handleSortingChange("nombre")}>
+                  Nombres
+                  {sortField === "nombre" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "nombre" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("id_pat")}>
+                  ID Patrocinador
+                  {sortField === "id_pat" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "id_pat" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("pais")}>
+                  Pais
+                  {sortField === "pais" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "pais" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("email")}>
+                  Correo
+                  {sortField === "email" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "email" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("direccion")}>
+                  Direccion
+                  {sortField === "direccion" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "direccion" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("celular")}>
+                  Celular
+                  {sortField === "celular" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "celular" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("institucion")}>
+                  Institucion
+                  {sortField === "institucion" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "institucion" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
               <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
-            {data.map((Usuario, index) => (
+            {sortedData.map((Usuario, index) => (
               <tr className="text-center" key={Usuario.id}>
                 <td>{index + 1}</td>
                 <td>{Usuario.nombre}</td>
@@ -300,13 +398,15 @@ function ListUserPat() {
                 <td>
                   <button
                     className="btn btn-warning"
-                    onClick={() => seleccionarUsuario(Usuario, "Editar")}>
+                    onClick={() => seleccionarUsuario(Usuario, "Editar")}
+                  >
                     Editar
                   </button>{" "}
                   {"  "}
                   <button
                     className="btn btn-danger"
-                    onClick={() => seleccionarUsuario(Usuario, "Eliminar")}>
+                    onClick={() => seleccionarUsuario(Usuario, "Eliminar")}
+                  >
                     Eliminar
                   </button>
                 </td>
@@ -435,13 +535,15 @@ function ListUserPat() {
                 !isValid.direccion ||
                 !isValid.celular ||
                 !isValid.institucion
-              }>
+              }
+            >
               Guardar
             </Button>
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalInsertar()}>
+              onClick={() => abrirCerrarModalInsertar()}
+            >
               Cancelar
             </Button>
           </ModalFooter>
@@ -547,7 +649,8 @@ function ListUserPat() {
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalEditar()}>
+              onClick={() => abrirCerrarModalEditar()}
+            >
               Cancelar
             </Button>
           </ModalFooter>
@@ -563,13 +666,15 @@ function ListUserPat() {
             <Button
               color="success"
               size="lg"
-              onClick={() => peticionDelete(usuarioSeleccionado.id_pat)}>
+              onClick={() => peticionDelete(usuarioSeleccionado.id_pat)}
+            >
               Sí
             </Button>
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalEliminar()}>
+              onClick={() => abrirCerrarModalEliminar()}
+            >
               No
             </Button>
           </ModalFooter>

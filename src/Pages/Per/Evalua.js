@@ -169,6 +169,26 @@ function Evalua() {
       icon: "success",
     });
   };
+  //////Filtrar columnas
+  const [sortField, setSortField] = useState(null);
+  const [order, setOrder] = useState("asc");
+
+  const handleSortingChange = (accessor) => {
+    const sortOrder =
+      accessor === sortField && order === "asc" ? "desc" : "asc";
+    setSortField(accessor);
+    setOrder(sortOrder);
+  };
+
+  const sortedData = dataBE.sort((a, b) => {
+    if (a[sortField] < b[sortField]) {
+      return order === "asc" ? -1 : 1;
+    }
+    if (a[sortField] > b[sortField]) {
+      return order === "asc" ? 1 : -1;
+    }
+    return 0;
+  });
   return (
     <div id="main_content">
       <div className="tra">
@@ -199,20 +219,74 @@ function Evalua() {
         </div>
 
         <Table className="frm" responsive="sm" id="tabl">
-          <thead>
-            <tr className="text-center tra title-form">
-              <th>#</th>
-              <th>Nombre Usuario</th>
-              <th>Correo</th>
-              <th>Telf/Cel</th>
-              <th>Acciones</th>
-              {/* <th>Evaluación Sist.</th> */}
-              <th>Evaluación P.</th>
-              <th>Nota Final</th>
+          <thead id="stahead">
+            <tr className="text-center">
+              <th>N°</th>
+              <th>
+                <span onClick={() => handleSortingChange("nombre")}>
+                  Nombre Usuario
+                  {sortField === "nombre" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "nombre" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("email")}>
+                  Correo
+                  {sortField === "email" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "email" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("celular")}>
+                  Telf/Cel
+                  {sortField === "celular" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "celular" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>Acción</th>
+              <th>
+                <span onClick={() => handleSortingChange("nota_eva")}>
+                  Evaluación P.
+                  {sortField === "nota_eva" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "nota_eva" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("nota_eva")}>
+                  Nota Final
+                  {sortField === "nota_eva" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "nota_eva" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
             </tr>
           </thead>
           <tbody>
-            {dataBE.map((item, num2) => (
+            {sortedData.map((item, num2) => (
               <tr className="text-center" key={item.id}>
                 <td>{num2 + 1}</td>
                 <td>

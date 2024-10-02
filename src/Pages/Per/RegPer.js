@@ -36,7 +36,7 @@ function Regper() {
     apellido: true,
     institucion: true,
     carrera: true,
-    email: false,
+    email: true,
     celular: true,
     anio_inicio: true,
   });

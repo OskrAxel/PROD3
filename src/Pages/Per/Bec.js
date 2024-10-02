@@ -52,6 +52,26 @@ function ListBe() {
     });
     setDataB(resultadosBusqueda);
   };
+  //////Filtrar columnas
+  const [sortField, setSortField] = useState(null);
+  const [order, setOrder] = useState("asc");
+
+  const handleSortingChange = (accessor) => {
+    const sortOrder =
+      accessor === sortField && order === "asc" ? "desc" : "asc";
+    setSortField(accessor);
+    setOrder(sortOrder);
+  };
+
+  const sortedData = dataB.sort((a, b) => {
+    if (a[sortField] < b[sortField]) {
+      return order === "asc" ? -1 : 1;
+    }
+    if (a[sortField] > b[sortField]) {
+      return order === "asc" ? 1 : -1;
+    }
+    return 0;
+  });
   return (
     <div id="main_content">
       <div className="tra">
@@ -82,23 +102,133 @@ function ListBe() {
         </div>
 
         <Table className="frm" responsive="sm" id="tabl">
-          <thead>
-            <tr className="text-center tra title-form">
-              <th>#</th>
-              <th>Nombres</th>
-              <th>Apellidos</th>
-              <th>Correo</th>
-              <th>Carrera</th>
-              <th>Año</th>
-              <th>Telf/Cel</th>
-              <th>Ciudad</th>
-              <th>Dirección</th>
-              <th>Nombre Padre</th>
-              <th>Nombre Madre</th>
+          <thead id="stahead">
+            <tr className="text-center">
+              <th>N°</th>
+              <th>
+                <span onClick={() => handleSortingChange("nombre")}>
+                  Nombres
+                  {sortField === "nombre" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "nombre" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("apellido")}>
+                  Apellidos
+                  {sortField === "apellido" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "apellido" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("email")}>
+                  Correo
+                  {sortField === "email" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "email" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("carrera")}>
+                  Carrera
+                  {sortField === "carrera" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "carrera" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("anio")}>
+                  Año
+                  {sortField === "anio" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "anio" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("celular")}>
+                  Telf/Cel
+                  {sortField === "celular" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "celular" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("ciudad")}>
+                  Ciudad
+                  {sortField === "ciudad" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "ciudad" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("direccion")}>
+                  Dirección
+                  {sortField === "direccion" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "direccion" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("nom_pad")}>
+                  Nombre Padre
+                  {sortField === "nom_pad" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "nom_pad" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("nom_mad")}>
+                  Nombre Madre
+                  {sortField === "nom_mad" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "nom_mad" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
             </tr>
           </thead>
           <tbody>
-            {dataB.map((item, nu3) => (
+            {sortedData.map((item, nu3) => (
               <tr className="text-center" key={item.id}>
                 <td>{nu3 + 1}</td>
                 <td>{item.nombre}</td>

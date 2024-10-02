@@ -8,6 +8,7 @@ import {
   FormGroup,
   Label,
   Form,
+  Container,
 } from "reactstrap";
 import { Table, Button } from "reactstrap";
 import * as FaIcons from "react-icons/fa";
@@ -253,6 +254,34 @@ function ListUser() {
       icon: "error",
     });
   };
+  //////Filtrar columnas
+  const [sortField, setSortField] = useState(null);
+  const [order, setOrder] = useState("asc");
+
+  const handleSortingChange = (accessor) => {
+    const sortOrder =
+      accessor === sortField && order === "asc" ? "desc" : "asc";
+    setSortField(accessor);
+    setOrder(sortOrder);
+  };
+
+  const sortedData = data.sort((a, b) => {
+    if (a[sortField] < b[sortField]) {
+      return order === "asc" ? -1 : 1;
+    }
+    if (a[sortField] > b[sortField]) {
+      return order === "asc" ? 1 : -1;
+    }
+    return 0;
+  });
+  ///
+  const [theme, setTheme] = useState("light");
+
+  const handleChangeTheme = () => {
+    setTheme(theme === "light" ? "dark" : "light");
+  };
+  ////
+
   return (
     <div id="main_content">
       <div className="tra">
@@ -260,15 +289,14 @@ function ListUser() {
           <h2 className>Listado Becarios</h2>
         </div>
         <div className="frm">
-          {/* <Link to="user/create"> */}
           <Button
             color="success"
             size="lg"
             onClick={() => abrirCerrarModalInsertar()}>
             <FaIcons.FaPlus /> Añadir
           </Button>
-          {/* </Link> */}
         </div>
+
         <div className="frm containerInput">
           <Input
             className="form-control inputBuscar"
@@ -281,21 +309,88 @@ function ListUser() {
             <FaIcons.FaSearch /> Buscar
           </Button>
         </div>
+
         <Table className="frm" responsive="sm" id="tabl">
           <thead id="stahead">
             <tr className="text-center">
-              <th>#</th>
-              <th>Nombres</th>
-              <th>Apellidos</th>
-              <th>ID Usuario</th>
-              <th>Correo</th>
-              <th>Clave</th>
-              <th>Celular</th>
+              <th>N°</th>
+              <th>
+                <span onClick={() => handleSortingChange("nombre")}>
+                  Nombres
+                  {sortField === "nombre" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "nombre" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("apellido")}>
+                  Apellidos
+                  {sortField === "apellido" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "apellido" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("id_bec")}>
+                  ID Usuario
+                  {sortField === "id_bec" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "id_bec" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("email")}>
+                  Correo
+                  {sortField === "email" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "email" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("contrasena_lit")}>
+                  Clave
+                  {sortField === "contrasena_lit" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "contrasena_lit" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("celular")}>
+                  Celular
+                  {sortField === "celular" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "celular" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
               <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
-            {data.map((Usuario, index) => (
+            {sortedData.map((Usuario, index) => (
               <tr className="text-center" key={Usuario.id}>
                 <td>{index + 1}</td>
                 <td>{Usuario.nombre}</td>
