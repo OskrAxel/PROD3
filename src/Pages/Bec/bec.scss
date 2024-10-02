@@ -177,3 +177,19 @@ $border-color: rgba(10, 49, 67);
     transform: translateX(0);
   }
 }
+
+////drop tabla
+.dropdown-menu {
+  background-color: rgba(10, 49, 67, 0.90);
+  padding: 0;
+
+  .dropdown-item {
+    text-decoration: none;
+    color: white;
+
+    a {
+      text-decoration: none;
+      color: white;
+    }
+  }
+}

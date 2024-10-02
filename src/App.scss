@@ -18,7 +18,7 @@ Body {
 }
 
 :root {
-  --dark-background-color: #000000; /* Color de fondo oscuro */
+  --dark-background-color: #202124; /* Color de fondo oscuro */
   --dark-text-color: #e8eaed; /* Color de texto oscuro */
   --dark-background-image: none; /* Color de texto oscuro */
 }
@@ -42,7 +42,7 @@ html.dark-mode {
 .dark-mode .form-control {
   background-color: #666666; /* Plomo */
   color: #ffffff;
-  border-color: #666666;
+  border-color: #9b9999;
 }
 
 .dark-mode ::placeholder {
@@ -80,7 +80,22 @@ html.dark-mode {
   border-color: #0e3d22;
   color: #e8eaed;
 }
-////
+
+.dark-mode .modal-body {
+  background-color:#666666;
+  /* Rojo */
+}
+
+.dark-mode .modal-body label {
+  color: #FFFFFF;
+  /* Blanco */
+}
+
+.dark-mode .modal-footer {
+  background-color:#666666;
+  /* Rojo */
+}
+////Boton MODOS
 .theme-button {
   position: fixed;
   top: 50%;
@@ -94,6 +109,7 @@ html.dark-mode {
   padding: 10px 10px;
   border-radius: 20px;
   color: #fff;
+  z-index: 1000;
 }
 
 .theme-button i {

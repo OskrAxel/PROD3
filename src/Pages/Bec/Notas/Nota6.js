@@ -13,6 +13,7 @@ import {
 import "../bec.scss";
 import axios from "axios";
 import Swal from "sweetalert2";
+import { NavLink } from "react-router-dom";
 
 function Nota6() {
   const [data, setData] = useState({
@@ -136,6 +137,49 @@ function Nota6() {
       icon: "success",
     });
   };
+  ///DROPDOWN
+  const menuItem = [
+    {
+      path: "../nota1",
+      name: "Primer Semestre",
+    },
+    {
+      path: "../nota2",
+      name: "Segundo Semestre",
+    },
+    {
+      path: "../nota3",
+      name: "Tercer Semestre",
+    },
+    {
+      path: "../nota4",
+      name: "Cuarto Semestre",
+    },
+    {
+      path: "../nota5",
+      name: "Quinto Semestre",
+    },
+    {
+      path: "../nota6",
+      name: "Sexto Semestre",
+    },
+    {
+      path: "../nota7",
+      name: "Séptimo Semestre",
+    },
+    {
+      path: "../nota8",
+      name: "Octavo Semestre",
+    },
+    {
+      path: "../nota9",
+      name: "Noveno Semestre",
+    },
+    {
+      path: "../nota10",
+      name: "Décimo Semestre",
+    },
+  ];
   return (
     <div id="main_content">
       <div className="tra">
@@ -145,21 +189,16 @@ function Nota6() {
         <Form className="frm">
           <UncontrolledDropdown direction="down">
             <DropdownToggle caret color="danger">
-              Registrar Notas
+              SEMESTRES
             </DropdownToggle>
-            <DropdownMenu className="drop-menu">
-              <DropdownItem href="./nota1">Primer Semestre</DropdownItem>
-              <DropdownItem href="./nota2">Segundo Semestre</DropdownItem>
-              <DropdownItem href="./nota3">Tercer Semestre</DropdownItem>
-              <DropdownItem href="./nota4">Cuarto Semestre</DropdownItem>
-              <DropdownItem href="./nota5">Quinto Semestre</DropdownItem>
-              <DropdownItem disabled href="./nota6">
-                Sexto Semestre
-              </DropdownItem>
-              <DropdownItem href="./nota7">Septimo Semestre</DropdownItem>
-              <DropdownItem href="./nota8">Octavo Semestre</DropdownItem>
-              <DropdownItem href="./nota9">Noveno Semestre</DropdownItem>
-              <DropdownItem href="./nota10">Decimo Semestre</DropdownItem>
+            <DropdownMenu>
+              {menuItem.map((item, index) => (
+                <DropdownItem key={index}>
+                  <NavLink to={item.path} exact activeClassName="active">
+                    <div className="link_text">{item.name}</div>
+                  </NavLink>
+                </DropdownItem>
+              ))}
             </DropdownMenu>
           </UncontrolledDropdown>
           <hr></hr>
@@ -168,28 +207,32 @@ function Nota6() {
               md={6}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               <h5>Materia</h5>
             </Col>
             <Col
               md={2}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               <h5>Nota</h5>
             </Col>
             <Col
               md={2}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               <h5>Semestre</h5>
             </Col>
             <Col
               md={2}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               <h5>Año</h5>
             </Col>
           </Row>
@@ -198,14 +241,16 @@ function Nota6() {
               md={6}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               {data.mat_a1}
             </Col>
             <Col
               md={2}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               <Input
                 name="nota_a1"
                 type="text"
@@ -223,7 +268,8 @@ function Nota6() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               {data.semestre}
             </Col>
             <Col
@@ -231,7 +277,8 @@ function Nota6() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               {data.anio}
             </Col>
           </Row>
@@ -240,14 +287,16 @@ function Nota6() {
               md={6}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               {data.mat_b1}
             </Col>
             <Col
               md={2}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               <Input
                 name="nota_b1"
                 type="text"
@@ -265,7 +314,8 @@ function Nota6() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               {data.semestre}
             </Col>
             <Col
@@ -273,7 +323,8 @@ function Nota6() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               {data.anio}
             </Col>
           </Row>
@@ -282,14 +333,16 @@ function Nota6() {
               md={6}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               {data.mat_c1}
             </Col>
             <Col
               md={2}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               <Input
                 name="nota_c1"
                 type="text"
@@ -307,7 +360,8 @@ function Nota6() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               {data.semestre}
             </Col>
             <Col
@@ -315,7 +369,8 @@ function Nota6() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               {data.anio}
             </Col>
           </Row>
@@ -324,14 +379,16 @@ function Nota6() {
               md={6}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               {data.mat_d1}
             </Col>
             <Col
               md={2}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               <Input
                 name="nota_d1"
                 type="text"
@@ -349,7 +406,8 @@ function Nota6() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               {data.semestre}
             </Col>
             <Col
@@ -357,7 +415,8 @@ function Nota6() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               {data.anio}
             </Col>
           </Row>
@@ -366,14 +425,16 @@ function Nota6() {
               md={6}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               {data.mat_e1}
             </Col>
             <Col
               md={2}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               <Input
                 name="nota_e1"
                 type="text"
@@ -391,7 +452,8 @@ function Nota6() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               {data.semestre}
             </Col>
             <Col
@@ -399,7 +461,8 @@ function Nota6() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               {data.anio}
             </Col>
           </Row>
@@ -408,14 +471,16 @@ function Nota6() {
               md={6}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               {data.mat_f1}
             </Col>
             <Col
               md={2}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               <Input
                 name="nota_f1"
                 type="text"
@@ -433,7 +498,8 @@ function Nota6() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               {data.semestre}
             </Col>
             <Col
@@ -441,7 +507,8 @@ function Nota6() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               {data.anio}
             </Col>
           </Row>
@@ -450,14 +517,16 @@ function Nota6() {
               md={6}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               {data.mat_g1}
             </Col>
             <Col
               md={2}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               <Input
                 name="nota_g1"
                 type="text"
@@ -475,7 +544,8 @@ function Nota6() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               {data.semestre}
             </Col>
             <Col
@@ -483,7 +553,8 @@ function Nota6() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}>
+              }}
+            >
               {data.anio}
             </Col>
           </Row>
@@ -500,7 +571,8 @@ function Nota6() {
                 !isValid.nota_e1 ||
                 !isValid.nota_f1 ||
                 !isValid.nota_g1
-              }>
+              }
+            >
               Modificar
             </Button>
           </div>

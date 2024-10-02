@@ -3,16 +3,18 @@ import {
   FormGroup,
   Input,
   Button,
-  Pagination,
-  PaginationItem,
-  PaginationLink,
   Form,
   Row,
   Col,
+  DropdownToggle,
+  DropdownItem,
+  DropdownMenu,
+  UncontrolledDropdown,
 } from "reactstrap";
 import "../bec.scss";
 import axios from "axios";
 import Swal from "sweetalert2";
+import { NavLink } from "react-router-dom";
 
 function Horarios4() {
   const [data, setData] = useState({
@@ -326,6 +328,49 @@ function Horarios4() {
       icon: "success",
     });
   };
+  ///Paginación
+  const menuItem = [
+    {
+      path: "../horarios1",
+      name: "Primer Semestre",
+    },
+    {
+      path: "../horarios2",
+      name: "Segundo Semestre",
+    },
+    {
+      path: "../horarios3",
+      name: "Tercer Semestre",
+    },
+    {
+      path: "../horarios4",
+      name: "Cuarto Semestre",
+    },
+    {
+      path: "../horarios5",
+      name: "Quinto Semestre",
+    },
+    {
+      path: "../horarios6",
+      name: "Sexto Semestre",
+    },
+    {
+      path: "../horarios7",
+      name: "Séptimo Semestre",
+    },
+    {
+      path: "../horarios8",
+      name: "Octavo Semestre",
+    },
+    {
+      path: "../horarios9",
+      name: "Noveno Semestre",
+    },
+    {
+      path: "../horarios10",
+      name: "Décimo Semestre",
+    },
+  ];
   return (
     <div id="main_content">
       <div className="tra">
@@ -341,6 +386,22 @@ function Horarios4() {
         </div>
 
         <Form className="frm">
+          <Row>
+            <UncontrolledDropdown direction="down">
+              <DropdownToggle caret color="danger">
+                SEMESTRES
+              </DropdownToggle>
+              <DropdownMenu>
+                {menuItem.map((item, index) => (
+                  <DropdownItem key={index}>
+                    <NavLink to={item.path} exact activeClassName="active">
+                      <div className="link_text">{item.name}</div>
+                    </NavLink>
+                  </DropdownItem>
+                ))}
+              </DropdownMenu>
+            </UncontrolledDropdown>
+          </Row>
           <Row>
             <Col md={3}>
               <h5>Seleccionar Año o Semestre Correspondiente:</h5>
@@ -927,55 +988,12 @@ function Horarios4() {
                 !isValid.hor_g1 ||
                 !isValid.hor_g2 ||
                 !isValid.hor_g3
-              }>
+              }
+            >
               Modificar
             </Button>
           </div>
         </Form>
-        <Pagination className="frm pagination justify-content-center">
-          <PaginationItem>
-            <PaginationLink first href="/Becario/horarios1" />
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationLink href="/Becario/horarios3" previous />
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationLink href="/Becario/horarios1">1</PaginationLink>
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationLink href="/Becario/horarios2">2</PaginationLink>
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationLink href="/Becario/horarios3">3</PaginationLink>
-          </PaginationItem>
-          <PaginationItem active>
-            <PaginationLink href="/Becario/horarios4">4</PaginationLink>
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationLink href="/Becario/horarios5">5</PaginationLink>
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationLink href="/Becario/horarios6">6</PaginationLink>
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationLink href="/Becario/horarios7">7</PaginationLink>
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationLink href="/Becario/horarios8">8</PaginationLink>
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationLink href="/Becario/horarios9">9</PaginationLink>
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationLink href="/Becario/horarios10">10</PaginationLink>
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationLink href="/Becario/horarios5" next />
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationLink href="/Becario/horarios10" last />
-          </PaginationItem>
-        </Pagination>
       </div>
     </div>
   );
