@@ -314,11 +314,6 @@ const Administrador = () => {
   const abrirCerrarModalVerInf = () => {
     setModalVerInf(!modalVerInf);
   };
-  ////Modal REPORTE NOTAS
-  const [modalVerNot, setModalVerNot] = useState(false);
-  const abrirCerrarModalVerNot = () => {
-    setModalVerNot(!modalVerNot);
-  };
 
   ////Modal Proyeccion
   const [modalProy, setModalProy] = useState(false);
@@ -434,7 +429,10 @@ const Administrador = () => {
   const uniqueUsers = {};
   dataNG.forEach((iteb) => {
     if (!uniqueUsers[iteb.nombre]) {
-      uniqueUsers[iteb.nombre] = iteb.id_bec;
+      uniqueUsers[iteb.nombre] = {
+        id_bec: iteb.id_bec,
+        apellido: iteb.apellido,
+      };
     }
   });
   ////Abrir modal proyeccion
@@ -444,6 +442,17 @@ const Administrador = () => {
     // Aquí va el código para abrir el modalProy
     setModalProy(!modalProy);
   };
+  ////Modal REPORTE NOTAS
+  const [modalVerNot, setModalVerNot] = useState(false);
+  const abrirCerrarModalVerNot = () => {
+    setModalVerNot(!modalVerNot);
+  };
+  const toggle = () => setModalVerNot(!modalVerNot);
+  const closeBtn2 = (
+    <Button className="close" onClick={() => abrirCerrarModalVerNot()}>
+      &times;
+    </Button>
+  );
   return (
     <div id="main_content">
       <div className="tra">
@@ -818,33 +827,35 @@ const Administrador = () => {
 
       {/* Modal VER REPORTE CUENTAS BECARIOS*/}
       <Modal isOpen={modalVerNot} size="lg">
-        <ModalHeader className="header_mo">
+        <ModalHeader className="header_mo" toggle={toggle} close={closeBtn2}>
           Estado Académico Becarios
         </ModalHeader>
-        {/* <div className="frm">
+        <ModalBody>
           <Link
             to={"https://bqef-bo.com/api/PDF/reporte_pdf_Informes.php"}
-            target="_blank">
+            target="_blank"
+          >
             <Button color="primary" size="lg">
               <FaIcons.FaFileDownload /> Reporte
             </Button>
           </Link>
-        </div> */}
-        <ModalBody>
+          <hr></hr>
           <Input
             className="form-control"
             type="select"
             onChange={handleSelectUser}
           >
             <option value="">Seleccione becario</option>
-            {Object.keys(uniqueUsers).map((nombre, index) => (
-              <option key={index} value={uniqueUsers[nombre]}>
-                {nombre}
-              </option>
-            ))}
+            {Object.keys(uniqueUsers)
+              .sort((a, b) => a.localeCompare(b))
+              .map((nombre, index) => (
+                <option key={index} value={uniqueUsers[nombre].id_bec}>
+                  {index + 1}. {nombre} {uniqueUsers[nombre].apellido}
+                </option>
+              ))}
           </Input>
-          <Table responsive="sm" id="tabl">
-            <thead>
+          <Table id="tabl">
+            <thead id="stahead">
               <tr className="text-center">
                 <th>N°</th>
                 <th>Nombre Becario</th>
@@ -858,7 +869,9 @@ const Administrador = () => {
               {dataS.map((iteb, nb) => (
                 <tr key={iteb.id_bec + nb} className="text-center">
                   <td>{nb + 1}</td>
-                  <td>{iteb.nombre}</td>
+                  <td>
+                    {iteb.nombre} {iteb.apellido}
+                  </td>
                   <td>{iteb.promedio_semestre}</td>
                   <td>{iteb.anio}</td>
                   <td>{iteb.semestre}</td>
@@ -882,15 +895,6 @@ const Administrador = () => {
             </div>
           </Card>
         </ModalBody>
-        <ModalFooter>
-          <Button
-            color="danger"
-            size="lg"
-            onClick={() => abrirCerrarModalVerNot()}
-          >
-            Cerrar
-          </Button>
-        </ModalFooter>
       </Modal>
 
       {/* Modal proyección*/}
