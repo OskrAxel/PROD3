@@ -402,6 +402,7 @@ function Horarios10() {
               </DropdownMenu>
             </UncontrolledDropdown>
           </Row>
+          <hr></hr>
           <Row>
             <Col md={3}>
               <h5>Seleccionar Año o Semestre Correspondiente:</h5>

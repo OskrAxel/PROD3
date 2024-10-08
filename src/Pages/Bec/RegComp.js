@@ -22,19 +22,19 @@ function RegComp() {
   });
   // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
   const validation = {
-    nombre: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
-    apellido: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
-    institucion: { regex: /^[a-zA-Z\s]{1,30}$/, isValid: true },
-    carrera: { regex: /^[a-zA-Z\s]{1,30}$/, isValid: true },
+    nombre: { regex: /^[a-zA-ZñÑ\s]{1,20}$/, isValid: true },
+    apellido: { regex: /^[a-zA-ZñÑ\s]{1,20}$/, isValid: true },
+    institucion: { regex: /^[a-zA-ZñÑ\s]{1,30}$/, isValid: true },
+    carrera: { regex: /^[a-zA-ZñÑ\s]{1,30}$/, isValid: true },
     email: {
       regex:
         /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/,
       isValid: false,
     },
-    ciudad: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
-    direccion: { regex: /^[a-zA-Z\s]{1,40}$/, isValid: true },
-    nom_pad: { regex: /^[a-zA-Z\s]{1,30}$/, isValid: true },
-    nom_mad: { regex: /^[a-zA-Z\s]{1,30}$/, isValid: true },
+    ciudad: { regex: /^[a-zA-ZñÑ\s]{1,20}$/, isValid: true },
+    direccion: { regex: /^[a-zA-ZñÑ\s]{1,40}$/, isValid: true },
+    nom_pad: { regex: /^[a-zA-ZñÑ\s]{1,30}$/, isValid: true },
+    nom_mad: { regex: /^[a-zA-ZñÑ\s]{1,30}$/, isValid: true },
     celular: { regex: /^\d{8,12}$/, isValid: true },
     anio: { regex: /^\d{4,4}$/, isValid: true },
   };
@@ -331,7 +331,8 @@ function RegComp() {
               !isValid.anio ||
               !isValid.nom_pad ||
               !isValid.nom_mad
-            }>
+            }
+          >
             Modificar
           </Button>
         </Form>
