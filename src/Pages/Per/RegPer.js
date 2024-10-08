@@ -18,10 +18,22 @@ function Regper() {
   });
   // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
   const validation = {
-    nombre: { regex: /^[a-zA-ZñÑ\s]{1,20}$/, isValid: true },
-    apellido: { regex: /^[a-zA-ZñÑ\s]{1,20}$/, isValid: true },
-    institucion: { regex: /^[a-zA-ZñÑ\s]{1,30}$/, isValid: true },
-    carrera: { regex: /^[a-zA-ZñÑ\s]{1,30}$/, isValid: true },
+    nombre: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,20}$/,
+      isValid: true,
+    },
+    apellido: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,20}$/,
+      isValid: true,
+    },
+    institucion: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
+      isValid: true,
+    },
+    carrera: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
+      isValid: true,
+    },
     email: {
       regex:
         /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/,
