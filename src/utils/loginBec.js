@@ -13,8 +13,10 @@ import {
   Container,
 } from "reactstrap";
 import Swal from "sweetalert2";
+import { useAuth } from "./AuthContext"; // Asegúrate de que la ruta sea correcta
 
 function LoginBec() {
+  const { login } = useAuth(); // Extrae la función de login del contexto
   const navigate = useNavigate();
   const [iduser, setUser] = useState("");
   const [pass, setPass] = useState("");
@@ -23,22 +25,11 @@ function LoginBec() {
   const [userType, setUserType] = useState("");
 
   useEffect(() => {
-    let login = localStorage.getItem("login");
+    let login = sessionStorage.getItem("userSession"); // Cambiado a sessionStorage
     if (login) {
       navigate("/");
     }
-    let loginStatus = localStorage.getItem("loginStatus");
-    if (loginStatus) {
-      setError(loginStatus);
-      setTimeout(function () {
-        localStorage.clear();
-        window.location.reload();
-      }, 400);
-    }
-    setTimeout(function () {
-      setMsg("");
-    }, 700);
-  }, [msg, navigate]);
+  }, [navigate]);
 
   const handleInputChange = (e, type) => {
     switch (type) {
@@ -64,9 +55,8 @@ function LoginBec() {
     }
   };
 
-  function loginSubmit() {
+  const loginSubmit = () => {
     if (iduser === "" || pass === "" || userType === "") {
-      // setError("Llenar todos los campos!");
       mostrarAlertaE();
       return;
     }
@@ -88,7 +78,6 @@ function LoginBec() {
     })
       .then((response) => response.json())
       .then((response) => {
-        console.log(response);
         if (
           response[0].result === "Usuario no válido!" ||
           response[0].result === "Contraseña no válida!"
@@ -97,10 +86,10 @@ function LoginBec() {
         } else {
           setMsg(response[0].result);
           mostrarAlertaS();
-          setTimeout(function () {
-            localStorage.setItem("login", true);
-            localStorage.setItem("iduser", iduser);
-            localStorage.setItem("userType", userType);
+          setTimeout(() => {
+            sessionStorage.setItem("userSession", "true"); // Guardar la sesión
+            sessionStorage.setItem("iduser", iduser); // Almacenar el iduser
+            login(); // Actualizar el estado de autenticación
             navigate(`/${userType}/${userType}`);
           }, 2000);
         }
@@ -109,7 +98,7 @@ function LoginBec() {
         setError(err);
         console.log(err);
       });
-  }
+  };
   ////ALERTAS
   const mostrarAlertaS = () => {
     let timerInterval;
@@ -197,8 +186,7 @@ function LoginBec() {
                   className="form-select"
                   name="userType"
                   value={userType}
-                  onChange={(e) => handleInputChange(e, "userType")}
-                >
+                  onChange={(e) => handleInputChange(e, "userType")}>
                   <option value="">Seleccione el tipo de usuario</option>
                   <option value="Becario">Becario</option>
                   <option value="Personal">Personal</option>

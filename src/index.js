@@ -5,6 +5,7 @@ import "bootstrap/scss/bootstrap.scss";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./App.scss";
 import App from "./App";
+import { AuthProvider } from "./utils/AuthContext"; // Asegúrate de que la ruta sea correcta
 import * as FaIcons from "react-icons/fa";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
@@ -25,13 +26,14 @@ const ThemeButton = () => {
 };
 
 root.render(
-  <div>
-    {/* Contenido de la aplicación */}
-    <React.StrictMode>
-      <BrowserRouter>
+  <React.StrictMode>
+    <BrowserRouter>
+      <AuthProvider>
+        {" "}
+        {/* Agrega el AuthProvider aquí */}
         <App />
-      </BrowserRouter>
-    </React.StrictMode>
+      </AuthProvider>
+    </BrowserRouter>
     <ThemeButton />
-  </div>
+  </React.StrictMode>
 );

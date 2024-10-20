@@ -1,18 +1,20 @@
 import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "./AuthContext"; // Asegúrate de importar el contexto
 import Swal from "sweetalert2";
 
 export default function Protected(props) {
-  const naviget = useNavigate();
+  const { isAuthenticated } = useAuth(); // Obtén el estado de autenticación
+  const navigate = useNavigate();
   const { Component } = props;
+
   useEffect(() => {
-    let login = localStorage.getItem("login");
-    if (!login) {
-      localStorage.setItem("loginStatus", mostrarAlertaIni());
-      naviget("/", { replace: true });
+    if (!isAuthenticated) {
+      mostrarAlertaIni();
+      navigate("/", { replace: true });
     }
-  }, [naviget]);
-  ////ALERTAS
+  }, [isAuthenticated, navigate]);
+
   const mostrarAlertaIni = () => {
     Swal.fire({
       showConfirmButton: false,
@@ -22,5 +24,6 @@ export default function Protected(props) {
       icon: "error",
     });
   };
-  return <Component />;
+
+  return isAuthenticated ? <Component /> : null; // Renderiza el componente solo si está autenticado
 }

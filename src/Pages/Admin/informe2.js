@@ -224,8 +224,7 @@ function Informe2() {
           <Button
             color="success"
             size="lg"
-            onClick={() => abrirCerrarModalInsertar()}
-          >
+            onClick={() => abrirCerrarModalInsertar()}>
             <FaIcons.FaPlus /> Añadir
           </Button>
         </div>
@@ -295,16 +294,14 @@ function Informe2() {
                 <td>
                   <Button
                     color="warning"
-                    onClick={() => seleccionarUsuario(item, "Visualizar")}
-                  >
+                    onClick={() => seleccionarUsuario(item, "Visualizar")}>
                     <FaIcons.FaRegEye />
                     &nbsp;&nbsp;Visualizar
                   </Button>
                   &nbsp;&nbsp;&nbsp;
                   <Button
                     color="danger"
-                    onClick={() => seleccionarUsuario(item, "Eliminar")}
-                  >
+                    onClick={() => seleccionarUsuario(item, "Eliminar")}>
                     Eliminar
                   </Button>
                 </td>
@@ -381,15 +378,13 @@ function Informe2() {
               onClick={(e) => cargarinfo(e)}
               disabled={
                 !isValid.nom_doc || !isValid.nom_usu || !isValid.f_cargado
-              }
-            >
+              }>
               Guardar
             </Button>
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalInsertar()}
-            >
+              onClick={() => abrirCerrarModalInsertar()}>
               Cancelar
             </Button>
           </ModalFooter>
@@ -407,26 +402,24 @@ function Informe2() {
             <Button
               color="success"
               size="lg"
-              onClick={() => deleteImagen(usuarioSeleccionado.id_doc)}
-            >
+              onClick={() => deleteImagen(usuarioSeleccionado.id_doc)}>
               Sí
             </Button>
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalEliminar()}
-            >
+              onClick={() => abrirCerrarModalEliminar()}>
               No
             </Button>
           </ModalFooter>
         </Modal>
 
         {/* Modal VER */}
-        <Modal isOpen={modalVer} size="xl">
+        <Modal isOpen={modalVer} size="lg" className="modal-responsive">
           <ModalHeader close={closeBtn} className="header_mo">
             {usuarioSeleccionado && usuarioSeleccionado.nom_doc}
           </ModalHeader>
-          <ModalBody>
+          <ModalBody className="p-0">
             <Card>
               <CardBody className="p-0">
                 <Row className="justify-content-center">
@@ -437,8 +430,7 @@ function Informe2() {
                     }
                     type="application/pdf"
                     alt="archivo_per"
-                    width="400"
-                    height="600"
+                    style={{ width: "100%", height: "80vh" }} // Ajuste para dispositivos móviles
                   >
                     <p>
                       Tu navegador no puede mostrar este archivo PDF. Puedes
@@ -448,8 +440,7 @@ function Informe2() {
                           "data:application/pdf;base64," +
                           usuarioSeleccionado.archivo_per
                         }
-                        download
-                      >
+                        download>
                         aquí
                       </a>
                       .
@@ -464,8 +455,7 @@ function Informe2() {
               style={{ float: "right" }}
               color="success"
               size="lg"
-              onClick={handleDescargarPdf}
-            >
+              onClick={handleDescargarPdf}>
               <FaIcons.FaDownload />
               Download
             </Button>

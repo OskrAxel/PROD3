@@ -31,6 +31,10 @@ import {
 import { Outlet, useNavigate } from "react-router-dom";
 import SidebarBec from "./SidebarBec";
 import Swal from "sweetalert2";
+import { useAuth } from "../../utils/AuthContext";
+import useIdleTimer from "../../utils/useIdleTimer";
+
+const TIMEOUT_DURATION = 5 * 60 * 1000; // 5 minutos en milisegundos
 
 function NavbarBec(args) {
   const [modalContra, setModalContra] = useState(false);
@@ -47,72 +51,7 @@ function NavbarBec(args) {
   const abrirCerrarModalFecha = () => {
     setModalFecha(!modalFecha);
   };
-  const naviget = useNavigate();
-  /////Cronometro de sesión
-  const [timeRemaining, setTimeRemaining] = useState(
-    parseInt(localStorage.getItem("timeRemaining")) || 300000 // 5 minutos
-  );
-  const [timer, setTimer] = useState(null); // Define timer y setTimer
-  // Función para formatear el tiempo restante
-  const formatTime = (time) => {
-    const minutes = Math.floor(time / 60000);
-    const seconds = Math.floor((time % 60000) / 1000);
-    return `${minutes} minutos y ${seconds} segundos`;
-  };
-  // Función para reiniciar el temporizador
-  const restartTimer = () => {
-    clearTimeout(timer);
-    setTimer(null);
-    localStorage.removeItem("timeRemaining");
-    setTimeRemaining(300000); // Reset time remaining to 5 minutes
-  };
-
-  useEffect(() => {
-    localStorage.setItem("timeRemaining", timeRemaining);
-  }, [timeRemaining]);
-
-  // Establecemos el temporizador al montar el componente
-  useEffect(() => {
-    if (!timer) {
-      setTimer(
-        setTimeout(() => {
-          setTimeRemaining(0); // Set time remaining to 0
-        }, timeRemaining) // Utilizar el valor almacenado
-      );
-    }
-  }, [timeRemaining]);
-
-  // Actualizamos el tiempo restante cada segundo
-  useEffect(() => {
-    const intervalId = setInterval(() => {
-      setTimeRemaining(timeRemaining - 1000);
-      if (timeRemaining <= 0) {
-        logoutSubmit(); // Llamar a la función handleLogout cuando el timer llegue a 0
-      }
-    }, 1000);
-    return () => clearInterval(intervalId);
-  }, [timeRemaining]);
-
-  // Limpiamos el temporizador al desmontar el componente
-  useEffect(() => {
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [timer]);
-
-  // Agregamos un listener de eventos para reiniciar el temporizador al hacer clic o interactuar en la ventana
-  useEffect(() => {
-    const handleWindowEvent = () => {
-      restartTimer(); // Reiniciar el cronómetro cuando el usuario interactúa con la ventana
-    };
-    window.addEventListener("click", handleWindowEvent);
-    window.addEventListener("keydown", handleWindowEvent);
-    return () => {
-      window.removeEventListener("click", handleWindowEvent);
-      window.removeEventListener("keydown", handleWindowEvent);
-    };
-  }, []);
-
+  //
   const handleChange = (e) => {
     const { name, value } = e.target;
     setData((prevState) => ({
@@ -122,6 +61,7 @@ function NavbarBec(args) {
     console.log(data);
   };
   // Constantes
+  const iduser = sessionStorage.getItem("iduser");
   const API_URL = "https://bqef-bo.com/api/B";
   const API_URL_P = "https://bqef-bo.com/api/P";
   const API_URL_A = "https://bqef-bo.com/api/A";
@@ -131,7 +71,7 @@ function NavbarBec(args) {
     try {
       const response = await axios.get(`${API_URL}/contrabec.php`, {
         params: {
-          id: localStorage.getItem("iduser"),
+          id: sessionStorage.getItem("iduser"),
         },
       });
       const { data } = response;
@@ -154,7 +94,7 @@ function NavbarBec(args) {
     try {
       const response = await axios.get(`${API_URL}/imgPB.php`, {
         params: {
-          id: localStorage.getItem("iduser"),
+          id: sessionStorage.getItem("iduser"),
         },
       });
       const { data } = response;
@@ -208,15 +148,48 @@ function NavbarBec(args) {
       console.error("Error al actualizar imagen de perfil:", error);
     }
   };
+  ////sesion cierre
+  const { logoutSubmit, isAuthenticated } = useAuth(); // Obtén la función de logoutSubmit y el estado de autenticación
+  const [remainingTime, setRemainingTime] = useState(TIMEOUT_DURATION); // Estado para el tiempo restante
 
-  // Otras funciones
-  const logoutSubmit = () => {
-    localStorage.setItem("login", "");
-    localStorage.setItem("loginStatus", mostrarAlertaCie(), 5000);
-    naviget("/");
+  // Configurar el temporizador de inactividad
+  useIdleTimer(TIMEOUT_DURATION, logoutSubmit, setRemainingTime); // Usa el hook de inactividad
+
+  // Iniciar el temporizador solo si el usuario está autenticado
+  useEffect(() => {
+    if (isAuthenticated) {
+      setRemainingTime(TIMEOUT_DURATION); // Reiniciar el tiempo restante
+    } else {
+      setRemainingTime(TIMEOUT_DURATION); // Reiniciar el tiempo si el usuario no está autenticado
+    }
+  }, [isAuthenticated]); // Ejecutar el efecto cuando cambie la autenticación // Función para formatear el tiempo restante en minutos y segundos
+  const formatTime = (time) => {
+    const minutes = Math.floor((time % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((time % (1000 * 60)) / 1000);
+    return `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
   };
-  ////LOGOUT
-  const iduser = localStorage.getItem("iduser");
+  //
+  const navigate = useNavigate();
+  // LOGOUT
+  const logoutSub = () => {
+    // Mostrar alerta de confirmación
+    Swal.fire({
+      title: "¿Está seguro?",
+      text: "¿Desea cerrar sesión?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Sí, cerrar sesión!",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        sessionStorage.clear(); // Limpia la sesión
+        logoutSubmit(); // Actualiza el estado de autenticación
+        navigate("/"); // Redirige a la página de inicio
+      }
+    });
+  };
+  ////
   const toggle = () => setIsOpen(!isOpen);
   ////CARGAR INFORMES
   async function addImagen(e) {
@@ -312,14 +285,6 @@ function NavbarBec(args) {
       icon: "success",
     });
   };
-  const mostrarAlertaCie = () => {
-    Swal.fire({
-      showConfirmButton: false,
-      text: "Cerrando sesión!",
-      timer: 5000,
-      icon: "warning",
-    });
-  };
   ////
   const handleSelectItem = (item) => {
     setSelectedItem(item);
@@ -348,10 +313,6 @@ function NavbarBec(args) {
     }
     setNom(e.target.value);
   };
-  // const handleImagenChange = (e) => {
-  //   setImagen(e.target.files);
-  //   setErrorImagen(null);
-  // };
   const isEnabled = nom.trim() !== "" && imagen !== null;
 
   /////
@@ -380,7 +341,13 @@ function NavbarBec(args) {
         <Collapse isOpen={isOpen} navbar>
           <Nav className="ms-auto" navbar>
             <NavbarText className="text-light">
-              <span>Tiempo restante: {formatTime(timeRemaining)}</span>
+              {/* Mostrar el temporizador de inactividad solo si el usuario está autenticado */}
+              {isAuthenticated && (
+                <div>
+                  Tiempo restante para cierre de sesión:{" "}
+                  {formatTime(remainingTime)}
+                </div>
+              )}
             </NavbarText>
             <>&nbsp;&nbsp;&nbsp;</>
             <NavItem>
@@ -389,8 +356,7 @@ function NavbarBec(args) {
                   marginTop: "5px",
                 }}
                 color="warning"
-                onClick={() => abrirCerrarModalInsertar()}
-              >
+                onClick={() => abrirCerrarModalInsertar()}>
                 <FaIcons.FaPlus /> ENVIAR INF
               </Button>
             </NavItem>
@@ -429,8 +395,7 @@ function NavbarBec(args) {
                 {lista.map((item) => (
                   <DropdownItem
                     key={item.id_com}
-                    onClick={() => handleSelectItem(item)}
-                  >
+                    onClick={() => handleSelectItem(item)}>
                     Postulacion
                   </DropdownItem>
                 ))}
@@ -445,7 +410,7 @@ function NavbarBec(args) {
                   Cambiar Contraseña
                 </DropdownItem>
                 <DropdownItem divider />
-                <DropdownItem onClick={logoutSubmit}>Salir</DropdownItem>
+                <DropdownItem onClick={logoutSub}>Salir</DropdownItem>
               </DropdownMenu>
             </UncontrolledDropdown>
           </Nav>
@@ -463,16 +428,14 @@ function NavbarBec(args) {
           transform: "translate(-50%, -50%)",
           animation: "slideIn 1s forwards",
           zIndex: 1000, // Agregamos z-index para que el Alert esté al frente
-        }}
-      >
+        }}>
         <span
           style={{
             cursor: "pointer",
             display: "flex", // Agregamos display: flex para alinear elementos
             alignItems: "center", // Centramos verticalmente los elementos
           }}
-          onClick={() => abrirCerrarModalProyec()}
-        >
+          onClick={() => abrirCerrarModalProyec()}>
           <FaIcons.FaExclamationCircle />
           &nbsp; F. Entrega &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
         </span>
@@ -529,15 +492,13 @@ function NavbarBec(args) {
             color="success"
             size="lg"
             onClick={(e) => addImagen(e)}
-            disabled={!isEnabled}
-          >
+            disabled={!isEnabled}>
             Cargar
           </Button>
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalInsertar()}
-          >
+            onClick={() => abrirCerrarModalInsertar()}>
             Cancelar
           </Button>
         </ModalFooter>
@@ -566,7 +527,7 @@ function NavbarBec(args) {
               className="form-control"
               name="contrasena"
               onChange={handleChange}
-              value={data.contrasena}
+              // value={data.contrasena}
             />
             <br />
           </div>
@@ -579,8 +540,7 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalContra()}
-          >
+            onClick={() => abrirCerrarModalContra()}>
             Cancelar
           </Button>
         </ModalFooter>
@@ -630,15 +590,13 @@ function NavbarBec(args) {
           <Button
             className="btn btn-success"
             size="lg"
-            onClick={() => peticionPuti()}
-          >
+            onClick={() => peticionPuti()}>
             Modificar
           </Button>
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalFoto()}
-          >
+            onClick={() => abrirCerrarModalFoto()}>
             Cancelar
           </Button>
         </ModalFooter>
@@ -660,8 +618,7 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalFecha()}
-          >
+            onClick={() => abrirCerrarModalFecha()}>
             Cerrar
           </Button>
         </ModalFooter>
@@ -686,8 +643,7 @@ function NavbarBec(args) {
                       type="application/pdf"
                       alt="archivo_per"
                       width="400"
-                      height="600"
-                    >
+                      height="600">
                       <p>
                         Tu navegador no puede mostrar este archivo PDF. Puedes
                         descargarlo
@@ -696,8 +652,7 @@ function NavbarBec(args) {
                             "data:application/pdf;base64," +
                             selectedItem.archivo_com
                           }
-                          download
-                        >
+                          download>
                           aquí
                         </a>
                         .
@@ -712,8 +667,7 @@ function NavbarBec(args) {
                 style={{ float: "right" }}
                 color="success"
                 size="lg"
-                onClick={handleDescargarPdf}
-              >
+                onClick={handleDescargarPdf}>
                 <FaIcons.FaDownload />
                 Download
               </Button>

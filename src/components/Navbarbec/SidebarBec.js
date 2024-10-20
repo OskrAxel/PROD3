@@ -53,7 +53,7 @@ const SidebarBec = () => {
     await axios
       .get(`https://bqef-bo.com/api/B/imgPB.php`, {
         params: {
-          id: localStorage.getItem("iduser"),
+          id: sessionStorage.getItem("iduser"),
         },
       })
       .then((response) => {
@@ -100,13 +100,11 @@ const SidebarBec = () => {
               className="link text-light py-3 w-100  px-2"
               activeClassName="active"
               to={item.path}
-              key={index}
-            >
+              key={index}>
               <div className="icon me-2">{item.icon}</div>
               <div
                 style={{ display: isOpen ? "block" : "none" }}
-                className="link_text"
-              >
+                className="link_text">
                 {item.name}
               </div>
             </NavLink>

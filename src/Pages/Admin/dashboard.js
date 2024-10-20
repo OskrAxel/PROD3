@@ -1,5 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "../Bec/bec.scss";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import html2canvas from "html2canvas";
+import logos from "../../components/img/base/111.png";
 import {
   Button,
   Card,
@@ -31,10 +35,11 @@ import {
   PointElement,
 } from "chart.js";
 import { Bar, Doughnut, Line } from "react-chartjs-2";
+
+import { Chart } from "chart.js";
 import axios from "axios";
 import * as FaIcons from "react-icons/fa";
 import { Link } from "react-router-dom";
-import { color } from "chart.js/helpers";
 
 const Administrador = () => {
   ////GET BECARIOS AÑOS
@@ -376,6 +381,7 @@ const Administrador = () => {
   const [dataNG, setDataNG] = useState([]);
   const [datosGraficoN, setDatosGrafico] = useState({});
   const [opcionesGraficoN, setOpcionesGrafico] = useState({});
+  const chartRef = useRef(null); // Referencia para el gráfico
 
   useEffect(() => {
     // Cargar datos desde un API o un archivo JSON
@@ -453,6 +459,126 @@ const Administrador = () => {
       &times;
     </Button>
   );
+  ///GENERAR PDF INFORME
+  const generatePDF = (userId) => {
+    console.log(`Generando PDF para el usuario ${userId}`);
+    const doc = new jsPDF();
+
+    // Agregar logo al documento PDF
+    doc.addImage(logos, "PNG", 10, 10, 20, 10);
+
+    // Establecer la fuente en negrita
+    doc.setFont("helvetica", "bold");
+
+    // Agregar título "FONDO DE EDUCACIÓN" al documento PDF
+    doc.setFontSize(12);
+    const title = "FONDO DE EDUCACION DE CUAQUEROS BOLIVIANOS";
+    const titleWidth = doc.getTextWidth(title);
+    const x = (doc.internal.pageSize.width - titleWidth) / 2; // Calcular posición X para centrar
+    const y = 20; // Posición Y del título
+
+    // Escribir el título
+    doc.text(title, x, y);
+
+    // Dibujar la línea subrayando el título
+    doc.line(x, y + 1, x + titleWidth, y + 1); // Dibuja la línea
+
+    // Restablecer la fuente a normal
+    doc.setFont("helvetica", "normal");
+
+    // Agregar subtítulo "Reporte" al documento PDF
+    doc.setFontSize(12);
+    const subtitle = "Reporte Estado Académico";
+    const subtitleWidth = doc.getTextWidth(subtitle);
+    const subtitleX = (doc.internal.pageSize.width - subtitleWidth) / 2; // Calcular posición X para centrar
+    doc.text(subtitle, subtitleX, 30);
+
+    // Agregar fecha al documento PDF
+    const fecha = new Date();
+    const dia = fecha.getDate();
+    const mes = fecha.getMonth() + 1;
+    const año = fecha.getFullYear();
+    doc.setFontSize(9);
+    doc.text(`Fecha: ${dia}/${mes}/${año}`, 10, 25);
+
+    // Establecer la fuente en negrita
+    doc.setFont("helvetica", "bold");
+    doc.text("Usuario: " + userId, 145, 35);
+
+    // Definir los datos de la tabla
+    const userData = dataS
+      .filter(
+        (iteb) =>
+          iteb.semestre !== null &&
+          iteb.semestre !== "" &&
+          iteb.semestre !== "null"
+      ) // Filtrar registros donde semestre no es null ni vacío
+      .map((iteb, nb) => ({
+        it: nb + 1,
+        nom_b: `${iteb.nombre} ${iteb.apellido}`,
+        nota: iteb.promedio_semestre,
+        gest: iteb.anio,
+        sem: iteb.semestre,
+        nota_e: iteb.nota_eva,
+      }));
+
+    // Definir las columnas de la tabla
+    const columns = [
+      { header: "N°", dataKey: "it" },
+      { header: "Nombre Becario", dataKey: "nom_b" },
+      { header: "N. Académica", dataKey: "nota" },
+      { header: "Gestión", dataKey: "gest" },
+      { header: "Semestre", dataKey: "sem" },
+      { header: "N. Evaluación", dataKey: "nota_e" },
+    ];
+
+    // Agregar la tabla al documento PDF
+    doc.autoTable(columns, userData, {
+      startY: 40,
+      margin: { top: 20, bottom: 20 },
+      bodyStyles: { fontSize: 9 },
+      headStyles: { fontSize: 10, fillColor: [10, 49, 67] },
+    });
+
+    // Capturar el gráfico y agregarlo al PDF
+    html2canvas(chartRef.current).then((canvas) => {
+      const imgData = canvas.toDataURL("image/png");
+      const imgWidth = 180; // Ajusta el ancho del gráfico
+      const imgHeight = (canvas.height * imgWidth) / canvas.width; // Mantiene la proporción
+
+      // Calcular la posición X para centrar el gráfico
+      const xCenter = (doc.internal.pageSize.width - imgWidth) / 2;
+
+      // Agregar el gráfico al PDF, después de la tabla
+      doc.addImage(
+        imgData,
+        "PNG",
+        xCenter,
+        doc.autoTable.previous.finalY + 10,
+        imgWidth,
+        imgHeight
+      );
+
+      // Agregar número de página al documento PDF
+      var totalPages = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= totalPages; i++) {
+        doc.setPage(i);
+        doc.setFontSize(9);
+        doc.text(
+          `Página ${i} de ${totalPages}`,
+          10,
+          doc.internal.pageSize.height - 10
+        );
+      }
+
+      // Convertir el documento PDF a blob
+      const pdfBlob = doc.output("blob");
+
+      // Abrir el PDF en una nueva ventana
+      const url = URL.createObjectURL(pdfBlob);
+      window.open(url, "_blank");
+    });
+  };
   return (
     <div id="main_content">
       <div className="tra">
@@ -462,8 +588,7 @@ const Administrador = () => {
             style={{
               color: "black",
               width: "18rem",
-            }}
-          >
+            }}>
             <div className="row g-0">
               <CardBody className="col-md-4">
                 <CardTitle tag="h5">Cuentas</CardTitle>
@@ -479,8 +604,7 @@ const Administrador = () => {
                 </CardText>
                 <Button
                   className="btn-success"
-                  onClick={() => abrirCerrarModalVerNot()}
-                >
+                  onClick={() => abrirCerrarModalVerNot()}>
                   Ver
                 </Button>
               </CardBody>
@@ -494,8 +618,7 @@ const Administrador = () => {
                   justifyContent: "center",
                   fontSize: "8rem",
                   boxSizing: "border-box",
-                }}
-              >
+                }}>
                 <FaIcons.FaUserGraduate />
               </CardBody>
             </div>
@@ -506,8 +629,7 @@ const Administrador = () => {
             style={{
               color: "black",
               width: "18rem",
-            }}
-          >
+            }}>
             <div className="row g-0">
               <CardBody className="col-md-4">
                 <CardTitle tag="h5">Cuentas</CardTitle>
@@ -535,8 +657,7 @@ const Administrador = () => {
                   justifyContent: "center",
                   fontSize: "8rem",
                   boxSizing: "border-box",
-                }}
-              >
+                }}>
                 <FaIcons.FaUserTie />
               </CardBody>
             </div>
@@ -546,8 +667,7 @@ const Administrador = () => {
             style={{
               color: "black",
               width: "18rem",
-            }}
-          >
+            }}>
             <div className="row g-0">
               <CardBody className="col-md-4">
                 <CardTitle tag="h5">Informes</CardTitle>
@@ -563,8 +683,7 @@ const Administrador = () => {
                 </CardText>
                 <Button
                   className="btn-success"
-                  onClick={() => abrirCerrarModalVerInf()}
-                >
+                  onClick={() => abrirCerrarModalVerInf()}>
                   Ver
                 </Button>
               </CardBody>
@@ -578,8 +697,7 @@ const Administrador = () => {
                   justifyContent: "center",
                   fontSize: "8rem",
                   boxSizing: "border-box",
-                }}
-              >
+                }}>
                 <FaIcons.FaReadme />
               </CardBody>
             </div>
@@ -589,8 +707,7 @@ const Administrador = () => {
             style={{
               color: "black",
               width: "18rem",
-            }}
-          >
+            }}>
             <div className="row g-0">
               <CardBody className="col-md-4">
                 <CardTitle tag="h5">Fecha Entrega</CardTitle>
@@ -618,8 +735,7 @@ const Administrador = () => {
                   justifyContent: "center",
                   fontSize: "8rem",
                   boxSizing: "border-box",
-                }}
-              >
+                }}>
                 <FaIcons.FaRegCalendarCheck />
               </CardBody>
             </div>
@@ -632,8 +748,7 @@ const Administrador = () => {
               <CardTitle tag="h5">Histórico de registros:</CardTitle>
               <CardText
                 className="text-center"
-                style={{ color: "rgb(33 33 185)" }}
-              >
+                style={{ color: "rgb(33 33 185)" }}>
                 <b>Becarios</b>
               </CardText>
               <div style={{ width: "100%", height: "400px" }}>
@@ -646,8 +761,7 @@ const Administrador = () => {
               <CardTitle tag="h5">Registro según región:</CardTitle>
               <CardText
                 className="text-center"
-                style={{ color: "rgb(33 33 185)" }}
-              >
+                style={{ color: "rgb(33 33 185)" }}>
                 <b>Becarios</b>
               </CardText>
               <div style={{ width: "100%", height: "400px" }}>
@@ -695,16 +809,14 @@ const Administrador = () => {
           right: "0%",
           transform: "translate(-50%, -50%)",
           animation: "slideIn 0.8s forwards",
-        }}
-      >
+        }}>
         <span
           style={{
             cursor: "pointer",
             display: "flex", // Agregamos display: flex para alinear elementos
             alignItems: "center", // Centramos verticalmente los elementos
           }}
-          onClick={() => abrirCerrarModalProyec()}
-        >
+          onClick={() => abrirCerrarModalProyec()}>
           <FaIcons.FaChartLine />
           &nbsp; PROYECCIÓN &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
         </span>
@@ -722,15 +834,13 @@ const Administrador = () => {
                   data={"https://bqef-bo.com/api/PDF/reporte_pdf_Informes.php"}
                   type="application/pdf"
                   width="400"
-                  height="600"
-                >
+                  height="600">
                   <div
                     style={{
                       position: "absolute",
                       width: "100%",
                       height: "100%",
-                    }}
-                  ></div>
+                    }}></div>
                 </object>
               </Row>
             </CardBody>
@@ -746,8 +856,7 @@ const Administrador = () => {
         <div className="frm">
           <Link
             to={"https://bqef-bo.com/api/PDF/reporte_pdf_Informes.php"}
-            target="_blank"
-          >
+            target="_blank">
             <Button color="primary" size="lg">
               <FaIcons.FaFileDownload /> Reporte
             </Button>
@@ -802,8 +911,7 @@ const Administrador = () => {
                         <td>{item.f_cargado}</td>
                         <td
                           align="center"
-                          style={{ color: "white", backgroundColor: color }}
-                        >
+                          style={{ color: "white", backgroundColor: color }}>
                           {estado}
                         </td>
                       </tr>
@@ -818,8 +926,7 @@ const Administrador = () => {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalVerInf()}
-          >
+            onClick={() => abrirCerrarModalVerInf()}>
             Cerrar
           </Button>
         </ModalFooter>
@@ -831,20 +938,18 @@ const Administrador = () => {
           Estado Académico Becarios
         </ModalHeader>
         <ModalBody>
-          <Link
-            to={"https://bqef-bo.com/api/PDF/reporte_pdf_Informes.php"}
-            target="_blank"
-          >
-            <Button color="primary" size="lg">
-              <FaIcons.FaFileDownload /> Reporte
-            </Button>
-          </Link>
+          <Button
+            color="primary"
+            size="lg"
+            onClick={() => generatePDF(selectedUser)}>
+            <FaIcons.FaFileDownload /> Reporte
+          </Button>
+          {/* <Button onClick={exportarPDF}>Exportar a PDF</Button> */}
           <hr></hr>
           <Input
             className="form-control"
             type="select"
-            onChange={handleSelectUser}
-          >
+            onChange={handleSelectUser}>
             <option value="">Seleccione becario</option>
             {Object.keys(uniqueUsers)
               .sort((a, b) => a.localeCompare(b))
@@ -866,31 +971,34 @@ const Administrador = () => {
               </tr>
             </thead>
             <tbody>
-              {dataS.map((iteb, nb) => (
-                <tr key={iteb.id_bec + nb} className="text-center">
-                  <td>{nb + 1}</td>
-                  <td>
-                    {iteb.nombre} {iteb.apellido}
-                  </td>
-                  <td>{iteb.promedio_semestre}</td>
-                  <td>{iteb.anio}</td>
-                  <td>{iteb.semestre}</td>
-                  <td>{iteb.nota_eva}</td>
-                </tr>
-              ))}
+              {dataS.map(
+                (iteb, nb) =>
+                  // Verificar si el semestre no es vacío o null
+                  iteb.semestre && iteb.semestre !== "null" ? (
+                    <tr key={iteb.id_bec + nb} className="text-center">
+                      <td>{nb + 1}</td>
+                      <td>
+                        {iteb.nombre} {iteb.apellido}
+                      </td>
+                      <td>{iteb.promedio_semestre}</td>
+                      <td>{iteb.anio}</td>
+                      <td>{iteb.semestre}</td>
+                      <td>{iteb.nota_eva}</td>
+                    </tr>
+                  ) : null // Si el semestre es vacío o null, no renderizar nada
+              )}
             </tbody>
           </Table>
           <Card body>
             <CardTitle tag="h6">Estadísticas</CardTitle>
             <CardText
               className="text-center"
-              style={{ color: "rgb(33 33 185)" }}
-            >
+              style={{ color: "rgb(33 33 185)" }}>
               <b>
                 Becario: {selectedUser ? selectedUser : "Seleccione un becario"}
               </b>
             </CardText>
-            <div style={{ width: "100%", height: "400px" }}>
+            <div style={{ width: "100%", height: "400px" }} ref={chartRef}>
               <Line data={datosGraficoN} options={opcionesGraficoN} />
             </div>
           </Card>
@@ -906,8 +1014,7 @@ const Administrador = () => {
           <Card body>
             <CardText
               className="text-center"
-              style={{ color: "rgb(33 33 185)" }}
-            >
+              style={{ color: "rgb(33 33 185)" }}>
               <b>Becarios</b>
             </CardText>
             <div style={{ width: "100%", height: "400px" }}>
@@ -919,8 +1026,7 @@ const Administrador = () => {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalProy()}
-          >
+            onClick={() => abrirCerrarModalProy()}>
             Cerrar
           </Button>
         </ModalFooter>

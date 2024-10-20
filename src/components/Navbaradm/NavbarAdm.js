@@ -26,6 +26,10 @@ import * as FaIcons from "react-icons/fa";
 import { Outlet, useNavigate } from "react-router-dom";
 import SidebarAdm from "./SidebarAdm";
 import Swal from "sweetalert2";
+import { useAuth } from "../../utils/AuthContext";
+import useIdleTimer from "../../utils/useIdleTimer";
+
+const TIMEOUT_DURATION = 10 * 60 * 1000; // 10 minutos en milisegundos
 
 function NavbarAdm(args) {
   const [modalContra, setModalContra] = useState(false);
@@ -48,7 +52,7 @@ function NavbarAdm(args) {
     await axios
       .get(`https://bqef-bo.com/api/A/contraadm.php`, {
         params: {
-          id: localStorage.getItem("iduser"),
+          id: sessionStorage.getItem("iduser"),
         },
       })
       .then((response) => {
@@ -59,13 +63,48 @@ function NavbarAdm(args) {
         console.log(error);
       });
   };
-  ////
-  const naviget = useNavigate();
-  function logoutSubmit() {
-    localStorage.setItem("login", "");
-    localStorage.setItem("loginStatus", mostrarAlertaCie(), 5000);
-    naviget("/");
-  }
+  ////LOGOUT
+  ////sesion cierre
+  const { logoutSubmit, isAuthenticated } = useAuth(); // Obtén la función de logoutSubmit y el estado de autenticación
+  const [remainingTime, setRemainingTime] = useState(TIMEOUT_DURATION); // Estado para el tiempo restante
+
+  // Configurar el temporizador de inactividad
+  useIdleTimer(TIMEOUT_DURATION, logoutSubmit, setRemainingTime); // Usa el hook de inactividad
+
+  // Iniciar el temporizador solo si el usuario está autenticado
+  useEffect(() => {
+    if (isAuthenticated) {
+      setRemainingTime(TIMEOUT_DURATION); // Reiniciar el tiempo restante
+    } else {
+      setRemainingTime(TIMEOUT_DURATION); // Reiniciar el tiempo si el usuario no está autenticado
+    }
+  }, [isAuthenticated]); // Ejecutar el efecto cuando cambie la autenticación // Función para formatear el tiempo restante en minutos y segundos
+  const formatTime = (time) => {
+    const minutes = Math.floor((time % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((time % (1000 * 60)) / 1000);
+    return `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+  };
+  //
+  const navigate = useNavigate();
+  // LOGOUT
+  const logoutSub = () => {
+    // Mostrar alerta de confirmación
+    Swal.fire({
+      title: "¿Está seguro?",
+      text: "¿Desea cerrar sesión?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Sí, cerrar sesión!",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        sessionStorage.clear(); // Limpia la sesión
+        logoutSubmit(); // Actualiza el estado de autenticación
+        navigate("/"); // Redirige a la página de inicio
+      }
+    });
+  };
 
   const [isOpen, setIsOpen] = useState(false);
 
@@ -212,6 +251,16 @@ function NavbarAdm(args) {
         <NavbarToggler onClick={toggle} />
         <Collapse isOpen={isOpen} navbar>
           <Nav className="ms-auto" navbar>
+            <NavbarText className="text-light">
+              {/* Mostrar el temporizador de inactividad solo si el usuario está autenticado */}
+              {isAuthenticated && (
+                <div>
+                  Tiempo restante para cierre de sesión:{" "}
+                  {formatTime(remainingTime)}
+                </div>
+              )}
+            </NavbarText>
+            <>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</>
             {/* //REVISAR */}
             <NavbarText className="text-light">
               {dataAdm.nombre}
@@ -244,13 +293,8 @@ function NavbarAdm(args) {
                 <DropdownItem onClick={() => handleBackup()} disabled={loading}>
                   {loading ? "Generando backup..." : "Generar backup"}
                 </DropdownItem>
-                {/* <DropdownItem>
-                  <button onClick={handleBackup} disabled={loading}>
-                    {loading ? "Generando backup..." : "Generar backup"}
-                  </button>
-                </DropdownItem> */}
                 <DropdownItem divider />
-                <DropdownItem onClick={logoutSubmit}>Salir</DropdownItem>
+                <DropdownItem onClick={logoutSub}>Salir</DropdownItem>
               </DropdownMenu>
             </UncontrolledDropdown>
           </Nav>
@@ -280,7 +324,7 @@ function NavbarAdm(args) {
               className="form-control"
               name="contrasena"
               onChange={handleChange}
-              value={dataAdm.contrasena}
+              // value={dataAdm.contrasena}
             />
             <br />
           </div>

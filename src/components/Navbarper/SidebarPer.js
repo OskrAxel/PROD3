@@ -72,9 +72,6 @@ const SidebarPer = () => {
                 }}
               />
             </h1>
-            {/* <h1 className="logo">
-              <p className="text-user">Alcides Oscar Cusi Ajno</p>
-            </h1> */}
           </div>
         </OffcanvasHeader>
         <OffcanvasBody>
