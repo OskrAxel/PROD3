@@ -167,13 +167,10 @@ function App() {
               path="Personal"
               element={<Protected Component={Personal} />}
             />
-            <Route path="bec" element={<Protected Component={ListBe} />} />
-            <Route path="pat" element={<Protected Component={ListPat} />} />
-            <Route path="evalua" element={<Protected Component={Evalua} />} />
-            <Route
-              path="cargadoc"
-              element={<Protected Component={CargaDoc} />}
-            />
+            <Route path="becarios" element={<Protected Component={ListBe} />} />
+            <Route path="patro" element={<Protected Component={ListPat} />} />
+            <Route path="evaluar" element={<Protected Component={Evalua} />} />
+            <Route path="cargar" element={<Protected Component={CargaDoc} />} />
             <Route
               path="analisis"
               element={<Protected Component={Analisis} />}

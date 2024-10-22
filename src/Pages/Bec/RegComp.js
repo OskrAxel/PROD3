@@ -89,7 +89,7 @@ function RegComp() {
     await axios
       .get(`https://bqef-bo.com/api/B/regB.php`, {
         params: {
-          id: localStorage.getItem("iduser"),
+          id: sessionStorage.getItem("iduser"),
         },
       })
       .then((response) => {
@@ -116,7 +116,7 @@ function RegComp() {
     f.append("METHOD", "PUT");
     await axios
       .post(`https://bqef-bo.com/api/B/regB.php`, f, {
-        params: { id: data.id, idB: localStorage.getItem("iduser") },
+        params: { id: data.id, idB: sessionStorage.getItem("iduser") },
       })
       .then((response) => {
         setData(response.data);
@@ -355,8 +355,7 @@ function RegComp() {
               !isValid.anio ||
               !isValid.nom_pad ||
               !isValid.nom_mad
-            }
-          >
+            }>
             Modificar
           </Button>
         </Form>

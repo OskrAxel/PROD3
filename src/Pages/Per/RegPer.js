@@ -66,7 +66,7 @@ function Regper() {
     await axios
       .get(`https://bqef-bo.com/api/P/regP.php`, {
         params: {
-          id: localStorage.getItem("iduser"),
+          id: sessionStorage.getItem("iduser"),
         },
       })
       .then((response) => {
@@ -256,8 +256,7 @@ function Regper() {
               !isValid.carrera ||
               !isValid.celular ||
               !isValid.anio_inicio
-            }
-          >
+            }>
             Modificar
           </Button>
         </Form>

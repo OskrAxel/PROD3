@@ -28,7 +28,7 @@ import {
   CardBody,
   Alert,
 } from "reactstrap";
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet, useNavigate, Link } from "react-router-dom";
 import SidebarBec from "./SidebarBec";
 import Swal from "sweetalert2";
 import { useAuth } from "../../utils/AuthContext";
@@ -326,16 +326,18 @@ function NavbarBec(args) {
     <div>
       <Navbar expand="md" {...args}>
         <SidebarBec />
-        <NavbarBrand href="Becario" className="text-light">
-          <img
-            src={Logo}
-            alt="logo"
-            className="me-2"
-            style={{
-              height: 60,
-              width: 120,
-            }}
-          />
+        <NavbarBrand>
+          <Link to="/Becario/Becario" className="text-light">
+            <img
+              src={Logo}
+              alt="logo"
+              className="me-2"
+              style={{
+                height: 60,
+                width: 120,
+              }}
+            />
+          </Link>
         </NavbarBrand>
         <NavbarToggler onClick={toggle} />
         <Collapse isOpen={isOpen} navbar>

@@ -1,6 +1,7 @@
 import React from "react";
 import "./bec.scss";
-import { Card, Button, CardText, Col } from "reactstrap";
+import { Card, CardText, Col } from "reactstrap";
+import { Link } from "react-router-dom";
 
 function Becario() {
   return (
@@ -23,9 +24,9 @@ function Becario() {
               <b>Por favor haga clic en el botón a continuación</b>
             </>
           </CardText>
-          <Button id="but" href="/Becario/regcomp">
+          <Link to="/Becario/regcomp" className="btn" id="but">
             Continuar registro
-          </Button>
+          </Link>
         </Card>
       </Col>
     </div>

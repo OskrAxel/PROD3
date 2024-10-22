@@ -26,7 +26,7 @@ const CargaDoc = () => {
     await axios
       .get(`https://bqef-bo.com/api/P/contraper.php`, {
         params: {
-          id: localStorage.getItem("iduser"),
+          id: sessionStorage.getItem("iduser"),
         },
       })
       .then((response) => {

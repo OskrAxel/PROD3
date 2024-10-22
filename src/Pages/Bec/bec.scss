@@ -144,6 +144,7 @@ $border-color: rgba(10, 49, 67);
 #but {
   background: $primary-color;
   border-color: $primary-color;
+  color: #ffffff;
 }
 
 #tabl {
@@ -180,7 +181,7 @@ $border-color: rgba(10, 49, 67);
 
 ////drop tabla
 .dropdown-menu {
-  background-color: rgba(10, 49, 67, 0.90);
+  background-color: rgba(10, 49, 67, 0.9);
   padding: 0;
 
   .dropdown-item {

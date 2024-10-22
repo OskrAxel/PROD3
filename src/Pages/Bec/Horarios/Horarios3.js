@@ -245,7 +245,7 @@ function Horarios3() {
     await axios
       .get(`https://bqef-bo.com/api/B/hor3.php`, {
         params: {
-          id: localStorage.getItem("iduser"),
+          id: sessionStorage.getItem("iduser"),
         },
       })
       .then((response) => {
@@ -303,7 +303,7 @@ function Horarios3() {
     await axios
       .post(`https://bqef-bo.com/api/B/hor3.php`, f, {
         params: {
-          id: localStorage.getItem("iduser"),
+          id: sessionStorage.getItem("iduser"),
         },
       })
       .then((response) => {

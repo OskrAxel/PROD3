@@ -26,12 +26,12 @@ const SidebarAdm = () => {
       icon: <FaIcons.FaUserGraduate />,
     },
     {
-      path: "personal",
+      path: "usuarios-adm",
       name: "Personal",
       icon: <FaIcons.FaUsers />,
     },
     {
-      path: "patrocinador",
+      path: "usuarios-pat",
       name: "Patrocinador",
       icon: <FaIcons.FaBuilding />,
     },

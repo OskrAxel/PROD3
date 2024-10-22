@@ -1,7 +1,9 @@
 import React from "react";
 import "../Bec/bec.scss";
-import { Card, Button, CardTitle, CardText, Col } from "reactstrap";
-const user = localStorage.getItem("user");
+import { Card, CardTitle, CardText, Col } from "reactstrap";
+import { Link } from "react-router-dom";
+
+const user = sessionStorage.getItem("iduser");
 function Personal({ nombre }) {
   return (
     <div className="d-flex p-5 justify-content-center">
@@ -18,9 +20,9 @@ function Personal({ nombre }) {
               <b>Por favor haga clic en el botón a continuación</b>
             </>
           </CardText>
-          <Button id="but" href="./regper">
+          <Link to="/Personal/regper" className="btn" id="but">
             Continuar registro
-          </Button>
+          </Link>
         </Card>
       </Col>
     </div>

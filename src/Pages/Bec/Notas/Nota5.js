@@ -45,7 +45,7 @@ function Nota5() {
     anio: "",
     anio_carr: "",
   });
-  const iduser = localStorage.getItem("iduser");
+  const iduser = sessionStorage.getItem("iduser");
   // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
   const validation = {
     nota_a1: { regex: /^(100|[0-9]|[1-9][0-9])$/, isValid: true },
@@ -79,7 +79,7 @@ function Nota5() {
     await axios
       .get(`https://bqef-bo.com/api/B/nota5.php`, {
         params: {
-          id: localStorage.getItem("iduser"),
+          id: sessionStorage.getItem("iduser"),
         },
       })
       .then((response) => {
@@ -207,32 +207,28 @@ function Nota5() {
               md={6}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               <h5>Materia</h5>
             </Col>
             <Col
               md={2}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               <h5>Nota</h5>
             </Col>
             <Col
               md={2}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               <h5>Semestre</h5>
             </Col>
             <Col
               md={2}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               <h5>Año</h5>
             </Col>
           </Row>
@@ -241,16 +237,14 @@ function Nota5() {
               md={6}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               {data.mat_a1}
             </Col>
             <Col
               md={2}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               <Input
                 name="nota_a1"
                 type="text"
@@ -268,8 +262,7 @@ function Nota5() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               {data.semestre}
             </Col>
             <Col
@@ -277,8 +270,7 @@ function Nota5() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               {data.anio}
             </Col>
           </Row>
@@ -287,16 +279,14 @@ function Nota5() {
               md={6}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               {data.mat_b1}
             </Col>
             <Col
               md={2}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               <Input
                 name="nota_b1"
                 type="text"
@@ -314,8 +304,7 @@ function Nota5() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               {data.semestre}
             </Col>
             <Col
@@ -323,8 +312,7 @@ function Nota5() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               {data.anio}
             </Col>
           </Row>
@@ -333,16 +321,14 @@ function Nota5() {
               md={6}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               {data.mat_c1}
             </Col>
             <Col
               md={2}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               <Input
                 name="nota_c1"
                 type="text"
@@ -360,8 +346,7 @@ function Nota5() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               {data.semestre}
             </Col>
             <Col
@@ -369,8 +354,7 @@ function Nota5() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               {data.anio}
             </Col>
           </Row>
@@ -379,16 +363,14 @@ function Nota5() {
               md={6}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               {data.mat_d1}
             </Col>
             <Col
               md={2}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               <Input
                 name="nota_d1"
                 type="text"
@@ -406,8 +388,7 @@ function Nota5() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               {data.semestre}
             </Col>
             <Col
@@ -415,8 +396,7 @@ function Nota5() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               {data.anio}
             </Col>
           </Row>
@@ -425,16 +405,14 @@ function Nota5() {
               md={6}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               {data.mat_e1}
             </Col>
             <Col
               md={2}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               <Input
                 name="nota_e1"
                 type="text"
@@ -452,8 +430,7 @@ function Nota5() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               {data.semestre}
             </Col>
             <Col
@@ -461,8 +438,7 @@ function Nota5() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               {data.anio}
             </Col>
           </Row>
@@ -471,16 +447,14 @@ function Nota5() {
               md={6}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               {data.mat_f1}
             </Col>
             <Col
               md={2}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               <Input
                 name="nota_f1"
                 type="text"
@@ -498,8 +472,7 @@ function Nota5() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               {data.semestre}
             </Col>
             <Col
@@ -507,8 +480,7 @@ function Nota5() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               {data.anio}
             </Col>
           </Row>
@@ -517,16 +489,14 @@ function Nota5() {
               md={6}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               {data.mat_g1}
             </Col>
             <Col
               md={2}
               style={{
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               <Input
                 name="nota_g1"
                 type="text"
@@ -544,8 +514,7 @@ function Nota5() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               {data.semestre}
             </Col>
             <Col
@@ -553,8 +522,7 @@ function Nota5() {
               style={{
                 textAlign: "center",
                 border: "1.5px solid #1a5a41",
-              }}
-            >
+              }}>
               {data.anio}
             </Col>
           </Row>
@@ -571,8 +539,7 @@ function Nota5() {
                 !isValid.nota_e1 ||
                 !isValid.nota_f1 ||
                 !isValid.nota_g1
-              }
-            >
+              }>
               Modificar
             </Button>
           </div>

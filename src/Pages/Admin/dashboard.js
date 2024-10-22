@@ -319,6 +319,12 @@ const Administrador = () => {
   const abrirCerrarModalVerInf = () => {
     setModalVerInf(!modalVerInf);
   };
+  const toggleI = () => setModalVerInf(!modalVerInf);
+  const closeBtn3 = (
+    <Button className="close" onClick={() => abrirCerrarModalVerInf()}>
+      &times;
+    </Button>
+  );
 
   ////Modal Proyeccion
   const [modalProy, setModalProy] = useState(false);
@@ -643,9 +649,11 @@ const Administrador = () => {
                     </b>
                   ))}
                 </CardText>
-                <Button className="btn-success" href="./personal">
+                <Link
+                  to="/Administrador/usuarios-adm"
+                  className="btn btn-success">
                   Ver
-                </Button>
+                </Link>
               </CardBody>
               <CardBody
                 className="col-md-8"
@@ -850,7 +858,7 @@ const Administrador = () => {
 
       {/* Modal VER REPORTE INFORMES*/}
       <Modal isOpen={modalVerInf} size="xl">
-        <ModalHeader className="header_mo">
+        <ModalHeader className="header_mo" toggle={toggleI} close={closeBtn3}>
           Estado Informes Entregados
         </ModalHeader>
         <div className="frm">
@@ -863,8 +871,8 @@ const Administrador = () => {
           </Link>
         </div>
         <ModalBody>
-          <Table responsive="sm" className="frm">
-            <thead>
+          <Table id="tabl">
+            <thead id="stahead">
               <tr className="text-center tra title-form">
                 <th>N°</th>
                 <th>Nombre Becario</th>

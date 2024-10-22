@@ -245,7 +245,7 @@ function Horarios9() {
     await axios
       .get(`https://bqef-bo.com/api/B/hor9.php`, {
         params: {
-          id: localStorage.getItem("iduser"),
+          id: sessionStorage.getItem("iduser"),
         },
       })
       .then((response) => {
@@ -303,7 +303,7 @@ function Horarios9() {
     await axios
       .post(`https://bqef-bo.com/api/B/hor9.php`, f, {
         params: {
-          id: localStorage.getItem("iduser"),
+          id: sessionStorage.getItem("iduser"),
         },
       })
       .then((response) => {
@@ -989,8 +989,7 @@ function Horarios9() {
                 !isValid.hor_g1 ||
                 !isValid.hor_g2 ||
                 !isValid.hor_g3
-              }
-            >
+              }>
               Modificar
             </Button>
           </div>

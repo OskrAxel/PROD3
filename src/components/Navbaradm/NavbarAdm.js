@@ -23,7 +23,7 @@ import {
   CardBody,
 } from "reactstrap";
 import * as FaIcons from "react-icons/fa";
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet, useNavigate, Link } from "react-router-dom";
 import SidebarAdm from "./SidebarAdm";
 import Swal from "sweetalert2";
 import { useAuth } from "../../utils/AuthContext";
@@ -237,16 +237,18 @@ function NavbarAdm(args) {
     <div>
       <Navbar expand="md" {...args}>
         <SidebarAdm />
-        <NavbarBrand href="Administrador" className="text-light">
-          <img
-            src={Logo}
-            alt="logo"
-            className="me-2"
-            style={{
-              height: 60,
-              width: 120,
-            }}
-          />
+        <NavbarBrand>
+          <Link to="/Administrador/Administrador" className="text-light">
+            <img
+              src={Logo}
+              alt="logo"
+              className="me-2"
+              style={{
+                height: 60,
+                width: 120,
+              }}
+            />
+          </Link>
         </NavbarBrand>
         <NavbarToggler onClick={toggle} />
         <Collapse isOpen={isOpen} navbar>
