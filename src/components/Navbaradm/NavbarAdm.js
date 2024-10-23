@@ -65,11 +65,11 @@ function NavbarAdm(args) {
   };
   ////LOGOUT
   ////sesion cierre
-  const { logoutSubmit, isAuthenticated } = useAuth(); // Obtén la función de logoutSubmit y el estado de autenticación
-  const [remainingTime, setRemainingTime] = useState(TIMEOUT_DURATION); // Estado para el tiempo restante
+  const { isAuthenticated, logoutSubmit } = useAuth();
+  const [remainingTime, setRemainingTime] = useState(TIMEOUT_DURATION);
 
   // Configurar el temporizador de inactividad
-  useIdleTimer(TIMEOUT_DURATION, logoutSubmit, setRemainingTime); // Usa el hook de inactividad
+  useIdleTimer(TIMEOUT_DURATION, logoutSubmit, setRemainingTime);
 
   // Iniciar el temporizador solo si el usuario está autenticado
   useEffect(() => {
@@ -78,7 +78,9 @@ function NavbarAdm(args) {
     } else {
       setRemainingTime(TIMEOUT_DURATION); // Reiniciar el tiempo si el usuario no está autenticado
     }
-  }, [isAuthenticated]); // Ejecutar el efecto cuando cambie la autenticación // Función para formatear el tiempo restante en minutos y segundos
+  }, [isAuthenticated]);
+
+  // Función para formatear el tiempo restante en minutos y segundos
   const formatTime = (time) => {
     const minutes = Math.floor((time % (1000 * 60 * 60)) / (1000 * 60));
     const seconds = Math.floor((time % (1000 * 60)) / 1000);
@@ -233,6 +235,24 @@ function NavbarAdm(args) {
       &times;
     </Button>
   );
+  ////Modal VER MANUAL PERSONAL
+  const [modalVerManual, setModalVerManual] = useState(false);
+  const abrirCerrarModalVerManual = () => {
+    setModalVerManual(!modalVerManual);
+  };
+  const toggleM = () => setModalVerManual(!modalVerManual);
+  const closeBtn4 = (
+    <Button className="close" onClick={() => abrirCerrarModalVerManual()}>
+      &times;
+    </Button>
+  );
+  ///pdf ver manual
+  const handleDownloadPdf = () => {
+    const link = document.createElement("a");
+    link.href = require("../../Pages/Admin/documentos/manuales/MANUAL USUARIO ADMIN.pdf");
+    link.download = "MANUAL USUARIO ADMIN.pdf";
+    link.click();
+  };
   return (
     <div>
       <Navbar expand="md" {...args}>
@@ -274,7 +294,7 @@ function NavbarAdm(args) {
                 MENU
               </DropdownToggle>
               <DropdownMenu className="drop-menu">
-                <DropdownItem href="./pdfman2" target="_blank">
+                <DropdownItem onClick={() => abrirCerrarModalVerManual()}>
                   Instrucciones
                 </DropdownItem>
                 {lista.map((item) => (
@@ -345,7 +365,54 @@ function NavbarAdm(args) {
         </ModalFooter>
       </Modal>
 
-      {/* Modal VER */}
+      {/* Modal VER MANUAL ADMINISTRADOR*/}
+      <Modal isOpen={modalVerManual} size="xl">
+        <ModalHeader className="header_mo" toggle={toggleM} close={closeBtn4}>
+          Manual Usuario Becario
+        </ModalHeader>
+        <ModalBody>
+          <Card>
+            <CardBody className="p-0">
+              <Row className="justify-content-center">
+                <div
+                  style={{
+                    position: "relative",
+                    width: "100%",
+                    height: "500px",
+                  }}>
+                  <object
+                    data={require("../../Pages/Admin/documentos/manuales/MANUAL USUARIO ADMIN.pdf")}
+                    type="application/pdf"
+                    width="100%"
+                    height="100%">
+                    <p>
+                      Este navegador no soporta PDFs. Por favor,
+                      <a
+                        href={require("../../Pages/Admin/documentos/manuales/MANUAL USUARIO ADMIN.pdf")}>
+                        {" "}
+                        descarga el PDF
+                      </a>{" "}
+                      para verlo.
+                    </p>
+                  </object>
+                </div>
+              </Row>
+            </CardBody>
+          </Card>
+        </ModalBody>
+        <ModalFooter>
+          <Button
+            style={{ float: "right" }}
+            color="success"
+            size="lg"
+            onClick={handleDownloadPdf}>
+            <FaIcons.FaDownload />
+            Download
+          </Button>
+        </ModalFooter>
+      </Modal>
+
+      {/* Modal VER CONVOCATORIA */}
       <Modal isOpen={selectedItem !== null} size="xl">
         {selectedItem && (
           <>

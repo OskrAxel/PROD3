@@ -26,11 +26,8 @@ import ListPat from "./Pages/Per/Pat";
 import Evalua from "./Pages/Per/Evalua";
 import CargaDoc from "./Pages/Per/CargaDoc";
 import Analisis from "./Pages/Per/Analisis";
-import Pdfman from "./Pages/Per/manual/pdfman";
 import Personal from "./Pages/Per/Index";
 import RegPer from "./Pages/Per/RegPer";
-import PdfConv2 from "./Pages/Bec/PdfConv2";
-import Pdfman1 from "./Pages/Bec/Pdfman1";
 import Nota1 from "./Pages/Bec/Notas/Nota1";
 import Nota2 from "./Pages/Bec/Notas/Nota2";
 import Nota3 from "./Pages/Bec/Notas/Nota3";
@@ -41,7 +38,6 @@ import Nota7 from "./Pages/Bec/Notas/Nota7";
 import Nota8 from "./Pages/Bec/Notas/Nota8";
 import Nota9 from "./Pages/Bec/Notas/Nota9";
 import Nota10 from "./Pages/Bec/Notas/Nota10";
-import Pdf2 from "./Pages/Per/manual/pdfconv";
 
 // const TIMEOUT_DURATION = 5 * 60 * 1000; // 5 minutos en milisegundos
 
@@ -144,11 +140,6 @@ function App() {
               element={<Protected Component={Horarios10} />}
             />
             <Route path="regcomp" element={<Protected Component={RegComp} />} />
-            <Route
-              path="pdfconv2"
-              element={<Protected Component={PdfConv2} />}
-            />
-            <Route path="pdfman1" element={<Protected Component={Pdfman1} />} />
             <Route path="nota1" element={<Protected Component={Nota1} />} />
             <Route path="nota2" element={<Protected Component={Nota2} />} />
             <Route path="nota3" element={<Protected Component={Nota3} />} />
@@ -175,13 +166,7 @@ function App() {
               path="analisis"
               element={<Protected Component={Analisis} />}
             />
-            <Route path="pdfman" element={<Protected Component={Pdfman} />} />
             <Route path="regper" element={<Protected Component={RegPer} />} />
-            <Route
-              path="pdfconv2"
-              element={<Protected Component={PdfConv2} />}
-            />
-            <Route path="pdf2" element={<Protected Component={Pdf2} />} />
             {/* Otras rutas */}
             <Route path="*" element={<h1>Page not found</h1>} />
           </Route>

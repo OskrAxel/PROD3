@@ -5,15 +5,19 @@ const AuthContext = createContext();
 
 // Proveedor del contexto
 export const AuthProvider = ({ children }) => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    // Recuperar el estado de autenticación desde sessionStorage
+    return sessionStorage.getItem("isAuthenticated") === "true";
+  });
 
   const login = () => {
-    setIsAuthenticated(true); // Cambia el estado de autenticación
+    setIsAuthenticated(true);
+    sessionStorage.setItem("isAuthenticated", "true"); // Guardar en sessionStorage
   };
 
   const logoutSubmit = () => {
-    setIsAuthenticated(false); // Cambia el estado de autenticación
-    sessionStorage.removeItem("userSession"); // Opcional: eliminar la sesión
+    setIsAuthenticated(false);
+    sessionStorage.removeItem("isAuthenticated"); // Eliminar del sessionStorage
   };
 
   return (

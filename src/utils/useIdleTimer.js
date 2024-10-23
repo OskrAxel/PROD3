@@ -13,7 +13,7 @@ const useIdleTimer = (timeoutDuration, logoutSubmit, setRemainingTime) => {
       remainingTime = timeoutDuration;
       setRemainingTime(remainingTime);
       timeoutId = setTimeout(() => {
-        logoutSubmit(); // Llama a logoutSubmit después de 5 minutos
+        logoutSubmit(); // Llama a logoutSubmit después de que se agote el tiempo
       }, remainingTime);
     };
 

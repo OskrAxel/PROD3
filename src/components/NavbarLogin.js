@@ -61,8 +61,7 @@ function NavbarLogin(args) {
                   <NavLink
                     className="text-light"
                     href="http://www.bqef.org/"
-                    target="_blank"
-                  >
+                    target="_blank">
                     Sobre Nosotros...
                   </NavLink>
                 </DropdownItem>
