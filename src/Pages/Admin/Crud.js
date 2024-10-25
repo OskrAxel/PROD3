@@ -80,7 +80,7 @@ function ListUser() {
     await axios
       .get(`https://bqef-bo.com/api/A/contraadm.php`, {
         params: {
-          id: localStorage.getItem("iduser"),
+          id: sessionStorage.getItem("iduser"),
         },
       })
       .then((response) => {
@@ -292,8 +292,7 @@ function ListUser() {
           <Button
             color="success"
             size="lg"
-            onClick={() => abrirCerrarModalInsertar()}
-          >
+            onClick={() => abrirCerrarModalInsertar()}>
             <FaIcons.FaPlus /> Añadir
           </Button>
         </div>
@@ -403,15 +402,13 @@ function ListUser() {
                 <td>
                   <button
                     className="btn btn-warning"
-                    onClick={() => seleccionarUsuario(Usuario, "Editar")}
-                  >
+                    onClick={() => seleccionarUsuario(Usuario, "Editar")}>
                     Editar
                   </button>{" "}
                   {"  "}
                   <button
                     className="btn btn-danger"
-                    onClick={() => seleccionarUsuario(Usuario, "Eliminar")}
-                  >
+                    onClick={() => seleccionarUsuario(Usuario, "Eliminar")}>
                     Eliminar
                   </button>
                 </td>
@@ -523,15 +520,13 @@ function ListUser() {
                 !isValid.email ||
                 !isValid.celular ||
                 !isValid.contrasena_lit
-              }
-            >
+              }>
               Guardar
             </Button>
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalInsertar()}
-            >
+              onClick={() => abrirCerrarModalInsertar()}>
               Cancelar
             </Button>
           </ModalFooter>
@@ -631,15 +626,13 @@ function ListUser() {
                 !isValid.email ||
                 !isValid.celular ||
                 !isValid.contrasena_lit
-              }
-            >
+              }>
               Editar
             </Button>
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalEditar()}
-            >
+              onClick={() => abrirCerrarModalEditar()}>
               Cancelar
             </Button>
           </ModalFooter>
@@ -655,15 +648,13 @@ function ListUser() {
             <Button
               color="success"
               size="lg"
-              onClick={() => peticionDelete(usuarioSeleccionado.id_bec)}
-            >
+              onClick={() => peticionDelete(usuarioSeleccionado.id_bec)}>
               Sí
             </Button>
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalEliminar()}
-            >
+              onClick={() => abrirCerrarModalEliminar()}>
               No
             </Button>
           </ModalFooter>

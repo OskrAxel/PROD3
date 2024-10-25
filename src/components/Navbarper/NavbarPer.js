@@ -286,10 +286,7 @@ function NavbarBec(args) {
             <NavbarText className="text-light">
               {/* Mostrar el temporizador de inactividad solo si el usuario está autenticado */}
               {isAuthenticated && (
-                <div>
-                  Tiempo restante para cierre de sesión:{" "}
-                  {formatTime(remainingTime)}
-                </div>
+                <div>Cierre de sesión en: {formatTime(remainingTime)}</div>
               )}
             </NavbarText>
             <>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</>

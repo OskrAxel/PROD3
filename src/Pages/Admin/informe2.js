@@ -76,7 +76,7 @@ function Informe2() {
     await axios
       .get(`https://bqef-bo.com/api/A/contraadm.php`, {
         params: {
-          id: localStorage.getItem("user"),
+          id: sessionStorage.getItem("iduser"),
         },
       })
       .then((response) => {

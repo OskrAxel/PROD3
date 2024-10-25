@@ -35,8 +35,6 @@ import {
   PointElement,
 } from "chart.js";
 import { Bar, Doughnut, Line } from "react-chartjs-2";
-
-import { Chart } from "chart.js";
 import axios from "axios";
 import * as FaIcons from "react-icons/fa";
 import { Link } from "react-router-dom";
@@ -585,6 +583,170 @@ const Administrador = () => {
       window.open(url, "_blank");
     });
   };
+  ///GENERAR PDF INFORME
+  const generatePDFI = () => {
+    // Crear un nuevo documento PDF en orientación horizontal (landscape)
+    const doc = new jsPDF("landscape");
+
+    // Agregar logo al documento PDF
+    doc.addImage(logos, "PNG", 10, 10, 20, 10);
+
+    // Establecer la fuente en negrita
+    doc.setFont("helvetica", "bold");
+
+    // Agregar título "FONDO DE EDUCACIÓN" al documento PDF
+    doc.setFontSize(12);
+    const title = "FONDO DE EDUCACION DE CUAQUEROS BOLIVIANOS";
+    const titleWidth = doc.getTextWidth(title);
+    const x = (doc.internal.pageSize.width - titleWidth) / 2; // Calcular posición X para centrar
+    const y = 20; // Posición Y del título
+
+    // Escribir el título
+    doc.text(title, x, y);
+
+    // Dibujar la línea subrayando el título
+    doc.line(x, y + 1, x + titleWidth, y + 1); // Dibuja la línea
+
+    // Restablecer la fuente a normal
+    doc.setFont("helvetica", "normal");
+
+    // Agregar subtítulo "Reporte" al documento PDF
+    const subtitle = "Reporte Informes";
+    const subtitleWidth = doc.getTextWidth(subtitle);
+    const subtitleX = (doc.internal.pageSize.width - subtitleWidth) / 2; // Calcular posición X para centrar
+    doc.text(subtitle, subtitleX, 30);
+
+    // Agregar fecha al documento PDF
+    const fecha = new Date();
+    const dia = fecha.getDate();
+    const mes = fecha.getMonth() + 1;
+    const año = fecha.getFullYear();
+    doc.setFontSize(9);
+    doc.text(`Fecha: ${dia}/${mes}/${año}`, 10, 25);
+
+    // Establecer la fuente en negrita
+    doc.setFont("helvetica", "bold");
+
+    // Definir el texto "Usuario: "
+    const usuarioText = "Usuario: Personal Administrativo";
+
+    // Calcular el ancho del texto
+    const usuarioWidth = doc.getTextWidth(usuarioText);
+
+    // Calcular la posición X para alinearlo a la derecha
+    const usuarioX = doc.internal.pageSize.width - usuarioWidth - 10; // 10 mm de margen desde el borde derecho
+
+    // Escribir el texto "Usuario:" en la posición calculada
+    doc.text(usuarioText, usuarioX, 35);
+
+    const userData = [];
+
+    // Recorrer dataF y dataFI para llenar tableData
+    dataF.forEach((itemF) => {
+      const fechaActual = new Date(itemF.fecha);
+
+      dataFI.forEach((item, n1) => {
+        const fechaDocumento = new Date(item.f_cargado);
+        const fnull = new Date(0);
+
+        let estado = "";
+        let analisis = ""; // Nueva variable para el análisis
+
+        if (fechaDocumento.toISOString() === fechaActual.toISOString()) {
+          estado = "ENTREGADO";
+          analisis = "Aprobado"; // Asignar texto correspondiente
+        } else if (fechaDocumento > fechaActual) {
+          estado = "RETRASO";
+          analisis = "Advertencia"; // Asignar texto correspondiente
+        } else if (fechaDocumento.toISOString() === fnull.toISOString()) {
+          estado = "PENDIENTE";
+          analisis = "Tomar en cuenta retiro"; // Asignar texto correspondiente
+        } else {
+          estado = "ENTREGADO";
+          analisis = "Aprobado"; // Asignar texto correspondiente
+        }
+
+        // Agregar los datos a la tabla
+        userData.push([
+          n1 + 1,
+          item.responsable,
+          item.nom_doc,
+          item.f_cargado,
+          estado,
+          analisis, // Agregar el análisis a la fila
+        ]);
+      });
+    });
+
+    // Definir los encabezados de la tabla
+    const headers = [
+      "#",
+      "Responsable",
+      "Nombre del Documento",
+      "Fecha Cargado",
+      "Estado",
+      "Análisis Sist.", // Asegúrate de que este encabezado coincida con la nueva columna
+    ];
+
+    // Agregar encabezados y datos a la tabla
+    doc.autoTable({
+      head: [headers],
+      body: userData,
+      didParseCell: (data) => {
+        // Solo cambiar el fondo de la celda del estado
+        if (data.column.index === 4) {
+          // Verificar que estamos en la columna de estado
+          const estado = data.cell.raw; // Obtener el valor de la celda
+          if (estado === "ENTREGADO") {
+            data.cell.styles.fillColor = [46, 139, 87]; // RGB para el color verde
+            data.cell.styles.textColor = [255, 255, 255]; // Texto en blanco
+          } else if (estado === "RETRASO") {
+            data.cell.styles.fillColor = [219, 146, 46]; // RGB para el color rojo
+            data.cell.styles.textColor = [255, 255, 255]; // Texto en blanco
+          } else if (estado === "PENDIENTE") {
+            data.cell.styles.fillColor = [205, 92, 92]; // RGB para el color naranja
+            data.cell.styles.textColor = [255, 255, 255]; // Texto en blanco
+          }
+        }
+
+        // Cambiar el color del texto en la columna de análisis
+        if (data.column.index === 5) {
+          // Verificar que estamos en la columna de análisis
+          const analisis = data.cell.raw; // Obtener el valor de la celda
+          if (analisis === "Aprobado") {
+            data.cell.styles.textColor = [0, 128, 0]; // Verde
+          } else if (analisis === "Advertencia") {
+            data.cell.styles.textColor = [219, 146, 46]; // Mostaza
+          } else if (analisis === "Tomar en cuenta retiro") {
+            data.cell.styles.textColor = [255, 0, 0]; // Rojo
+          }
+        }
+      },
+      startY: 40,
+      margin: { top: 20, bottom: 20 },
+      bodyStyles: { fontSize: 8 },
+      headStyles: { fontSize: 9, fillColor: [10, 49, 67] },
+    });
+
+    // Agregar número de página al documento PDF
+    let totalPages = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      doc.setFontSize(9);
+      doc.text(
+        `Página ${i} de ${totalPages}`,
+        10,
+        doc.internal.pageSize.height - 10
+      );
+    }
+
+    // Convertir el documento PDF a blob
+    const pdfBlob = doc.output("blob");
+
+    // Abrir el PDF en una nueva ventana
+    const url = URL.createObjectURL(pdfBlob);
+    window.open(url, "_blank");
+  };
   return (
     <div id="main_content">
       <div className="tra">
@@ -862,13 +1024,9 @@ const Administrador = () => {
           Estado Informes Entregados
         </ModalHeader>
         <div className="frm">
-          <Link
-            to={"https://bqef-bo.com/api/PDF/reporte_pdf_Informes.php"}
-            target="_blank">
-            <Button color="primary" size="lg">
-              <FaIcons.FaFileDownload /> Reporte
-            </Button>
-          </Link>
+          <Button color="primary" size="lg" onClick={generatePDFI}>
+            <FaIcons.FaFileDownload /> Reporte
+          </Button>
         </div>
         <ModalBody>
           <Table id="tabl">
