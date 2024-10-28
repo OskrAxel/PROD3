@@ -464,7 +464,7 @@ const Administrador = () => {
     </Button>
   );
   ///GENERAR PDF INFORME
-  const generatePDF = (userId) => {
+  const generatePDF = async (userId) => {
     console.log(`Generando PDF para el usuario ${userId}`);
     const doc = new jsPDF();
 
@@ -509,7 +509,7 @@ const Administrador = () => {
     doc.setFont("helvetica", "bold");
     doc.text("Usuario: " + userId, 145, 35);
 
-    // Definir los datos de la tabla
+    // Definir los datos de la tabla de notas
     const userData = dataS
       .filter(
         (iteb) =>
@@ -526,7 +526,7 @@ const Administrador = () => {
         nota_e: iteb.nota_eva,
       }));
 
-    // Definir las columnas de la tabla
+    // Definir las columnas de la tabla de notas
     const columns = [
       { header: "N°", dataKey: "it" },
       { header: "Nombre Becario", dataKey: "nom_b" },
@@ -536,9 +536,41 @@ const Administrador = () => {
       { header: "N. Evaluación", dataKey: "nota_e" },
     ];
 
-    // Agregar la tabla al documento PDF
+    // Agregar la tabla de notas al documento PDF
     doc.autoTable(columns, userData, {
       startY: 40,
+      margin: { top: 20, bottom: 20 },
+      bodyStyles: { fontSize: 9 },
+      headStyles: { fontSize: 10, fillColor: [10, 49, 67] },
+    });
+
+    // Obtener todos los informes del becario
+    const informesResponse = await fetch(
+      `https://bqef-bo.com/api/A/cruCInf.php`
+    );
+    const informesData = await informesResponse.json();
+
+    // Filtrar los informes para el usuario seleccionado
+    const informesUserData = informesData
+      .filter((inform) => inform.id_bec === userId)
+      .map((inform, index) => ({
+        it: index + 1,
+        nom_usu: inform.nom_usu,
+        nom_doc: inform.nom_doc,
+        f_cargado: inform.f_cargado,
+      }));
+
+    // Definir las columnas de la tabla de informes
+    const informesColumns = [
+      { header: "N°", dataKey: "it" },
+      { header: "Nombre becario", dataKey: "nom_usu" },
+      { header: "Nombre Documento", dataKey: "nom_doc" },
+      { header: "Fecha", dataKey: "f_cargado" },
+    ];
+
+    // Agregar la tabla de informes al documento PDF
+    doc.autoTable(informesColumns, informesUserData, {
+      startY: doc.autoTable.previous.finalY + 20, // Ajusta la posición Y según la tabla anterior
       margin: { top: 20, bottom: 20 },
       bodyStyles: { fontSize: 9 },
       headStyles: { fontSize: 10, fillColor: [10, 49, 67] },
@@ -553,7 +585,7 @@ const Administrador = () => {
       // Calcular la posición X para centrar el gráfico
       const xCenter = (doc.internal.pageSize.width - imgWidth) / 2;
 
-      // Agregar el gráfico al PDF, después de la tabla
+      // Agregar el gráfico al PDF, después de la tabla de informes
       doc.addImage(
         imgData,
         "PNG",
@@ -685,7 +717,7 @@ const Administrador = () => {
       "Nombre del Documento",
       "Fecha Cargado",
       "Estado",
-      "Análisis Sist.", // Asegúrate de que este encabezado coincida con la nueva columna
+      "Análisis Sist.",
     ];
 
     // Agregar encabezados y datos a la tabla
@@ -698,13 +730,13 @@ const Administrador = () => {
           // Verificar que estamos en la columna de estado
           const estado = data.cell.raw; // Obtener el valor de la celda
           if (estado === "ENTREGADO") {
-            data.cell.styles.fillColor = [46, 139, 87]; // RGB para el color verde
+            data.cell.styles.fillColor = [46, 139, 87]; // RGB para el color
             data.cell.styles.textColor = [255, 255, 255]; // Texto en blanco
           } else if (estado === "RETRASO") {
-            data.cell.styles.fillColor = [219, 146, 46]; // RGB para el color rojo
+            data.cell.styles.fillColor = [219, 146, 46]; // RGB para el color
             data.cell.styles.textColor = [255, 255, 255]; // Texto en blanco
           } else if (estado === "PENDIENTE") {
-            data.cell.styles.fillColor = [205, 92, 92]; // RGB para el color naranja
+            data.cell.styles.fillColor = [205, 92, 92]; // RGB para el color
             data.cell.styles.textColor = [255, 255, 255]; // Texto en blanco
           }
         }
@@ -714,11 +746,11 @@ const Administrador = () => {
           // Verificar que estamos en la columna de análisis
           const analisis = data.cell.raw; // Obtener el valor de la celda
           if (analisis === "Aprobado") {
-            data.cell.styles.textColor = [0, 128, 0]; // Verde
+            data.cell.styles.textColor = [0, 128, 0];
           } else if (analisis === "Advertencia") {
-            data.cell.styles.textColor = [219, 146, 46]; // Mostaza
+            data.cell.styles.textColor = [219, 146, 46];
           } else if (analisis === "Tomar en cuenta retiro") {
-            data.cell.styles.textColor = [255, 0, 0]; // Rojo
+            data.cell.styles.textColor = [255, 0, 0];
           }
         }
       },
