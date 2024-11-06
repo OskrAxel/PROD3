@@ -45,14 +45,6 @@ function NavbarBec(args) {
     setModalFecha(!modalFecha);
   };
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setDataPer((prevState) => ({
-      ...prevState,
-      [name]: value,
-    }));
-    console.log(dataPer);
-  };
   ////Mostrar fecha
   const [usuarioSeleccionado, setusuarioSeleccionado] = useState({
     id_fech: "",
@@ -144,6 +136,7 @@ function NavbarBec(args) {
     var f = new FormData();
     f.append("contrasena", dataPer.contrasena);
     f.append("contrasena_lit", dataPer.contrasena_lit);
+    f.append("usu_modificacion", dataPer.id_per);
     f.append("METHOD", "PUT");
     await axios
       .post(`https://bqef-bo.com/api/P/contraper.php`, f, {
@@ -263,6 +256,26 @@ function NavbarBec(args) {
     link.download = "MANUAL USUARIO PERSONAL.pdf";
     link.click();
   };
+  // Definir un objeto de validación para contraseña
+  const validation = {
+    contrasena: {
+      regex:
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%?&%"*#¡¿])[A-Za-z\d@$!%?&%"*#¡¿]{8,}$/,
+      isValid: true,
+    },
+  };
+
+  const [isValid, setIsValid] = useState({
+    contrasena: false,
+  });
+  ///
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setDataPer((prevState) => ({ ...prevState, [name]: value }));
+
+    const isValidValue = validation[name].regex.test(value);
+    setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
+  };
   return (
     <div>
       <Navbar expand="md" {...args}>
@@ -334,9 +347,9 @@ function NavbarBec(args) {
         <ModalHeader className="header_mo">Editar Contraseña</ModalHeader>
         <ModalBody>
           <div className="form-group">
-            <label>Clave Actual: </label>
+            <Label>Clave Actual: </Label>
             <br />
-            <input
+            <Input
               disabled
               type="text"
               className="form-control"
@@ -345,20 +358,30 @@ function NavbarBec(args) {
               value={dataPer.contrasena_lit}
             />
             <br />
-            <label>Nueva Clave: </label>
+            <Label>Nueva Clave: </Label>
             <br />
-            <input
+            <Input
               type="text"
               className="form-control"
               name="contrasena"
               onChange={handleChange}
               // value={dataPer.contrasena}
             />
+            {!isValid.contrasena && (
+              <span style={{ color: "red" }}>
+                La contraseña debe tener al menos 8 caracteres, incluyendo
+                mayúsculas, minúsculas, números y caracteres especiales
+              </span>
+            )}
             <br />
           </div>
         </ModalBody>
         <ModalFooter>
-          <Button color="success" size="lg" onClick={() => peticionPutContra()}>
+          <Button
+            color="success"
+            size="lg"
+            onClick={() => peticionPutContra()}
+            disabled={!isValid.contrasena}>
             Guardar
           </Button>
           {"   "}

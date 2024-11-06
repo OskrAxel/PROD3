@@ -21,6 +21,8 @@ import {
   Row,
   Card,
   CardBody,
+  Label,
+  Input,
 } from "reactstrap";
 import * as FaIcons from "react-icons/fa";
 import { Outlet, useNavigate, Link } from "react-router-dom";
@@ -35,15 +37,6 @@ function NavbarAdm(args) {
   const [modalContra, setModalContra] = useState(false);
   const abrirCerrarModalContra = () => {
     setModalContra(!modalContra);
-  };
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setDataAdm((prevState) => ({
-      ...prevState,
-      [name]: value,
-    }));
-    console.log(dataAdm);
   };
 
   /////Listar datos administrador
@@ -253,6 +246,26 @@ function NavbarAdm(args) {
     link.download = "MANUAL USUARIO ADMIN.pdf";
     link.click();
   };
+  // Definir un objeto de validación para contraseña
+  const validation = {
+    contrasena: {
+      regex:
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%?&%"*#¡¿])[A-Za-z\d@$!%?&%"*#¡¿]{8,}$/,
+      isValid: true,
+    },
+  };
+
+  const [isValid, setIsValid] = useState({
+    contrasena: false,
+  });
+  ///
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setDataAdm((prevState) => ({ ...prevState, [name]: value }));
+
+    const isValidValue = validation[name].regex.test(value);
+    setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
+  };
   return (
     <div>
       <Navbar expand="md" {...args}>
@@ -325,9 +338,9 @@ function NavbarAdm(args) {
         <ModalHeader className="header_mo">Editar Contraseña</ModalHeader>
         <ModalBody>
           <div className="form-group">
-            <label>Clave Actual:</label>
+            <Label>Clave Actual:</Label>
             <br />
-            <input
+            <Input
               disabled
               type="text"
               className="form-control"
@@ -336,21 +349,31 @@ function NavbarAdm(args) {
               value={dataAdm.contrasena_lit}
             />
             <br />
-            <label>Nueva Clave: </label>
+            <Label>Nueva Clave: </Label>
             <br />
-            <input
+            <Input
               type="text"
               className="form-control"
               name="contrasena"
               onChange={handleChange}
               // value={dataAdm.contrasena}
             />
+            {!isValid.contrasena && (
+              <span style={{ color: "red" }}>
+                La contraseña debe tener al menos 8 caracteres, incluyendo
+                mayúsculas, minúsculas, números y caracteres especiales
+              </span>
+            )}
             <br />
           </div>
         </ModalBody>
         <ModalFooter>
-          <Button color="success" size="lg" onClick={() => peticionPutContra()}>
-            Editar
+          <Button
+            color="success"
+            size="lg"
+            onClick={() => peticionPutContra()}
+            disabled={!isValid.contrasena}>
+            Guardar
           </Button>
           {"   "}
           <Button

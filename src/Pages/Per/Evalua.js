@@ -16,13 +16,12 @@ import {
 import * as FaIcons from "react-icons/fa";
 import axios from "axios";
 import "../Bec/bec.scss";
-import { Link } from "react-router-dom";
 import Swal from "sweetalert2";
 import jsPDF from "jspdf";
 import logos from "../../components/img/base/111.png";
 
 function Evalua() {
-  const baseUrl = `https://bqef-bo.com/api/P/becE.php`;
+  const baseUrl = `https://bqef-bo.com/api/A/dashNotBec.php`;
   const [modalEditar, setModalEditar] = useState(false);
   const [usuarioSeleccionado, setusuarioSeleccionado] = useState({
     id: "",
@@ -32,6 +31,7 @@ function Evalua() {
     contrasena: "",
     celular: "",
     nota_eva: "",
+    promedio_semestre: "",
   });
   ////1
   const [fram1, setFram1] = useState("");
@@ -94,6 +94,21 @@ function Evalua() {
         console.log(error);
       });
   };
+  ////Listar Notas Gestión Becarios
+  const [dataNG, setDataNG] = useState([]);
+
+  useEffect(() => {
+    // Cargar datos desde un API o un archivo JSON
+    fetch("https://bqef-bo.com/api/A/dashNotBec.php")
+      .then((res) => res.json())
+      .then((data) => {
+        setDataNG(data); // Establecer los datos en el estado
+        console.log(data); // Mostrar los datos por consola
+      })
+      .catch((error) => {
+        console.error("Error al cargar los datos:", error); // Manejo de errores
+      });
+  }, []);
   ////Evaluacion becarios
   const peticionPut = async () => {
     var f = new FormData();
@@ -171,7 +186,7 @@ function Evalua() {
       icon: "success",
     });
   };
-  //////Filtrar columnas
+  // Filtrar columnas
   const [sortField, setSortField] = useState(null);
   const [order, setOrder] = useState("asc");
 
@@ -183,6 +198,7 @@ function Evalua() {
   };
 
   const sortedData = dataBE.sort((a, b) => {
+    if (!sortField) return 0; // Si no hay campo para ordenar, no hacemos nada
     if (a[sortField] < b[sortField]) {
       return order === "asc" ? -1 : 1;
     }
@@ -248,13 +264,24 @@ function Evalua() {
     doc.text(usuarioText, usuarioX, 35);
 
     // Definir los datos de la tabla
-    const userData = dataBE
-      .map((iteb) => ({
-        nombre: `${iteb.nombre}`,
-        email: iteb.email,
-        celular: iteb.celular,
-        nota_eva: iteb.nota_eva,
-      }))
+    const userData = dataNG
+      .map((iteb) => {
+        // Asegurarse de convertir las notas a números
+        const notaEva = parseFloat(iteb.nota_eva) || 0; // Convierte a número, si no es válido, usa 0
+        const promedioSemestre = parseFloat(iteb.promedio_semestre) || 0; // Convierte a número, si no es válido, usa 0
+
+        // Calcular el promedio de nota_eva y promedio_semestre
+        const notaFinal = (notaEva + promedioSemestre) / 2;
+
+        return {
+          nombre: `${iteb.nombre} ${iteb.apellido}`,
+          email: iteb.email,
+          celular: iteb.celular,
+          nota_eva: notaEva.toFixed(2), // Formatear a dos decimales
+          promedio_semestre: promedioSemestre.toFixed(2), // Formatear a dos decimales
+          nota_final: notaFinal.toFixed(2), // Formatear a dos decimales
+        };
+      })
       .sort((a, b) => a.nombre.localeCompare(b.nombre)) // Ordenar por nombre en orden alfabético ascendente
       .map((iteb, nb) => ({
         it: nb + 1, // Asignar el índice de forma ascendente después de ordenar
@@ -267,7 +294,9 @@ function Evalua() {
       { header: "Nombre Becario", dataKey: "nombre" },
       { header: "Correo", dataKey: "email" },
       { header: "Telf/Cel", dataKey: "celular" },
-      { header: "Evaluación", dataKey: "nota_eva" },
+      { header: "Evaluación P.", dataKey: "nota_eva" },
+      { header: "P. Semestre", dataKey: "promedio_semestre" }, // Cambiar a promedio_semestre
+      { header: "Nota Final", dataKey: "nota_final" }, // Cambiar a nota_final
     ];
 
     // Agregar la tabla al documento PDF
@@ -377,6 +406,18 @@ function Evalua() {
               </th>
               <th>
                 <span onClick={() => handleSortingChange("nota_eva")}>
+                  P. Semestre
+                  {sortField === "nota_eva" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "nota_eva" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("nota_eva")}>
                   Nota Final
                   {sortField === "nota_eva" && order === "asc" ? (
                     <FaIcons.FaSortUp />
@@ -390,29 +431,39 @@ function Evalua() {
             </tr>
           </thead>
           <tbody>
-            {sortedData.map((item, num2) => (
-              <tr className="text-center" key={item.id}>
-                <td>{num2 + 1}</td>
-                <td>
-                  {item.nombre} {item.apellido}
-                </td>
-                <td>{item.email}</td>
-                <td>{item.celular}</td>
-                <td>
-                  <Button
-                    className="btn btn-secondary"
-                    onClick={() => seleccionarUsuario(item)}>
-                    <FaIcons.FaClipboardCheck />
-                    &nbsp;EVALUAR
-                  </Button>
-                </td>
-                {/* <td>{item.not_sist}</td> */}
-                <td>{item.nota_eva}</td>
-                <td>
-                  <strong>{item.nota_eva}</strong>
-                </td>
-              </tr>
-            ))}
+            {sortedData.map((item, num2) => {
+              // Asegurarse de convertir las notas a números
+              const notaEva = parseFloat(item.nota_eva) || 0; // Convierte a número, si no es válido, usa 0
+              const promedioSemestre = parseFloat(item.promedio_semestre) || 0; // Convierte a número, si no es válido, usa 0
+
+              // Calcular el promedio de nota_eva y promedio_semestre
+              const notaFinal = (notaEva + promedioSemestre) / 2;
+
+              return (
+                <tr className="text-center" key={item.id}>
+                  <td>{num2 + 1}</td>
+                  <td>
+                    {item.nombre} {item.apellido}
+                  </td>
+                  <td>{item.email}</td>
+                  <td>{item.celular}</td>
+                  <td>
+                    <Button
+                      className="btn btn-secondary"
+                      onClick={() => seleccionarUsuario(item)}>
+                      <FaIcons.FaClipboardCheck />
+                      &nbsp;EVALUAR
+                    </Button>
+                  </td>
+                  <td>{notaEva.toFixed(2)}</td>
+                  <td>{promedioSemestre.toFixed(2)}</td>
+                  <td>
+                    <strong>{notaFinal.toFixed(2)}</strong>{" "}
+                    {/* Muestra el promedio con dos decimales */}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </Table>
         {/*MODAL EVALUAR */}

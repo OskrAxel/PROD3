@@ -436,6 +436,7 @@ const Administrador = () => {
     setDatosGrafico(data);
     setOpcionesGrafico(options);
   }, [selectedUser, dataNG]);
+  /////seleccionar usuario
   const uniqueUsers = {};
   dataNG.forEach((iteb) => {
     if (!uniqueUsers[iteb.nombre]) {
@@ -463,7 +464,7 @@ const Administrador = () => {
       &times;
     </Button>
   );
-  ///GENERAR PDF INFORME
+  ///GENERAR PDF ESTADO ACADEMICO
   const generatePDF = async (userId) => {
     console.log(`Generando PDF para el usuario ${userId}`);
     const doc = new jsPDF();
@@ -492,10 +493,10 @@ const Administrador = () => {
 
     // Agregar subtítulo "Reporte" al documento PDF
     doc.setFontSize(12);
-    const subtitle = "Reporte Estado Académico";
+    const subtitle = "Reporte Acádemico: " + userId;
     const subtitleWidth = doc.getTextWidth(subtitle);
     const subtitleX = (doc.internal.pageSize.width - subtitleWidth) / 2; // Calcular posición X para centrar
-    doc.text(subtitle, subtitleX, 30);
+    doc.text(subtitle, subtitleX, 38);
 
     // Agregar fecha al documento PDF
     const fecha = new Date();
@@ -507,7 +508,7 @@ const Administrador = () => {
 
     // Establecer la fuente en negrita
     doc.setFont("helvetica", "bold");
-    doc.text("Usuario: " + userId, 145, 35);
+    doc.text("Usuario: Administrador Sistema", 145, 30);
 
     // Definir los datos de la tabla de notas
     const userData = dataS
@@ -520,11 +521,22 @@ const Administrador = () => {
       .map((iteb, nb) => ({
         it: nb + 1,
         nom_b: `${iteb.nombre} ${iteb.apellido}`,
-        nota: iteb.promedio_semestre,
+        nota: parseFloat(iteb.promedio_semestre), // Convertir a número
         gest: iteb.anio,
         sem: iteb.semestre,
         nota_e: iteb.nota_eva,
       }));
+
+    // Filtrar notas que son números válidos
+    const validNotas = userData.filter((iteb) => !isNaN(iteb.nota));
+
+    // Calcular el promedio de calificaciones
+    const totalNotas = validNotas.reduce((acc, curr) => acc + curr.nota, 0);
+    const cantidadNotas = validNotas.length;
+    const promedio = cantidadNotas > 0 ? totalNotas / cantidadNotas : 0;
+
+    // // Mostrar el promedio en consola o en el documento PDF
+    // console.log(`El promedio de calificaciones es: ${promedio.toFixed(2)}`);
 
     // Definir las columnas de la tabla de notas
     const columns = [
@@ -544,6 +556,13 @@ const Administrador = () => {
       headStyles: { fontSize: 10, fillColor: [10, 49, 67] },
     });
 
+    // Si deseas agregar el promedio a la tabla PDF
+    doc.text(
+      `Promedio de Calificaciones: ${promedio.toFixed(2)}`,
+      14,
+      doc.autoTable.previous.finalY + 5
+    );
+
     // Obtener todos los informes del becario
     const informesResponse = await fetch(
       `https://bqef-bo.com/api/A/cruCInf.php`
@@ -559,7 +578,14 @@ const Administrador = () => {
         nom_doc: inform.nom_doc,
         f_cargado: inform.f_cargado,
       }));
-
+    // Agregar subtítulo "Reporte" al documento PDF
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(12);
+    const subtitle2 = "Reporte Informes: " + userId;
+    const subtitleWidth2 = doc.getTextWidth(subtitle2);
+    const subtitleX2 = (doc.internal.pageSize.width - subtitleWidth2) / 2; // Calcular posición X para centrar
+    const startY2 = doc.autoTable.previous.finalY + 13;
+    doc.text(subtitle2, subtitleX2, startY2);
     // Definir las columnas de la tabla de informes
     const informesColumns = [
       { header: "N°", dataKey: "it" },
@@ -570,7 +596,7 @@ const Administrador = () => {
 
     // Agregar la tabla de informes al documento PDF
     doc.autoTable(informesColumns, informesUserData, {
-      startY: doc.autoTable.previous.finalY + 20, // Ajusta la posición Y según la tabla anterior
+      startY: doc.autoTable.previous.finalY + 15, // Ajusta la posición Y según la tabla anterior
       margin: { top: 20, bottom: 20 },
       bodyStyles: { fontSize: 9 },
       headStyles: { fontSize: 10, fillColor: [10, 49, 67] },
@@ -1169,12 +1195,13 @@ const Administrador = () => {
               </tr>
             </thead>
             <tbody>
-              {dataS.map(
-                (iteb, nb) =>
-                  // Verificar si el semestre no es vacío o null
-                  iteb.semestre && iteb.semestre !== "null" ? (
+              {dataS.reduce((acc, iteb, nb) => {
+                // Verificar si el semestre no es vacío o null
+                if (iteb.semestre && iteb.semestre !== "null") {
+                  acc.push(
                     <tr key={iteb.id_bec + nb} className="text-center">
-                      <td>{nb + 1}</td>
+                      <td>{acc.length + 1}</td>{" "}
+                      {/* Contador que inicia desde 1 */}
                       <td>
                         {iteb.nombre} {iteb.apellido}
                       </td>
@@ -1183,8 +1210,10 @@ const Administrador = () => {
                       <td>{iteb.semestre}</td>
                       <td>{iteb.nota_eva}</td>
                     </tr>
-                  ) : null // Si el semestre es vacío o null, no renderizar nada
-              )}
+                  );
+                }
+                return acc;
+              }, [])}
             </tbody>
           </Table>
           <Card body>
