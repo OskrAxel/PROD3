@@ -44,6 +44,7 @@ function ListBe() {
         regex.test(elemento.nombre) ||
         regex.test(elemento.apellido) ||
         regex.test(elemento.email) ||
+        regex.test(elemento.institucion) ||
         regex.test(elemento.carrera) ||
         regex.test(elemento.anio) ||
         regex.test(elemento.celular) ||
@@ -134,6 +135,7 @@ function ListBe() {
       .map((iteb) => ({
         nom_b: `${iteb.nombre} ${iteb.apellido}`,
         email: iteb.email,
+        institucion: iteb.institucion,
         carrera: iteb.carrera,
         anio: iteb.anio,
         celular: iteb.celular,
@@ -153,6 +155,7 @@ function ListBe() {
       { header: "N°", dataKey: "it" },
       { header: "Nombre Becario", dataKey: "nom_b" },
       { header: "Correo", dataKey: "email" },
+      { header: "Institución", dataKey: "institucion" },
       { header: "Carrera", dataKey: "carrera" },
       { header: "Año", dataKey: "anio" },
       { header: "Telf/Cel", dataKey: "celular" },
@@ -161,6 +164,9 @@ function ListBe() {
       { header: "Nombre Padre", dataKey: "nom_pad" },
       { header: "Nombre Madre", dataKey: "nom_mad" },
     ];
+
+    // Restablecer la fuente a normal
+    doc.setFont("helvetica", "normal");
 
     // Agregar la tabla al documento PDF
     doc.autoTable(columns, userData, {
@@ -248,6 +254,18 @@ function ListBe() {
                   {sortField === "email" && order === "asc" ? (
                     <FaIcons.FaSortUp />
                   ) : sortField === "email" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("universidad")}>
+                  Universidad
+                  {sortField === "universidad" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "universidad" && order === "desc" ? (
                     <FaIcons.FaSortDown />
                   ) : (
                     <FaIcons.FaSort />
@@ -347,6 +365,7 @@ function ListBe() {
                 <td>{item.nombre}</td>
                 <td>{item.apellido}</td>
                 <td>{item.email}</td>
+                <td>{item.institucion}</td>
                 <td>{item.carrera}</td>
                 <td>{item.anio}</td>
                 <td>{item.celular}</td>

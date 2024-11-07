@@ -437,13 +437,20 @@ const Administrador = () => {
     setOpcionesGrafico(options);
   }, [selectedUser, dataNG]);
   /////seleccionar usuario
-  const uniqueUsers = {};
+  const uniqueUsers = [];
+
+  // Utiliza un Set para rastrear los IDs de los usuarios ya agregados
+  const userIds = new Set();
+
   dataNG.forEach((iteb) => {
-    if (!uniqueUsers[iteb.nombre]) {
-      uniqueUsers[iteb.nombre] = {
+    // Solo agrega el usuario si su ID no ha sido agregado antes
+    if (!userIds.has(iteb.id_bec)) {
+      uniqueUsers.push({
         id_bec: iteb.id_bec,
+        nombre: iteb.nombre,
         apellido: iteb.apellido,
-      };
+      });
+      userIds.add(iteb.id_bec); // Marca el ID como agregado
     }
   });
   ////Abrir modal proyeccion
@@ -1168,18 +1175,17 @@ const Administrador = () => {
             onClick={() => generatePDF(selectedUser)}>
             <FaIcons.FaFileDownload /> Reporte
           </Button>
-          {/* <Button onClick={exportarPDF}>Exportar a PDF</Button> */}
           <hr></hr>
           <Input
             className="form-control"
             type="select"
             onChange={handleSelectUser}>
             <option value="">Seleccione becario</option>
-            {Object.keys(uniqueUsers)
-              .sort((a, b) => a.localeCompare(b))
-              .map((nombre, index) => (
-                <option key={index} value={uniqueUsers[nombre].id_bec}>
-                  {index + 1}. {nombre} {uniqueUsers[nombre].apellido}
+            {uniqueUsers
+              .sort((a, b) => a.nombre.localeCompare(b.nombre)) // Ordena por nombre
+              .map((usuario, index) => (
+                <option key={usuario.id_bec} value={usuario.id_bec}>
+                  {index + 1}. {usuario.nombre} {usuario.apellido}
                 </option>
               ))}
           </Input>
