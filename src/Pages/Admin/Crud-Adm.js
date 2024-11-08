@@ -613,7 +613,9 @@ function ListUserAdm() {
           </ModalFooter>
         </Modal>
         <Modal isOpen={modalEliminar}>
-          <ModalHeader className="header_mo">Eliminar comunicado</ModalHeader>
+          <ModalHeader className="header_mo">
+            Eliminar Personal Administrativo
+          </ModalHeader>
           <ModalBody>
             ¿Estás seguro que deseas eliminar el Usuario{" "}
             {usuarioSeleccionado && usuarioSeleccionado.nombre}?

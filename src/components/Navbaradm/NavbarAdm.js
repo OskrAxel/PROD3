@@ -388,7 +388,7 @@ function NavbarAdm(args) {
       {/* Modal VER MANUAL ADMINISTRADOR*/}
       <Modal isOpen={modalVerManual} size="xl">
         <ModalHeader className="header_mo" toggle={toggleM} close={closeBtn4}>
-          Manual Usuario Becario
+          Manual Usuario Administrador del Sistema
         </ModalHeader>
         <ModalBody>
           <Card>

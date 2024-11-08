@@ -651,9 +651,9 @@ function ListUserPat() {
         </Modal>
 
         <Modal isOpen={modalEliminar}>
-          <ModalHeader className="header_mo">Eliminar comunicado</ModalHeader>
+          <ModalHeader className="header_mo">Eliminar Patrocinador</ModalHeader>
           <ModalBody>
-            ¿Estás seguro que deseas eliminar el Usuario{" "}
+            ¿Estás seguro que deseas eliminar el Patrocinador{" "}
             {usuarioSeleccionado && usuarioSeleccionado.nombre}?
           </ModalBody>
           <ModalFooter>

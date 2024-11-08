@@ -444,7 +444,7 @@ function NavbarBec(args) {
       {/* Modal VER MANUAL PERSONAL*/}
       <Modal isOpen={modalVerManual} size="xl">
         <ModalHeader className="header_mo" toggle={toggleM} close={closeBtn4}>
-          Manual Usuario Becario
+          Manual Usuario Personal Administrativo
         </ModalHeader>
         <ModalBody>
           <Card>
