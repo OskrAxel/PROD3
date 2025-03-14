@@ -13,12 +13,36 @@ function RegComp() {
     id_bec: "",
     carrera: "",
     celular: "",
+    reg_bec: "",
     institucion: "",
     anio: "",
     ciudad: "",
     direccion: "",
     nom_pad: "",
     nom_mad: "",
+    ci_bec: "",
+    ci_pad: "",
+    tel_pad: "",
+    ciu_pad: "",
+    prov_pad: "",
+    loc_pad: "",
+    ocu_pad: "",
+    ci_mad: "",
+    tel_mad: "",
+    ciu_mad: "",
+    prov_mad: "",
+    loc_mad: "",
+    ocu_mad: "",
+    bec_sino: "",
+    tipo_bec: "",
+    lug_bec: "",
+    preg_cinco: "",
+    preg_seis: "",
+    preg_siete: "",
+    preg_ocho: "",
+    preg_nueve: "",
+    preg_diez: "",
+    lugfec_post: "",
   });
   // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
   const validation = {
@@ -60,6 +84,10 @@ function RegComp() {
       isValid: true,
     },
     celular: { regex: /^\d{8,12}$/, isValid: true },
+    reg_bec: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
+      isValid: true,
+    },
     ci_bec: { regex: /^\d{8,12}$/, isValid: true },
     facultad: {
       regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
@@ -248,6 +276,8 @@ function RegComp() {
     f.append("email", data.email);
     f.append("carrera", data.carrera);
     f.append("celular", data.celular);
+    f.append("ci_bec", data.ci_bec);
+    f.append("reg_bec", data.reg_bec);
     f.append("institucion", data.institucion);
     f.append("anio", data.anio);
     f.append("ciudad", data.ciudad);
@@ -394,7 +424,7 @@ function RegComp() {
                 <Input
                   name="ci_bec"
                   type="text"
-                  // onChange={handleChange}
+                  onChange={handleChange}
                   value={data.ci_bec}
                 />
                 {!isValid.ci_bec && (
