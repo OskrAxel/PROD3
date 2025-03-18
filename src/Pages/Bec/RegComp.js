@@ -21,6 +21,14 @@ function RegComp() {
     nom_pad: "",
     nom_mad: "",
     ci_bec: "",
+    facultad: "",
+    tipo_inst: "",
+    tipo_carr: "",
+    carr_dep: "",
+    prov_bec: "",
+    sem_carr: "",
+    sem_ing: "",
+    sem_ult: "",
     ci_pad: "",
     tel_pad: "",
     ciu_pad: "",
@@ -85,7 +93,7 @@ function RegComp() {
     },
     celular: { regex: /^\d{8,12}$/, isValid: true },
     reg_bec: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{1,30}$/,
       isValid: true,
     },
     ci_bec: { regex: /^\d{8,12}$/, isValid: true },
@@ -110,15 +118,15 @@ function RegComp() {
       isValid: true,
     },
     sem_carr: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,8}$/,
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{1,8}$/,
       isValid: true,
     },
     sem_ing: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,8}$/,
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{1,8}$/,
       isValid: true,
     },
     sem_ult: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,8}$/,
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{1,8}$/,
       isValid: true,
     },
     anio: { regex: /^\d{4,4}$/, isValid: true },
@@ -194,8 +202,8 @@ function RegComp() {
       regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,200}$/,
       isValid: true,
     },
-    lugfec_postpreg_nueve: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,50}$/,
+    lugfec_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s.,]{1,50}$/,
       isValid: true,
     },
   };
@@ -234,16 +242,16 @@ function RegComp() {
     prov_mad: true,
     loc_mad: true,
     ocu_mad: true,
-    bec_sino: false,
+    bec_sino: true,
     tipo_bec: true,
     lug_bec: true,
-    preg_cinco: false,
-    preg_seis: false,
-    preg_siete: false,
-    preg_ocho: false,
-    preg_nueve: false,
-    preg_diez: false,
-    lugfec_post: false,
+    preg_cinco: true,
+    preg_seis: true,
+    preg_siete: true,
+    preg_ocho: true,
+    preg_nueve: true,
+    preg_diez: true,
+    lugfec_post: true,
   });
 
   const handleChange = (e) => {
@@ -277,6 +285,14 @@ function RegComp() {
     f.append("carrera", data.carrera);
     f.append("celular", data.celular);
     f.append("ci_bec", data.ci_bec);
+    f.append("facultad", data.facultad);
+    f.append("tipo_inst", data.tipo_inst);
+    f.append("tipo_carr", data.tipo_carr);
+    f.append("carr_dep", data.carr_dep);
+    f.append("prov_bec", data.prov_bec);
+    f.append("sem_carr", data.sem_carr);
+    f.append("sem_ing", data.sem_ing);
+    f.append("sem_ult", data.sem_ult);
     f.append("reg_bec", data.reg_bec);
     f.append("institucion", data.institucion);
     f.append("anio", data.anio);
