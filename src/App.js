@@ -1,4 +1,5 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
+import { Button } from "reactstrap";
 import ListUser from "./Pages/Admin/Crud";
 import Administrador from "./Pages/Admin/dashboard";
 import ListUserAdm from "./Pages/Admin/Crud-Adm"; // Corrige el nombre de la importación
@@ -6,6 +7,7 @@ import ListUserPat from "./Pages/Admin/Crud-Pat"; // Corrige el nombre de la imp
 import Informe2 from "./Pages/Admin/informe2";
 import Protected from "./utils/Protected";
 import LoginBec from "./utils/loginBec";
+import RegPost from "./Pages/Postulantes/RegPost";
 import Becario from "./Pages/Bec/Index";
 import Horarios1 from "./Pages/Bec/Horarios/Horarios1";
 import Horarios2 from "./Pages/Bec/Horarios/Horarios2";
@@ -39,40 +41,41 @@ import Nota8 from "./Pages/Bec/Notas/Nota8";
 import Nota9 from "./Pages/Bec/Notas/Nota9";
 import Nota10 from "./Pages/Bec/Notas/Nota10";
 
-// const TIMEOUT_DURATION = 5 * 60 * 1000; // 5 minutos en milisegundos
-
 function App() {
-  // const { logoutSubmit, isAuthenticated } = useAuth(); // Obtén la función de logoutSubmit y el estado de autenticación
-  // const [remainingTime, setRemainingTime] = useState(TIMEOUT_DURATION); // Estado para el tiempo restante
+  const location = useLocation(); // Hook para obtener la ubicación actual
 
-  // // Configurar el temporizador de inactividad
-  // useIdleTimer(TIMEOUT_DURATION, logoutSubmit, setRemainingTime); // Usa el hook de inactividad
+  // Función para encriptar la URL
+  const encryptUrl = (url) => {
+    return btoa(url); // Encriptar la URL usando Base64
+  };
 
-  // // Iniciar el temporizador solo si el usuario está autenticado
-  // useEffect(() => {
-  //   if (isAuthenticated) {
-  //     setRemainingTime(TIMEOUT_DURATION); // Reiniciar el tiempo restante
-  //   } else {
-  //     setRemainingTime(TIMEOUT_DURATION); // Reiniciar el tiempo si el usuario no está autenticado
-  //   }
-  // }, [isAuthenticated]); // Ejecutar el efecto cuando cambie la autenticación // Función para formatear el tiempo restante en minutos y segundos
-  // const formatTime = (time) => {
-  //   const minutes = Math.floor((time % (1000 * 60 * 60)) / (1000 * 60));
-  //   const seconds = Math.floor((time % (1000 * 60)) / 1000);
-  //   return `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
-  // };
+  // Manejar el clic en el enlace
+  const handleRegisterClick = () => {
+    const url = "/registro";
+    const encryptedUrl = encryptUrl(url);
+    window.open(atob(encryptedUrl), "_blank"); // Abrir la URL en una nueva pestaña
+  };
 
   return (
     <div className="flex">
       <div className="content w-100">
-        {/* Mostrar el temporizador de inactividad solo si el usuario está autenticado */}
-        {/* {isAuthenticated && (
-          <div className="inactivity-timer">
-            Tiempo restante para cierre de sesión: {formatTime(remainingTime)}
+        {/* Mostrar el botón solo en la página inicial */}
+        {location.pathname === "/" && (
+          <div>
+            <Button
+              className="btn btn-warning mt-2 ms-2"
+              onClick={handleRegisterClick}>
+              Registrar Postulación
+            </Button>
           </div>
-        )} */}
+        )}
+
         <Routes>
+          {/* Ruta para el login */}
           <Route index exact path="/" element={<LoginBec />} />
+          {/* Ruta para el componente RegPost */}
+          <Route path="/registro" element={<RegPost />} />
+
           <Route path="/Administrador" element={<NavbarAdm />}>
             <Route
               path="Administrador"
@@ -97,6 +100,7 @@ function App() {
             {/* Otras rutas */}
             <Route path="*" element={<h1>Page not found</h1>} />
           </Route>
+
           <Route path="/Becario" element={<NavbarBec />}>
             <Route path="Becario" element={<Protected Component={Becario} />} />
             <Route
@@ -153,6 +157,7 @@ function App() {
             {/* Otras rutas */}
             <Route path="*" element={<h1>Page not found</h1>} />
           </Route>
+
           <Route path="/Personal" element={<NavbarPer />}>
             <Route
               path="Personal"
@@ -170,6 +175,7 @@ function App() {
             {/* Otras rutas */}
             <Route path="*" element={<h1>Page not found</h1>} />
           </Route>
+
           <Route path="*" element={<h1>Page not found</h1>} />
         </Routes>
       </div>
