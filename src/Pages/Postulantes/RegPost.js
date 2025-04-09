@@ -618,20 +618,23 @@ function RegPost() {
     if (name === "fec_bec_post") {
       const dateRegex = /^\d{4}-\d{2}-\d{2}$/; // Valida el formato YYYY-MM-DD
       const isValidValue = dateRegex.test(value); // Comprueba el formato
-
-      // Validar si la fecha es válida
       const date = new Date(value);
       const isDateValid = isValidValue && !isNaN(date.getTime()); // Revisa que sea una fecha válida
-
       setIsValid((prevState) => ({ ...prevState, [name]: isDateValid }));
     } else {
       // Para otros campos, utilizar la validación existente
-      const isValidValue = validation[name].regex.test(value);
+      const isValidValue = validation[name]?.regex.test(value);
       setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
     }
   };
   const peticionPut = async () => {
-    var f = new FormData();
+    const f = new FormData();
+    // Agregar datos al FormData
+
+    // Agregar datos al FormData
+    Object.keys(data).forEach((key) => {
+      f.append(key, data[key]);
+    });
 
     // 1. Información Personal
     f.append("nombre_post", data.nombre_post); // Nombre del estudiante
@@ -718,19 +721,24 @@ function RegPost() {
     f.append("pregI1_post", data.pregI1_post); // Con quiénes de su familia se congrega
     f.append("pregI2_post", data.pregI2_post); // Desde cuándo se congrega y por qué
     f.append("pregI3_post", data.pregI3_post); // Describa su participación actual en la Iglesia
-    f.append("METHOD", "PUT");
-    await axios
-      .post(`https://bqef-bo.com/api/Post/regPost.php`, f)
-      .then((response) => {
-        setData(response.data);
-        console.log(response.data);
-        mostrarAlertaU();
-      })
-      .catch((error) => {
-        console.log(error);
-      });
+    f.append("METHOD", "POST");
+
+    try {
+      const response = await axios.post(
+        `https://bqef-bo.com/api/Post/regPost.php`,
+        f
+      );
+      setData(response.data);
+      console.log(response.data);
+      mostrarAlertaU();
+    } catch (error) {
+      console.error(error);
+    }
   };
-  useEffect(() => {}, []);
+
+  useEffect(() => {
+    // Aquí puedes realizar acciones al montar el componente
+  }, []);
   ////ALERTAS
   const mostrarAlertaU = () => {
     Swal.fire({
@@ -969,7 +977,7 @@ function RegPost() {
                       <Label>Celular:</Label>
                       <Input
                         name="celular_post"
-                        type="text"
+                        type="tel"
                         onChange={handleChange}
                         value={data.celular_post}
                       />
@@ -987,7 +995,7 @@ function RegPost() {
                       <Label>Correo electrónico:</Label>
                       <Input
                         name="email_post"
-                        type="text"
+                        type="email"
                         onChange={handleChange}
                         value={data.email_post}
                       />
@@ -1269,7 +1277,7 @@ function RegPost() {
                       <Table
                         size="sm"
                         bordered
-                        style={{ width: "50%", borderradius: "3px" }}>
+                        style={{ width: "50%", borderRadius: "3px" }}>
                         <thead>
                           <tr>
                             <th>Semestre</th>
@@ -1279,126 +1287,56 @@ function RegPost() {
                           </tr>
                         </thead>
                         <tbody>
-                          <tr>
-                            <td>1º Primer</td>
-                            <td>
-                              <Input
-                                name="prom1_post"
-                                type="text"
-                                onChange={handleChange}
-                                value={data.prom1_post}
-                              />
-                              {!isValid.prom1_post && (
-                                <span style={{ color: "red" }}>
-                                  Solo números
-                                </span>
-                              )}
-                            </td>
-                            <td>1º Primer</td>
-                            <td>
-                              <Input
-                                name="promA1_post"
-                                type="text"
-                                onChange={handleChange}
-                                value={data.promA1_post}
-                              />
-                              {!isValid.promA1_post && (
-                                <span style={{ color: "red" }}>
-                                  Solo números
-                                </span>
-                              )}
-                            </td>
-                          </tr>
-                          <tr>
-                            <td>2º Segundo</td>
-                            <td>
-                              <Input
-                                name="prom2_post"
-                                type="text"
-                                onChange={handleChange}
-                                value={data.prom2_post}
-                              />
-                              {!isValid.prom2_post && (
-                                <span style={{ color: "red" }}>
-                                  Solo números
-                                </span>
-                              )}
-                            </td>
-                            <td>2º Segundo</td>
-                            <td>
-                              <Input
-                                name="promA2_post"
-                                type="text"
-                                onChange={handleChange}
-                                value={data.promA2_post}
-                              />
-                              {!isValid.promA2_post && (
-                                <span style={{ color: "red" }}>
-                                  Solo números
-                                </span>
-                              )}
-                            </td>
-                          </tr>
-                          <tr>
-                            <td>3º Tercer</td>
-                            <td>
-                              <Input
-                                name="prom3_post"
-                                type="text"
-                                onChange={handleChange}
-                                value={data.prom3_post}
-                              />
-                              {!isValid.prom3_post && (
-                                <span style={{ color: "red" }}>
-                                  Solo números
-                                </span>
-                              )}
-                            </td>
-                            <td>3º Tercer</td>
-                            <td>
-                              <Input
-                                name="promA3_post"
-                                type="text"
-                                onChange={handleChange}
-                                value={data.promA3_post}
-                              />
-                              {!isValid.promA3_post && (
-                                <span style={{ color: "red" }}>
-                                  Solo números
-                                </span>
-                              )}
-                            </td>
-                          </tr>
-                          <tr>
-                            <td>4º Cuarto</td>
-                            <td>
-                              <Input
-                                name="prom4_post"
-                                type="text"
-                                onChange={handleChange}
-                                value={data.prom4_post}
-                              />
-                              {!isValid.prom4_post && (
-                                <span style={{ color: "red" }}>
-                                  Solo números
-                                </span>
-                              )}
-                            </td>
-                            <td>4º Cuarto</td>
-                            <td>
-                              <Input
-                                name="promA4_post"
-                                type="text"
-                                onChange={handleChange}
-                                value={data.promA4_post}
-                              />
-                              {!isValid.promA4_post && (
-                                <span style={{ color: "red" }}>
-                                  Solo números
-                                </span>
-                              )}
-                            </td>
-                          </tr>
+                          {[1, 2, 3, 4].map((semestre) => (
+                            <tr key={semestre}>
+                              <td>
+                                {semestre}º{" "}
+                                {semestre === 1
+                                  ? "Primer"
+                                  : semestre === 2
+                                  ? "Segundo"
+                                  : semestre === 3
+                                  ? "Tercer"
+                                  : "Cuarto"}
+                              </td>
+                              <td>
+                                <Input
+                                  name={`prom${semestre}_post`}
+                                  type="text"
+                                  onChange={handleChange}
+                                  value={data[`prom${semestre}_post`]}
+                                />
+                                {!isValid[`prom${semestre}_post`] && (
+                                  <span style={{ color: "red" }}>
+                                    Solo números
+                                  </span>
+                                )}
+                              </td>
+                              <td>
+                                {semestre}º{" "}
+                                {semestre === 1
+                                  ? "Primer"
+                                  : semestre === 2
+                                  ? "Segundo"
+                                  : semestre === 3
+                                  ? "Tercer"
+                                  : "Cuarto"}
+                              </td>
+                              <td>
+                                <Input
+                                  name={`promA${semestre}_post`}
+                                  type="text"
+                                  onChange={handleChange}
+                                  value={data[`promA${semestre}_post`]}
+                                />
+                                {!isValid[`promA${semestre}_post`] && (
+                                  <span style={{ color: "red" }}>
+                                    Solo números
+                                  </span>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
                         </tbody>
                       </Table>
                     </div>
@@ -1472,9 +1410,9 @@ function RegPost() {
                         onChange={handleChange}
                         value={data.turnstu_post}>
                         <option value="">Seleccione una opción</option>
-                        <option value="Convenio">Mañana</option>
-                        <option value="Publico">Tarde</option>
-                        <option value="Publico">Noche</option>
+                        <option value="Mañana">Mañana</option>
+                        <option value="Tarde">Tarde</option>
+                        <option value="Noche">Noche</option>
                       </Input>
                       {!isValid.turnstu_post && (
                         <span style={{ color: "red" }}>
@@ -1608,7 +1546,7 @@ function RegPost() {
                       <Label>N° celular:</Label>
                       <Input
                         name="celp_post"
-                        type="text"
+                        type="tel"
                         onChange={handleChange}
                         value={data.celp_post}
                       />
@@ -1745,7 +1683,7 @@ function RegPost() {
                       <Label>N° celular:</Label>
                       <Input
                         name="celm_post"
-                        type="text"
+                        type="tel"
                         onChange={handleChange}
                         value={data.celm_post}
                       />
@@ -2043,7 +1981,7 @@ function RegPost() {
                       <Table
                         size="sm"
                         bordered
-                        style={{ width: "50%", borderradius: "3px" }}>
+                        style={{ width: "50%", borderRadius: "3px" }}>
                         <thead>
                           <tr>
                             <th>N°</th>
@@ -2052,130 +1990,39 @@ function RegPost() {
                           </tr>
                         </thead>
                         <tbody>
-                          <tr>
-                            <td>1.</td>
-                            <td>
-                              <Input
-                                name="her1_post"
-                                type="text"
-                                onChange={handleChange}
-                                value={data.her1_post}
-                              />
-                              {!isValid.her1_post && (
-                                <span style={{ color: "red" }}>
-                                  El texto debe tener como máximo 30 letras y
-                                  espacios
-                                </span>
-                              )}
-                            </td>
-                            <td>
-                              <Input
-                                name="acth1_post"
-                                type="text"
-                                onChange={handleChange}
-                                value={data.acth1_post}
-                              />
-                              {!isValid.acth1_post && (
-                                <span style={{ color: "red" }}>
-                                  El texto debe tener como máximo 30 letras y
-                                  espacios
-                                </span>
-                              )}
-                            </td>
-                          </tr>
-                          <tr>
-                            <td>2.</td>
-                            <td>
-                              <Input
-                                name="her2_post"
-                                type="text"
-                                onChange={handleChange}
-                                value={data.her2_post}
-                              />
-                              {!isValid.her2_post && (
-                                <span style={{ color: "red" }}>
-                                  El texto debe tener como máximo 30 letras y
-                                  espacios
-                                </span>
-                              )}
-                            </td>
-                            <td>
-                              <Input
-                                name="acth2_post"
-                                type="text"
-                                onChange={handleChange}
-                                value={data.acth2_post}
-                              />
-                              {!isValid.acth2_post && (
-                                <span style={{ color: "red" }}>
-                                  El texto debe tener como máximo 30 letras y
-                                  espacios
-                                </span>
-                              )}
-                            </td>
-                          </tr>
-                          <tr>
-                            <td>3.</td>
-                            <td>
-                              <Input
-                                name="her3_post"
-                                type="text"
-                                onChange={handleChange}
-                                value={data.her3_post}
-                              />
-                              {!isValid.her3_post && (
-                                <span style={{ color: "red" }}>
-                                  El texto debe tener como máximo 30 letras y
-                                  espacios
-                                </span>
-                              )}
-                            </td>
-                            <td>
-                              <Input
-                                name="acth3_post"
-                                type="text"
-                                onChange={handleChange}
-                                value={data.acth3_post}
-                              />
-                              {!isValid.acth3_post && (
-                                <span style={{ color: "red" }}>
-                                  El texto debe tener como máximo 30 letras y
-                                  espacios
-                                </span>
-                              )}
-                            </td>
-                          </tr>
-                          <tr>
-                            <td>4.</td>
-                            <td>
-                              <Input
-                                name="her4_post"
-                                type="text"
-                                onChange={handleChange}
-                                value={data.her4_post}
-                              />
-                              {!isValid.her4_post && (
-                                <span style={{ color: "red" }}>
-                                  El texto debe tener como máximo 30 letras y
-                                  espacios
-                                </span>
-                              )}
-                            </td>
-                            <td>
-                              <Input
-                                name="acth4_post"
-                                type="text"
-                                onChange={handleChange}
-                                value={data.acth4_post}
-                              />
-                              {!isValid.acth4_post && (
-                                <span style={{ color: "red" }}>
-                                  El texto debe tener como máximo 30 letras y
-                                  espacios
-                                </span>
-                              )}
-                            </td>
-                          </tr>
+                          {[1, 2, 3, 4].map((index) => (
+                            <tr key={index}>
+                              <td>{index}.</td>
+                              <td>
+                                <Input
+                                  name={`her${index}_post`}
+                                  type="text"
+                                  onChange={handleChange}
+                                  value={data[`her${index}_post`]}
+                                />
+                                {!isValid[`her${index}_post`] && (
+                                  <span style={{ color: "red" }}>
+                                    El texto debe tener como máximo 30 letras y
+                                    espacios
+                                  </span>
+                                )}
+                              </td>
+                              <td>
+                                <Input
+                                  name={`acth${index}_post`}
+                                  type="text"
+                                  onChange={handleChange}
+                                  value={data[`acth${index}_post`]}
+                                />
+                                {!isValid[`acth${index}_post`] && (
+                                  <span style={{ color: "red" }}>
+                                    El texto debe tener como máximo 30 letras y
+                                    espacios
+                                  </span>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
                         </tbody>
                       </Table>
                     </div>
@@ -2225,7 +2072,7 @@ function RegPost() {
                 <Row>
                   <Col md={4}>
                     <FormGroup>
-                      <Label>congregación dependiente:</Label>
+                      <Label>Congregación dependiente:</Label>
                       <Input
                         name="congdep_post"
                         type="text"
@@ -2260,7 +2107,7 @@ function RegPost() {
                       <Label>N° Celular:</Label>
                       <Input
                         name="celpast_post"
-                        type="text"
+                        type="tel"
                         onChange={handleChange}
                         value={data.celpast_post}
                       />
