@@ -1,4 +1,315 @@
-.active {
-  background-color: #e8e8e880 !important; /* Cambia el color de fondo a rojo */
-  color: #000000 !important; /* Cambia el color del texto a blanco para mejor contraste */
+// .active {
+//   background-color: #e8e8e880 !important; /* Cambia el color de fondo a rojo */
+//   color: #000000 !important; /* Cambia el color del texto a blanco para mejor contraste */
+// }
+$primary-color: #f35b3f;
+$background-color: #e9ecef;
+$text-color: #000000;
+$font-family: "Roboto", sans-serif;
+
+body {
+  font-family: $font-family;
+  font-size: 16px;
+  font-weight: 300;
+  color: $text-color;
+  line-height: 30px;
+  // text-align: center;
+  background-color: $background-color;
+}
+
+strong {
+  font-weight: 500;
+}
+
+a,
+a:hover,
+a:focus {
+  color: $primary-color;
+  text-decoration: none;
+  transition: all 0.3s;
+}
+
+h1,
+h2 {
+  margin-top: 10px;
+  font-size: 38px;
+  font-weight: 100;
+  color: #555;
+  line-height: 50px;
+}
+
+h3 {
+  font-size: 22px;
+  font-weight: 300;
+  color: #555;
+  line-height: 30px;
+}
+
+h4 {
+  font-size: 18px;
+  font-weight: 300;
+  color: #555;
+  line-height: 26px;
+}
+
+img {
+  max-width: 100%;
+}
+
+::-moz-selection {
+  background: $primary-color;
+  color: #fff;
+}
+
+::selection {
+  background: $primary-color;
+  color: #fff;
+}
+
+/***** Top menu *****/
+
+.navbar {
+  padding-top: 10px;
+  background: rgba(51, 51, 51, 0.3);
+  border: 0;
+  transition: all 0.3s;
+
+  &.navbar-no-bg {
+    background: none;
+  }
+
+  ul.navbar-nav {
+    font-size: 16px;
+    color: #fff;
+
+    li {
+      padding-top: 8px;
+      padding-bottom: 8px;
+
+      .li-text {
+        opacity: 0.8;
+      }
+
+      a {
+        display: inline;
+        padding: 0;
+        color: #fff;
+
+        &:hover {
+          color: #fff;
+          opacity: 1;
+          border-bottom: 1px dotted #fff;
+        }
+
+        &:focus {
+          color: #fff;
+          outline: 0;
+          opacity: 1;
+          border-bottom: 1px dotted #fff;
+        }
+      }
+
+      .li-social {
+        a {
+          margin: 0 5px;
+          font-size: 28px;
+          vertical-align: middle;
+
+          &:hover,
+          &:focus {
+            border: 0;
+            color: $primary-color;
+          }
+        }
+      }
+    }
+  }
+}
+
+/***** Top content *****/
+
+.top-content {
+  padding: 40px 0 170px 0;
+
+  .text {
+    color: #000000;
+
+    h1 {
+      color: #000000;
+    }
+  }
+
+  .description {
+    margin: 20px 0 10px 0;
+
+    p {
+      opacity: 0.8;
+    }
+
+    a {
+      color: #fff;
+
+      &:hover,
+      &:focus {
+        border-bottom: 1px dotted #fff;
+      }
+    }
+  }
+}
+
+.form-box {
+  padding-top: 40px;
+}
+
+.f1 {
+  padding: 25px;
+  background: #fff;
+  border-radius: 4px;
+
+  h3 {
+    margin-top: 0;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+  }
+
+  .f1-steps {
+    overflow: hidden;
+    position: relative;
+    margin-top: 20px;
+    text-align: center;
+
+    .f1-progress {
+      position: absolute;
+      top: 24px;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background: #ddd;
+
+      .f1-progress-line {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 1px;
+        background: $primary-color;
+      }
+    }
+
+    .f1-step {
+      position: relative;
+      float: left;
+      width: 33.333333%;
+      padding: 0 5px;
+
+      .f1-step-icon {
+        display: inline-block;
+        width: 40px;
+        height: 40px;
+        margin-top: 4px;
+        background: #ddd;
+        font-size: 16px;
+        color: #fff;
+        line-height: 40px;
+        border-radius: 50%;
+
+        &.activated {
+          background: #fff;
+          border: 1px solid $primary-color;
+          color: $primary-color;
+          line-height: 38px;
+        }
+
+        &.active {
+          width: 48px;
+          height: 48px;
+          margin-top: 0;
+          background: $primary-color;
+          font-size: 22px;
+          line-height: 48px;
+        }
+      }
+
+      p {
+        color: #ccc;
+
+        &.activated {
+          color: $primary-color;
+        }
+
+        &.active {
+          color: $primary-color;
+        }
+      }
+    }
+  }
+
+  fieldset {
+    display: none;
+    text-align: left;
+  }
+
+  .f1-buttons {
+    text-align: right;
+  }
+
+  .input-error {
+    border-color: $primary-color;
+  }
+}
+
+/***** Media queries *****/
+
+@media (max-width: 767px) {
+  .navbar {
+    padding-top: 0;
+  }
+
+  .navbar.navbar-no-bg {
+    background: rgba(51, 51, 51, 0.9);
+  }
+
+  .top-content {
+    padding: 40px 0 110px 0;
+  }
+}
+
+@media (max-width: 415px) {
+  h1,
+  h2 {
+    font-size: 32px;
+  }
+
+  .f1 {
+    padding-bottom: 20px;
+  }
+
+  .f1-buttons button {
+    margin-bottom: 5px;
+  }
+}
+
+/* Retina-ize images/icons */
+@media only screen and (-webkit-min-device-pixel-ratio: 2),
+  only screen and (min--moz-device-pixel-ratio: 2),
+  only screen and (-o-min-device-pixel-ratio: 2/1),
+  only screen and (min-device-pixel-ratio: 2),
+  only screen and (min-resolution: 192dpi),
+  only screen and (min-resolution: 2dppx) {
+  /* Aquí puedes agregar estilos específicos para pantallas Retina si es necesario */
+}
+////tabla
+table {
+  border-collapse: collapse; /* Para que los bordes se vean como uno solo */
+  width: 100%; /* Ajusta el ancho de la tabla */
+}
+th,
+td {
+  border: 1px solid black; /* Bordes para las celdas */
+  text-align: center; /* Centrar el contenido horizontalmente */
+  vertical-align: middle; /* Centrar el contenido verticalmente */
+  padding: 8px; /* Espaciado interno */
+  height: 50px; /* Altura mínima de las filas */
+}
+th {
+  background-color: #f2f2f2; /* Color de fondo para los encabezados */
 }
