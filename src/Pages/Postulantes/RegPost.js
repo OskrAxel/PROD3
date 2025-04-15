@@ -9,7 +9,8 @@ import {
   Row,
   Col,
 } from "reactstrap";
-import { FaUser, FaKey, FaCheck } from "react-icons/fa"; // Importa los íconos que necesitas
+import { FaUser, FaCheck } from "react-icons/fa"; // Importa los íconos que necesitas
+import Swal from "sweetalert2";
 import axios from "axios"; // Importa Axios
 import "./Registro.scss"; // Asegúrate de que la ruta sea correcta
 
@@ -1127,28 +1128,106 @@ const RegPost = () => {
       content: (
         <>
           <FormGroup>
-            <Label for="f1-exchange-percentage" className="sr-only">
-              Porcentaje en Permutas
+            <Label for="igle_post" className="sr-only">
+              Iglesia Nacional:
             </Label>
             <Input
               type="text"
-              name="exchangePercentage"
-              placeholder="Porcentaje en Permutas"
-              id="f1-exchange-percentage"
-              value={formData.exchangePercentage}
+              name="igle_post"
+              placeholder="Escribe..."
+              id="igle_post"
+              value={formData.igle_post}
               onChange={handleChange}
             />
           </FormGroup>
           <FormGroup>
-            <Label for="f1-exchange-preference" className="sr-only">
-              Que te gustaría Intercambiar?
+            <Label for="junmen_post" className="sr-only">
+              Junta Mensual:
             </Label>
             <Input
               type="text"
-              name="exchangePreference"
-              placeholder="Que te gustaría Intercambiar?"
-              id="f1-exchange-preference"
-              value={formData.exchangePreference}
+              name="junmen_post"
+              placeholder="Escribe..."
+              id="junmen_post"
+              value={formData.junmen_post}
+              onChange={handleChange}
+            />
+          </FormGroup>
+          <FormGroup>
+            <Label for="congdep_post" className="sr-only">
+              Congregación Dependiente:
+            </Label>
+            <Input
+              type="text"
+              name="congdep_post"
+              placeholder="Escribe..."
+              id="congdep_post"
+              value={formData.congdep_post}
+              onChange={handleChange}
+            />
+          </FormGroup>
+          <FormGroup>
+            <Label for="nompast_post" className="sr-only">
+              Apellidos y nombre(s) del Pastor:
+            </Label>
+            <Input
+              type="text"
+              name="nompast_post"
+              placeholder="Escribe..."
+              id="nompast_post"
+              value={formData.nompast_post}
+              onChange={handleChange}
+            />
+          </FormGroup>
+          <FormGroup>
+            <Label for="celpast_post" className="sr-only">
+              Nº de Celular:
+            </Label>
+            <Input
+              type="text"
+              name="celpast_post"
+              placeholder="Escribe..."
+              id="celpast_post"
+              value={formData.celpast_post}
+              onChange={handleChange}
+            />
+          </FormGroup>
+          <FormGroup>
+            <Label for="pregI1_post" className="sr-only">
+              ¿Con quiénes de su familia se congrega?
+            </Label>
+            <Input
+              type="text"
+              name="pregI1_post"
+              placeholder="Escribe..."
+              id="pregI1_post"
+              value={formData.pregI1_post}
+              onChange={handleChange}
+            />
+          </FormGroup>
+          <FormGroup>
+            <Label for="pregI2_post" className="sr-only">
+              ¿Desde cuándo se congrega y por qué?
+            </Label>
+            <Input
+              type="text"
+              name="pregI2_post"
+              placeholder="Escribe..."
+              id="pregI2_post"
+              value={formData.pregI2_post}
+              onChange={handleChange}
+            />
+          </FormGroup>
+          <FormGroup>
+            <Label for="pregI3_post" className="sr-only">
+              Describa su participación actual en la Iglesia:
+            </Label>
+            <Input
+              type="text"
+              name="pregI3_post"
+              placeholder="Escribe..."
+              id="pregI3_post"
+              value={formData.pregI3_post}
               onChange={handleChange}
             />
           </FormGroup>
@@ -1256,7 +1335,8 @@ const RegPost = () => {
       !formData.pregI2_post ||
       !formData.pregI3_post
     ) {
-      alert("Por favor, completa todos los campos requeridos.");
+      // alert("Por favor, completa todos los campos requeridos.");
+      mostrarAlertaT();
       return;
     }
 
@@ -1266,7 +1346,8 @@ const RegPost = () => {
         formData
       );
       console.log(response.data); // Maneja la respuesta de la API
-      alert("Información guardada");
+      // alert("Información guardada");
+      mostrarAlertaE();
       // Opcional: Reiniciar el formulario o redirigir al usuario
       setFormData({
         //1. Información Personal
@@ -1366,10 +1447,38 @@ const RegPost = () => {
       setCurrentStep(0); // Reiniciar al primer paso
     } catch (error) {
       console.error("Error al enviar los datos:", error);
-      alert("Hubo un error al guardar la información");
+      // alert("Hubo un error al guardar la información");
+      mostrarAlertaD();
     }
   };
-
+  ////Alertas
+  const mostrarAlertaD = () => {
+    Swal.fire({
+      confirmButtonColor: "#dc3545",
+      title: "Éxito!",
+      text: "Hubo un error al guardar la información",
+      timer: 5000,
+      icon: "danger",
+    });
+  };
+  const mostrarAlertaT = () => {
+    Swal.fire({
+      confirmButtonColor: "#ffc107",
+      title: "Éxito!",
+      text: "Por favor, completa todos los campos requeridos.",
+      timer: 5000,
+      icon: "warning",
+    });
+  };
+  const mostrarAlertaE = () => {
+    Swal.fire({
+      confirmButtonColor: "#2E8B57",
+      title: "Éxito!",
+      text: "Información guardada",
+      timer: 5000,
+      icon: "success",
+    });
+  };
   return (
     <Container className="top-content">
       <Row>
@@ -1377,10 +1486,12 @@ const RegPost = () => {
           xs="12" // Ocupa el 100% en pantallas extra pequeñas
           sm="10" // Ocupa el 10% en pantallas pequeñas
           md="8" // Ocupa el 66.67% en pantallas medianas
-          lg="6" // Ocupa el 50% en pantallas grandes
-          className="offset-sm-1 offset-md-2 offset-lg-3">
+          lg="12" // Ocupa el 50% en pantallas grandes
+          className="">
           <Form onSubmit={handleSubmit} className="f1">
-            <h3>{steps[currentStep].title}</h3>
+            <div className="tra title-form" style={{ borderRadius: "5px" }}>
+              <h2 className>{steps[currentStep].title}</h2>
+            </div>
             <div className="f1-steps">
               <div className="f1-progress">
                 <div
@@ -1397,9 +1508,9 @@ const RegPost = () => {
                   }`}>
                   <div className="f1-step-icon">
                     {index === 0 && <FaUser />}
-                    {index === 1 && <FaKey />}
-                    {index === 2 && <FaKey />}
-                    {index === 3 && <FaKey />}
+                    {index === 1 && <FaUser />}
+                    {index === 2 && <FaUser />}
+                    {index === 3 && <FaUser />}
                     {index === 4 && <FaCheck />}
                   </div>
                   <p>{step.title}</p>
@@ -1412,22 +1523,17 @@ const RegPost = () => {
               {steps[currentStep].content}
               <div className="f1-buttons">
                 {currentStep > 0 && (
-                  <Button
-                    type="button"
-                    className="btn btn-previous"
-                    onClick={prevStep}>
+                  <Button type="button" color="danger" onClick={prevStep}>
                     Atrás
                   </Button>
                 )}
+                <>&emsp;</>
                 {currentStep < steps.length - 1 ? (
-                  <Button
-                    type="button"
-                    className="btn btn-next"
-                    onClick={nextStep}>
+                  <Button type="button" color="primary" onClick={nextStep}>
                     Siguiente
                   </Button>
                 ) : (
-                  <Button type="submit" className="btn btn-submit">
+                  <Button type="submit" color="success">
                     Guardar Información
                   </Button>
                 )}
