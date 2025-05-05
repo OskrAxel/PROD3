@@ -5,6 +5,7 @@ import Administrador from "./Pages/Admin/dashboard";
 import ListUserAdm from "./Pages/Admin/Crud-Adm"; // Corrige el nombre de la importación
 import ListUserPat from "./Pages/Admin/Crud-Pat"; // Corrige el nombre de la importación
 import Informe2 from "./Pages/Admin/informe2";
+import CargaDocA from "./Pages/Admin/CargaDocA";
 import Protected from "./utils/Protected";
 import LoginBec from "./utils/loginBec";
 import RegPost from "./Pages/Postulantes/RegPost";
@@ -64,7 +65,8 @@ function App() {
           <div>
             <Button
               className="btn btn-warning mt-2 ms-2"
-              onClick={handleRegisterClick}>
+              onClick={handleRegisterClick}
+            >
               Registrar Postulación
             </Button>
           </div>
@@ -96,6 +98,10 @@ function App() {
             <Route
               path="informe2"
               element={<Protected Component={Informe2} />}
+            />
+            <Route
+              path="cargara"
+              element={<Protected Component={CargaDocA} />}
             />
             {/* Otras rutas */}
             <Route path="*" element={<h1>Page not found</h1>} />

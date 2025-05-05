@@ -911,7 +911,8 @@ function RegComp() {
                   name="bec_sino"
                   type="select"
                   onChange={handleChange}
-                  value={data.bec_sino}>
+                  value={data.bec_sino}
+                >
                   <option value="Si">Sí</option>
                   <option value="No">No</option>
                 </Input>
@@ -1157,7 +1158,8 @@ function RegComp() {
               !isValid.preg_nueve ||
               !isValid.preg_diez ||
               !isValid.lugfec_post
-            }>
+            }
+          >
             Modificar
           </Button>
         </Form>

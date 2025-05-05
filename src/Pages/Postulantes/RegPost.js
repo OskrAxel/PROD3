@@ -16,13 +16,13 @@ import "./Registro.scss"; // Asegúrate de que la ruta sea correcta
 
 const RegPost = () => {
   const [currentStep, setCurrentStep] = useState(0);
+  const [errorMessage, setErrorMessage] = useState("");
   const [formData, setFormData] = useState({
     //1. Información Personal
     nombre_post: "",
     apellido_post: "",
     fec_bec_post: "",
     exp_bec_post: "",
-    edad_post: "",
     servmil_post: "",
     celular_post: "",
     ci_bec_post: "",
@@ -52,8 +52,6 @@ const RegPost = () => {
     prom4_post: "",
     promA1_post: "",
     promA2_post: "",
-    promA3_post: "",
-    promA4_post: "",
     xqcarr_post: "",
     gast_post: "",
     semanio_post: "",
@@ -111,6 +109,306 @@ const RegPost = () => {
     pregI2_post: "", // Desde cuándo se congrega y por qué
     pregI3_post: "", // Describa su participación actual en la Iglesia
   });
+  // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
+  const validation = {
+    //1. Información Personal
+    nombre_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,20}$/,
+      isValid: true,
+    },
+    apellido_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,20}$/,
+      isValid: true,
+    },
+    ci_bec_post: { regex: /^\d{6,12}$/, isValid: true },
+    exp_bec_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,20}$/,
+      isValid: true,
+    },
+    nacion_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,20}$/,
+      isValid: true,
+    },
+    servmil_post: { regex: /^\d{4,4}$/, isValid: true },
+    celular_post: { regex: /^\d{8,12}$/, isValid: true },
+    email_post: {
+      regex:
+        /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/,
+      isValid: false,
+    },
+    dir_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,60}$/,
+      isValid: true,
+    },
+    // 2. Formación Primaria y Secundaria
+    inst_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{1,20}$/,
+      isValid: true,
+    },
+    gradcol_post: { regex: /^\d{4,4}$/, isValid: true },
+    prom_post: { regex: /^(100(\.0+)?|[1-9]?\d(\.\d+)?)$/, isValid: true },
+    trab_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,60}$/,
+      isValid: true,
+    },
+    // 3. Proceso de Formación en Educación Superior
+    instsup_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{1,40}$/,
+      isValid: true,
+    },
+    dirinst_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{1,60}$/,
+      isValid: true,
+    },
+    anioing_post: { regex: /^\d{4,4}$/, isValid: true },
+    matri_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{1,20}$/,
+      isValid: true,
+    },
+    carr_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
+      isValid: true,
+    },
+    semcurs_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,15}$/,
+      isValid: true,
+    },
+    prom1_post: { regex: /^(100(\.0+)?|[1-9]?\d(\.\d+)?)$/, isValid: true },
+    prom2_post: { regex: /^(100(\.0+)?|[1-9]?\d(\.\d+)?)$/, isValid: true },
+    prom3_post: { regex: /^(100(\.0+)?|[1-9]?\d(\.\d+)?)$/, isValid: true },
+    prom4_post: { regex: /^(100(\.0+)?|[1-9]?\d(\.\d+)?)$/, isValid: true },
+    promA1_post: { regex: /^(100(\.0+)?|[1-9]?\d(\.\d+)?)$/, isValid: true },
+    promA2_post: { regex: /^(100(\.0+)?|[1-9]?\d(\.\d+)?)$/, isValid: true },
+    xqcarr_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,60}$/,
+      isValid: true,
+    },
+    gast_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,80}$/,
+      isValid: true,
+    },
+    semanio_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{1,20}$/,
+      isValid: true,
+    },
+    diststu_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{1,20}$/,
+      isValid: true,
+    },
+    xqmedio_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,20}$/,
+      isValid: true,
+    },
+    cuartpag_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{1,20}$/,
+      isValid: true,
+    },
+    otract_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,40}$/,
+      isValid: true,
+    },
+    // 4. Datos de la Familia
+    nomp_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,40}$/,
+      isValid: true,
+    },
+    edadp_post: { regex: /^(1[01]?[0-9]|[1-9]?[0-9])$/, isValid: true },
+    celp_post: { regex: /^\d{8,12}$/, isValid: true },
+    profp_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,50}$/,
+      isValid: true,
+    },
+    trabp_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{1,40}$/,
+      isValid: true,
+    },
+    actp_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,20}$/,
+      isValid: true,
+    },
+    htrabp_post: { regex: /^(24|[0-1]?[0-9])$/, isValid: true },
+    ingp_post: { regex: /^\d{1,5}$/, isValid: true },
+    nomm_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,40}$/,
+      isValid: true,
+    },
+    edadm_post: { regex: /^(1[01]?[0-9]|[1-9]?[0-9])$/, isValid: true },
+    celm_post: { regex: /^\d{8,12}$/, isValid: true },
+    profm_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,50}$/,
+      isValid: true,
+    },
+    trabm_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{1,40}$/,
+      isValid: true,
+    },
+    actm_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,20}$/,
+      isValid: true,
+    },
+    htrabm_post: { regex: /^(24|[0-1]?[0-9])$/, isValid: true },
+    ingm_post: { regex: /^\d{1,5}$/, isValid: true },
+    dirpm_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{1,50}$/,
+      isValid: true,
+    },
+    vivepm_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
+      isValid: true,
+    },
+    pagalq_post: { regex: /^\d{1,5}$/, isValid: true },
+    quienbec_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
+      isValid: true,
+    },
+    herm_post: { regex: /^(15|[0-1]?[0-9])$/, isValid: true },
+    hermm_post: { regex: /^(15|[0-1]?[0-9])$/, isValid: true },
+    hermv_post: { regex: /^(15|[0-1]?[0-9])$/, isValid: true },
+    herm1: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
+      isValid: true,
+    },
+    acther1: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,40}$/,
+      isValid: true,
+    },
+    herm2: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
+      isValid: true,
+    },
+    acther2: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,40}$/,
+      isValid: true,
+    },
+    herm3: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
+      isValid: true,
+    },
+    acther3: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,40}$/,
+      isValid: true,
+    },
+    herm4: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
+      isValid: true,
+    },
+    acther4: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,40}$/,
+      isValid: true,
+    },
+    // 5. Datos de la congregación
+    igle_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,40}$/,
+      isValid: true,
+    },
+    junmen_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,40}$/,
+      isValid: true,
+    },
+    congdep_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,40}$/,
+      isValid: true,
+    },
+    nompast_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,40}$/,
+      isValid: true,
+    },
+    celpast_post: { regex: /^\d{8,12}$/, isValid: true },
+    pregI1_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,40}$/,
+      isValid: true,
+    },
+    pregI2_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,60}$/,
+      isValid: true,
+    },
+    pregI3_post: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
+      isValid: true,
+    },
+  };
+  const [isValid, setIsValid] = useState({
+    //1. Información Personal
+    nombre_post: true,
+    apellido_post: true,
+    ci_bec_post: true,
+    exp_bec_post: true,
+    nacion_post: true,
+    servmil_post: true,
+    fec_bec_post: true,
+    celular_post: true,
+    email_post: true,
+    dir_post: true,
+    // 2. Formación Primaria y Secundaria
+    inst_post: true,
+    gradcol_post: true,
+    prom_post: true,
+    trab_post: true,
+    // 3. Proceso de Formación en Educación Superior
+    instsup_post: true,
+    dirinst_post: true,
+    anioing_post: true,
+    matri_post: true,
+    carr_post: true,
+    semcurs_post: true,
+    prom1_post: true,
+    prom2_post: true,
+    prom3_post: true,
+    prom4_post: true,
+    promA1_post: true,
+    promA2_post: true,
+    xqcarr_post: true,
+    gast_post: true,
+    semanio_post: true,
+    diststu_post: true,
+    xqmedio_post: true,
+    cuartpag_post: true,
+    otract_post: true,
+    // 4. Datos de la Familia 34 var
+    nomp_post: true,
+    edadp_post: true,
+    celp_post: true,
+    profp_post: true,
+    trabp_post: true,
+    actp_post: true,
+    htrabp_post: true,
+    ingp_post: true,
+
+    nomm_post: true,
+    edadm_post: true,
+    celm_post: true,
+    profm_post: true,
+    trabm_post: true,
+    actm_post: true,
+    htrabm_post: true,
+    ingm_post: true,
+
+    dirpm_post: true,
+    vivepm_post: true,
+    pagalq_post: true,
+    quienbec_post: true,
+    herm_post: true,
+    hermm_post: true,
+    hermv_post: true,
+    herm1: true,
+    herm2: true,
+    herm3: true,
+    herm4: true,
+    acther1: true,
+    acther2: true,
+    acther3: true,
+    acther4: true,
+    // 5. Datos de la congregación
+    igle_post: true,
+    junmen_post: true,
+    congdep_post: true,
+    nompast_post: true,
+    celpast_post: true,
+    pregI1_post: true,
+    pregI2_post: true,
+    pregI3_post: true,
+  });
+
   // Manejo de cambios en los campos del formulario
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -118,6 +416,31 @@ const RegPost = () => {
       ...prevData,
       [name]: value,
     }));
+
+    // Validación especial para el campo de fecha
+    if (name === "fec_bec_post") {
+      const date = new Date(value);
+      const today = new Date();
+
+      // Validar si la fecha es válida y no está en el futuro
+      const isValidValue = !isNaN(date.getTime()) && date <= today;
+      setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
+
+      // Si deseas manejar el mensaje de error también, puedes hacerlo aquí
+      if (!isValidValue) {
+        setErrorMessage(
+          date > today
+            ? "La fecha no puede ser en el futuro"
+            : "Fecha no válida"
+        );
+      } else {
+        setErrorMessage(""); // Restablecer mensaje de error si es válido
+      }
+    } else {
+      // Usar regex para otros campos según su validación específica
+      const isValidValue = validation[name]?.regex.test(value) ?? true;
+      setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
+    }
   };
 
   const steps = [
@@ -126,6 +449,13 @@ const RegPost = () => {
       content: (
         <>
           <Label for="nombre_post">INFORMACION DE DATOS PERSONALES:</Label>
+          <Input
+            type="file"
+            className="form-control"
+            accept="archivo_foto/*"
+            onChange={(e) => setImagenP(e.target.files[0])}
+            multiple
+          />
           <FormGroup>
             <Label for="nombre_post" className="sr-only">
               Nombre(s):
@@ -138,6 +468,11 @@ const RegPost = () => {
               value={formData.nombre_post}
               onChange={handleChange}
             />
+            {!isValid.nombre_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 20 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="apellido_post" className="sr-only">
@@ -151,19 +486,27 @@ const RegPost = () => {
               value={formData.apellido_post}
               onChange={handleChange}
             />
+            {!isValid.apellido_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 20 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="ci_bec_post" className="sr-only">
               Nº Carnet de Identidad:
             </Label>
             <Input
-              type="text"
+              type="number"
               name="ci_bec_post"
               placeholder="Número CI"
               id="ci_bec_post"
               value={formData.ci_bec_post}
               onChange={handleChange}
             />
+            {!isValid.ci_bec_post && (
+              <span style={{ color: "red" }}>Deben ser solo números</span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="exp_bec_post" className="sr-only">
@@ -177,6 +520,11 @@ const RegPost = () => {
               value={formData.exp_bec_post}
               onChange={handleChange}
             />
+            {!isValid.exp_bec_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 20 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="fec_bec_post" className="sr-only">
@@ -190,6 +538,9 @@ const RegPost = () => {
               value={formData.fec_bec_post}
               onChange={handleChange}
             />
+            {!isValid.fec_bec_post && (
+              <span style={{ color: "red" }}>{errorMessage}</span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="nacion_post" className="sr-only">
@@ -203,45 +554,59 @@ const RegPost = () => {
               value={formData.nacion_post}
               onChange={handleChange}
             />
+            {!isValid.nacion_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 20 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="servmil_post" className="sr-only">
               Año que prestó su Servicio Militar:
             </Label>
             <Input
-              type="text"
+              type="number"
               name="servmil_post"
               placeholder="Año servicio"
               id="servmil_post"
               value={formData.servmil_post}
               onChange={handleChange}
             />
+            {!isValid.servmil_post && (
+              <span style={{ color: "red" }}>Formato año no válido</span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="celular_post" className="sr-only">
               Nº de Celular:
             </Label>
             <Input
-              type="text"
+              type="tel" // Cambiado de "text" a "tel"
               name="celular_post"
               placeholder="Número celular"
               id="celular_post"
               value={formData.celular_post}
               onChange={handleChange}
             />
+            {!isValid.celular_post && (
+              <span style={{ color: "red" }}>Número celular no válido</span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="email_post" className="sr-only">
               Correo Electrónico:
             </Label>
             <Input
-              type="text"
+              type="email"
               name="email_post"
               placeholder="Email"
               id="email_post"
               value={formData.email_post}
               onChange={handleChange}
             />
+            {!isValid.email_post && (
+              <span style={{ color: "red" }}>Correo no válido</span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="dir_post" className="sr-only">
@@ -255,6 +620,11 @@ const RegPost = () => {
               value={formData.dir_post}
               onChange={handleChange}
             />
+            {!isValid.dir_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 60 letras y espacios
+              </span>
+            )}
           </FormGroup>
         </>
       ),
@@ -275,6 +645,11 @@ const RegPost = () => {
               value={formData.inst_post}
               onChange={handleChange}
             />
+            {!isValid.inst_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 20 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="tipcol_post">Tipo:</Label>
@@ -283,7 +658,8 @@ const RegPost = () => {
               name="tipcol_post"
               id="tipcol_post"
               value={formData.tipcol_post}
-              onChange={handleChange}>
+              onChange={handleChange}
+            >
               <option value="">Seleccionar</option> {/* Opción por defecto */}
               <option value="publico">Público</option>
               <option value="convenio">Convenio</option>
@@ -295,13 +671,16 @@ const RegPost = () => {
               ¿En qué año te graduaste del colegio?
             </Label>
             <Input
-              type="text"
+              type="number"
               name="gradcol_post"
               placeholder="Año promoción"
               id="gradcol_post"
               value={formData.gradcol_post}
               onChange={handleChange}
             />
+            {!isValid.gradcol_post && (
+              <span style={{ color: "red" }}>Año no válido</span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="prom_post" className="sr-only">
@@ -309,13 +688,16 @@ const RegPost = () => {
               secudaria?
             </Label>
             <Input
-              type="text"
+              type="number"
               name="prom_post"
               placeholder="Promedio"
               id="prom_post"
               value={formData.prom_post}
               onChange={handleChange}
             />
+            {!isValid.prom_post && (
+              <span style={{ color: "red" }}>Formato no válido</span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="trab_post" className="sr-only">
@@ -330,6 +712,11 @@ const RegPost = () => {
               value={formData.trab_post}
               onChange={handleChange}
             />
+            {!isValid.trab_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 60 letras y espacios
+              </span>
+            )}
           </FormGroup>
         </>
       ),
@@ -350,6 +737,11 @@ const RegPost = () => {
               value={formData.instsup_post}
               onChange={handleChange}
             />
+            {!isValid.instsup_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 40 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="dirinst_post" className="sr-only">
@@ -363,6 +755,11 @@ const RegPost = () => {
               value={formData.dirinst_post}
               onChange={handleChange}
             />
+            {!isValid.dirinst_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 60 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="tipinst_post">Tipo de Institución:</Label>
@@ -371,7 +768,8 @@ const RegPost = () => {
               name="tipinst_post"
               id="tipinst_post"
               value={formData.tipinst_post}
-              onChange={handleChange}>
+              onChange={handleChange}
+            >
               <option value="">Seleccionar</option> {/* Opción por defecto */}
               <option value="publico">Público</option>
               <option value="particular">Particular</option>
@@ -382,7 +780,7 @@ const RegPost = () => {
               Si es una Institución Particular, ¿cuánto paga mensualmente?:
             </Label>
             <Input
-              type="text"
+              type="number"
               name="paginst_post"
               placeholder="Ingresar monto"
               id="paginst_post"
@@ -402,6 +800,9 @@ const RegPost = () => {
               value={formData.anioing_post}
               onChange={handleChange}
             />
+            {!isValid.anioing_post && (
+              <span style={{ color: "red" }}>Año no válido</span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="matri_post" className="sr-only">
@@ -415,6 +816,11 @@ const RegPost = () => {
               value={formData.matri_post}
               onChange={handleChange}
             />
+            {!isValid.matri_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 20 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="carr_post" className="sr-only">
@@ -428,19 +834,29 @@ const RegPost = () => {
               value={formData.carr_post}
               onChange={handleChange}
             />
+            {!isValid.carr_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 30 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
-            <Label for="semanio_post" className="sr-only">
+            <Label for="semcurs_post" className="sr-only">
               Semestre/ año que cursa:
             </Label>
             <Input
               type="text"
-              name="semanio_post"
+              name="semcurs_post"
               placeholder="Escribe..."
-              id="semanio_post"
-              value={formData.semanio_post}
+              id="semcurs_post"
+              value={formData.semcurs_post}
               onChange={handleChange}
             />
+            {!isValid.semcurs_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 15 letras y espacios
+              </span>
+            )}
           </FormGroup>
 
           <table>
@@ -465,6 +881,9 @@ const RegPost = () => {
                       value={formData.prom1_post}
                       onChange={handleChange}
                     />
+                    {!isValid.prom1_post && (
+                      <span style={{ color: "red" }}>Formato no válido</span>
+                    )}
                   </FormGroup>
                 </td>
                 <td>1°</td>
@@ -478,6 +897,9 @@ const RegPost = () => {
                       value={formData.promA1_post}
                       onChange={handleChange}
                     />
+                    {!isValid.promA1_post && (
+                      <span style={{ color: "red" }}>Formato no válido</span>
+                    )}
                   </FormGroup>
                 </td>
               </tr>
@@ -493,6 +915,9 @@ const RegPost = () => {
                       value={formData.prom2_post}
                       onChange={handleChange}
                     />
+                    {!isValid.prom2_post && (
+                      <span style={{ color: "red" }}>Formato no válido</span>
+                    )}
                   </FormGroup>
                 </td>
                 <td>2°</td>
@@ -506,6 +931,9 @@ const RegPost = () => {
                       value={formData.promA2_post}
                       onChange={handleChange}
                     />
+                    {!isValid.promA2_post && (
+                      <span style={{ color: "red" }}>Formato no válido</span>
+                    )}
                   </FormGroup>
                 </td>
               </tr>
@@ -521,6 +949,9 @@ const RegPost = () => {
                       value={formData.prom3_post}
                       onChange={handleChange}
                     />
+                    {!isValid.prom3_post && (
+                      <span style={{ color: "red" }}>Formato no válido</span>
+                    )}
                   </FormGroup>
                 </td>
               </tr>
@@ -536,6 +967,9 @@ const RegPost = () => {
                       value={formData.prom4_post}
                       onChange={handleChange}
                     />
+                    {!isValid.prom4_post && (
+                      <span style={{ color: "red" }}>Formato no válido</span>
+                    )}
                   </FormGroup>
                 </td>
               </tr>
@@ -553,6 +987,11 @@ const RegPost = () => {
               value={formData.xqcarr_post}
               onChange={handleChange}
             />
+            {!isValid.xqcarr_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 60 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="gast_post" className="sr-only">
@@ -567,6 +1006,11 @@ const RegPost = () => {
               value={formData.gast_post}
               onChange={handleChange}
             />
+            {!isValid.gast_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 60 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="semanio_post" className="sr-only">
@@ -580,6 +1024,11 @@ const RegPost = () => {
               value={formData.semanio_post}
               onChange={handleChange}
             />
+            {!isValid.semanio_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 20 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="turnstu_post">Turno de Estudio:</Label>
@@ -588,11 +1037,12 @@ const RegPost = () => {
               name="turnstu_post"
               id="turnstu_post"
               value={formData.turnstu_post}
-              onChange={handleChange}>
+              onChange={handleChange}
+            >
               <option value="">Seleccionar</option> {/* Opción por defecto */}
-              <option value="publico">Mañana</option>
-              <option value="particular">Tarde</option>
-              <option value="particular">Noche</option>
+              <option value="mañana">Mañana</option>
+              <option value="tarde">Tarde</option>
+              <option value="noche">Noche</option>
             </Input>
           </FormGroup>
           <FormGroup>
@@ -607,6 +1057,11 @@ const RegPost = () => {
               value={formData.diststu_post}
               onChange={handleChange}
             />
+            {!isValid.diststu_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 20 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="xqmedio_post" className="sr-only">
@@ -620,6 +1075,11 @@ const RegPost = () => {
               value={formData.xqmedio_post}
               onChange={handleChange}
             />
+            {!isValid.xqmedio_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 20 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="cuartpag_post" className="sr-only">
@@ -634,6 +1094,11 @@ const RegPost = () => {
               value={formData.cuartpag_post}
               onChange={handleChange}
             />
+            {!isValid.cuartpag_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 20 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="otract_post" className="sr-only">
@@ -647,6 +1112,11 @@ const RegPost = () => {
               value={formData.otract_post}
               onChange={handleChange}
             />
+            {!isValid.otract_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 40 letras y espacios
+              </span>
+            )}
           </FormGroup>
         </>
       ),
@@ -667,32 +1137,43 @@ const RegPost = () => {
               value={formData.nomp_post}
               onChange={handleChange}
             />
+            {!isValid.nomp_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 40 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="edadp_post" className="sr-only">
               Edad:
             </Label>
             <Input
-              type="text"
+              type="number"
               name="edadp_post"
-              placeholder="Escribe..."
+              placeholder="Escribe en números..."
               id="edadp_post"
               value={formData.edadp_post}
               onChange={handleChange}
             />
+            {!isValid.edadp_post && (
+              <span style={{ color: "red" }}>Formato inválido</span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="celp_post" className="sr-only">
               Nº de celular:
             </Label>
             <Input
-              type="text"
+              type="number"
               name="celp_post"
               placeholder="Escribe..."
               id="celp_post"
               value={formData.celp_post}
               onChange={handleChange}
             />
+            {!isValid.celp_post && (
+              <span style={{ color: "red" }}>Número celular no válido</span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="profp_post" className="sr-only">
@@ -706,6 +1187,11 @@ const RegPost = () => {
               value={formData.profp_post}
               onChange={handleChange}
             />
+            {!isValid.profp_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 50 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="trabp_post" className="sr-only">
@@ -719,6 +1205,11 @@ const RegPost = () => {
               value={formData.trabp_post}
               onChange={handleChange}
             />
+            {!isValid.trabp_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 40 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="actp_post" className="sr-only">
@@ -732,32 +1223,43 @@ const RegPost = () => {
               value={formData.actp_post}
               onChange={handleChange}
             />
+            {!isValid.actp_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 20 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="htrabp_post" className="sr-only">
               ¿Cuántas horas al día trabaja?
             </Label>
             <Input
-              type="text"
+              type="number"
               name="htrabp_post"
               placeholder="Escribe..."
               id="htrabp_post"
               value={formData.htrabp_post}
               onChange={handleChange}
             />
+            {!isValid.htrabp_post && (
+              <span style={{ color: "red" }}>Formato inválido</span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="ingp_post" className="sr-only">
               ¿Con cuánto de ingreso económico mensual sostiene a la familia?
             </Label>
             <Input
-              type="text"
+              type="number"
               name="ingp_post"
-              placeholder="Escribe..."
+              placeholder="Monto bs..."
               id="ingp_post"
               value={formData.ingp_post}
               onChange={handleChange}
             />
+            {!isValid.ingp_post && (
+              <span style={{ color: "red" }}>Formato inválido</span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="nomm_post" className="sr-only">
@@ -771,32 +1273,43 @@ const RegPost = () => {
               value={formData.nomm_post}
               onChange={handleChange}
             />
+            {!isValid.nomm_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 40 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="edadm_post" className="sr-only">
               Edad:
             </Label>
             <Input
-              type="text"
+              type="number"
               name="edadm_post"
-              placeholder="Escribe..."
+              placeholder="Escribe en números..."
               id="edadm_post"
               value={formData.edadm_post}
               onChange={handleChange}
             />
+            {!isValid.edadm_post && (
+              <span style={{ color: "red" }}>Formato inválido</span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="celm_post" className="sr-only">
               Nº de celular:
             </Label>
             <Input
-              type="text"
+              type="number"
               name="celm_post"
               placeholder="Escribe..."
               id="celm_post"
               value={formData.celm_post}
               onChange={handleChange}
             />
+            {!isValid.celm_post && (
+              <span style={{ color: "red" }}>Número celular no válido</span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="profm_post" className="sr-only">
@@ -810,6 +1323,11 @@ const RegPost = () => {
               value={formData.profm_post}
               onChange={handleChange}
             />
+            {!isValid.profm_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 50 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="trabm_post" className="sr-only">
@@ -823,6 +1341,11 @@ const RegPost = () => {
               value={formData.trabm_post}
               onChange={handleChange}
             />
+            {!isValid.trabm_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 40 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="actm_post" className="sr-only">
@@ -836,32 +1359,43 @@ const RegPost = () => {
               value={formData.actm_post}
               onChange={handleChange}
             />
+            {!isValid.actm_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 20 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="htrabm_post" className="sr-only">
               ¿Cuántas horas al día trabaja?
             </Label>
             <Input
-              type="text"
+              type="number"
               name="htrabm_post"
               placeholder="Escribe..."
               id="htrabm_post"
               value={formData.htrabm_post}
               onChange={handleChange}
             />
+            {!isValid.htrabm_post && (
+              <span style={{ color: "red" }}>Formato inválido</span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="ingm_post" className="sr-only">
               ¿Con cuánto de ingreso económico mensual sostiene a la familia?
             </Label>
             <Input
-              type="text"
+              type="number"
               name="ingm_post"
-              placeholder="Escribe..."
+              placeholder="Monto bs..."
               id="ingm_post"
               value={formData.ingm_post}
               onChange={handleChange}
             />
+            {!isValid.ingm_post && (
+              <span style={{ color: "red" }}>Formato inválido</span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="dirpm_post" className="sr-only">
@@ -875,6 +1409,11 @@ const RegPost = () => {
               value={formData.dirpm_post}
               onChange={handleChange}
             />
+            {!isValid.dirpm_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 50 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="vivepm_post" className="sr-only">
@@ -888,6 +1427,11 @@ const RegPost = () => {
               value={formData.vivepm_post}
               onChange={handleChange}
             />
+            {!isValid.vivepm_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 30 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="casapm_post">
@@ -900,7 +1444,8 @@ const RegPost = () => {
               name="casapm_post"
               id="casapm_post"
               value={formData.casapm_post}
-              onChange={handleChange}>
+              onChange={handleChange}
+            >
               <option value="">Seleccionar</option> {/* Opción por defecto */}
               <option value="publico">Si</option>
               <option value="convenio">No</option>
@@ -916,7 +1461,8 @@ const RegPost = () => {
               name="alqpm_post"
               id="alqpm_post"
               value={formData.alqpm_post}
-              onChange={handleChange}>
+              onChange={handleChange}
+            >
               <option value="">Seleccionar</option> {/* Opción por defecto */}
               <option value="publico">Si</option>
               <option value="convenio">No</option>
@@ -927,13 +1473,16 @@ const RegPost = () => {
               ¿Cuánto paga mensualmente por el cuarto o casa?
             </Label>
             <Input
-              type="text"
+              type="number"
               name="pagalq_post"
               placeholder="Escribe..."
               id="pagalq_post"
               value={formData.pagalq_post}
               onChange={handleChange}
             />
+            {!isValid.pagalq_post && (
+              <span style={{ color: "red" }}>Formato inválido</span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="ayubec_post" className="sr-only">
@@ -941,13 +1490,17 @@ const RegPost = () => {
               para la Educación en Bolivia?
             </Label>
             <Input
-              type="text"
+              type="select"
               name="ayubec_post"
               placeholder="Escribe..."
               id="ayubec_post"
               value={formData.ayubec_post}
               onChange={handleChange}
-            />
+            >
+              <option value="">Seleccionar</option> {/* Opción por defecto */}
+              <option value="publico">Si</option>
+              <option value="convenio">No</option>
+            </Input>
           </FormGroup>
           <FormGroup>
             <Label for="quienbec_post" className="sr-only">
@@ -961,45 +1514,59 @@ const RegPost = () => {
               value={formData.quienbec_post}
               onChange={handleChange}
             />
+            {!isValid.quienbec_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 30 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="herm_post" className="sr-only">
               Nº Total de Hermanos/as:
             </Label>
             <Input
-              type="text"
+              type="number"
               name="herm_post"
               placeholder="Escribe..."
               id="herm_post"
               value={formData.herm_post}
               onChange={handleChange}
             />
+            {!isValid.herm_post && (
+              <span style={{ color: "red" }}>Formato inválido</span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="hermm_post" className="sr-only">
               Nº Mujeres:
             </Label>
             <Input
-              type="text"
+              type="number"
               name="hermm_post"
               placeholder="Escribe..."
               id="hermm_post"
               value={formData.hermm_post}
               onChange={handleChange}
             />
+            {!isValid.hermm_post && (
+              <span style={{ color: "red" }}>Formato inválido</span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="hermv_post" className="sr-only">
               Nº Varones:
             </Label>
             <Input
-              type="text"
+              type="number"
               name="hermv_post"
               placeholder="Escribe..."
               id="hermv_post"
               value={formData.hermv_post}
               onChange={handleChange}
             />
+            {!isValid.hermv_post && (
+              <span style={{ color: "red" }}>Formato inválido</span>
+            )}
           </FormGroup>
           <table>
             <thead>
@@ -1022,6 +1589,11 @@ const RegPost = () => {
                       value={formData.herm1}
                       onChange={handleChange}
                     />
+                    {!isValid.herm1 && (
+                      <span style={{ color: "red" }}>
+                        El texto debe tener como máximo 30 letras y espacios
+                      </span>
+                    )}
                   </FormGroup>
                 </td>
                 <td>
@@ -1034,6 +1606,11 @@ const RegPost = () => {
                       value={formData.acther1}
                       onChange={handleChange}
                     />
+                    {!isValid.acther1 && (
+                      <span style={{ color: "red" }}>
+                        El texto debe tener como máximo 40 letras y espacios
+                      </span>
+                    )}
                   </FormGroup>
                 </td>
               </tr>
@@ -1049,6 +1626,11 @@ const RegPost = () => {
                       value={formData.herm2}
                       onChange={handleChange}
                     />
+                    {!isValid.herm2 && (
+                      <span style={{ color: "red" }}>
+                        El texto debe tener como máximo 30 letras y espacios
+                      </span>
+                    )}
                   </FormGroup>
                 </td>
                 <td>
@@ -1061,6 +1643,11 @@ const RegPost = () => {
                       value={formData.acther2}
                       onChange={handleChange}
                     />
+                    {!isValid.acther2 && (
+                      <span style={{ color: "red" }}>
+                        El texto debe tener como máximo 40 letras y espacios
+                      </span>
+                    )}
                   </FormGroup>
                 </td>
               </tr>
@@ -1076,6 +1663,11 @@ const RegPost = () => {
                       value={formData.herm3}
                       onChange={handleChange}
                     />
+                    {!isValid.herm3 && (
+                      <span style={{ color: "red" }}>
+                        El texto debe tener como máximo 30 letras y espacios
+                      </span>
+                    )}
                   </FormGroup>
                 </td>
                 <td>
@@ -1088,6 +1680,11 @@ const RegPost = () => {
                       value={formData.acther3}
                       onChange={handleChange}
                     />
+                    {!isValid.acther3 && (
+                      <span style={{ color: "red" }}>
+                        El texto debe tener como máximo 40 letras y espacios
+                      </span>
+                    )}
                   </FormGroup>
                 </td>
               </tr>
@@ -1103,6 +1700,11 @@ const RegPost = () => {
                       value={formData.herm4}
                       onChange={handleChange}
                     />
+                    {!isValid.herm4 && (
+                      <span style={{ color: "red" }}>
+                        El texto debe tener como máximo 30 letras y espacios
+                      </span>
+                    )}
                   </FormGroup>
                 </td>
                 <td>
@@ -1115,6 +1717,11 @@ const RegPost = () => {
                       value={formData.acther4}
                       onChange={handleChange}
                     />
+                    {!isValid.acther4 && (
+                      <span style={{ color: "red" }}>
+                        El texto debe tener como máximo 40 letras y espacios
+                      </span>
+                    )}
                   </FormGroup>
                 </td>
               </tr>
@@ -1124,7 +1731,7 @@ const RegPost = () => {
       ),
     },
     {
-      title: "Fin",
+      title: "Paso 5",
       content: (
         <>
           <FormGroup>
@@ -1139,6 +1746,11 @@ const RegPost = () => {
               value={formData.igle_post}
               onChange={handleChange}
             />
+            {!isValid.igle_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 40 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="junmen_post" className="sr-only">
@@ -1152,6 +1764,11 @@ const RegPost = () => {
               value={formData.junmen_post}
               onChange={handleChange}
             />
+            {!isValid.junmen_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 40 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="congdep_post" className="sr-only">
@@ -1165,6 +1782,11 @@ const RegPost = () => {
               value={formData.congdep_post}
               onChange={handleChange}
             />
+            {!isValid.congdep_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 40 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="nompast_post" className="sr-only">
@@ -1178,6 +1800,11 @@ const RegPost = () => {
               value={formData.nompast_post}
               onChange={handleChange}
             />
+            {!isValid.nompast_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 40 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="celpast_post" className="sr-only">
@@ -1191,6 +1818,9 @@ const RegPost = () => {
               value={formData.celpast_post}
               onChange={handleChange}
             />
+            {!isValid.celpast_post && (
+              <span style={{ color: "red" }}>Número celular no válido</span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="pregI1_post" className="sr-only">
@@ -1199,11 +1829,16 @@ const RegPost = () => {
             <Input
               type="text"
               name="pregI1_post"
-              placeholder="Escribe..."
+              placeholder="Nombres o ninguno"
               id="pregI1_post"
               value={formData.pregI1_post}
               onChange={handleChange}
             />
+            {!isValid.pregI1_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 40 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="pregI2_post" className="sr-only">
@@ -1217,6 +1852,11 @@ const RegPost = () => {
               value={formData.pregI2_post}
               onChange={handleChange}
             />
+            {!isValid.otract_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 60 letras y espacios
+              </span>
+            )}
           </FormGroup>
           <FormGroup>
             <Label for="pregI3_post" className="sr-only">
@@ -1230,6 +1870,11 @@ const RegPost = () => {
               value={formData.pregI3_post}
               onChange={handleChange}
             />
+            {!isValid.pregI3_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 30 letras y espacios
+              </span>
+            )}
           </FormGroup>
         </>
       ),
@@ -1252,22 +1897,24 @@ const RegPost = () => {
 
     // Validación simple
     if (
+      //1. Información Personal
       !formData.nombre_post ||
       !formData.apellido_post ||
       !formData.fec_bec_post ||
       !formData.exp_bec_post ||
-      !formData.edad_post ||
       !formData.servmil_post ||
       !formData.celular_post ||
       !formData.ci_bec_post ||
       !formData.nacion_post ||
       !formData.email_post ||
       !formData.dir_post ||
+      // 2. Formación Primaria y Secundaria
       !formData.inst_post ||
       !formData.tipcol_post ||
       !formData.gradcol_post ||
       !formData.prom_post ||
       !formData.trab_post ||
+      // 3. Proceso de Formación en Educación Superior
       !formData.instsup_post ||
       !formData.dirinst_post ||
       !formData.tipinst_post ||
@@ -1282,8 +1929,6 @@ const RegPost = () => {
       !formData.prom4_post ||
       !formData.promA1_post ||
       !formData.promA2_post ||
-      !formData.promA3_post ||
-      !formData.promA4_post ||
       !formData.xqcarr_post ||
       !formData.gast_post ||
       !formData.semanio_post ||
@@ -1292,6 +1937,7 @@ const RegPost = () => {
       !formData.xqmedio_post ||
       !formData.cuartpag_post ||
       !formData.otract_post ||
+      // 4. Datos de la Familia
       !formData.nomp_post ||
       !formData.edadp_post ||
       !formData.celp_post ||
@@ -1326,6 +1972,7 @@ const RegPost = () => {
       !formData.acther2 ||
       !formData.acther3 ||
       !formData.acther4 ||
+      // 5. Datos de la congregación
       !formData.igle_post ||
       !formData.junmen_post ||
       !formData.congdep_post ||
@@ -1355,7 +2002,6 @@ const RegPost = () => {
         apellido_post: "",
         fec_bec_post: "",
         exp_bec_post: "",
-        edad_post: "",
         servmil_post: "",
         celular_post: "",
         ci_bec_post: "",
@@ -1385,8 +2031,6 @@ const RegPost = () => {
         prom4_post: "",
         promA1_post: "",
         promA2_post: "",
-        promA3_post: "",
-        promA4_post: "",
         xqcarr_post: "",
         gast_post: "",
         semanio_post: "",
@@ -1455,7 +2099,7 @@ const RegPost = () => {
   const mostrarAlertaD = () => {
     Swal.fire({
       confirmButtonColor: "#dc3545",
-      title: "Éxito!",
+      title: "Error",
       text: "Hubo un error al guardar la información",
       timer: 5000,
       icon: "danger",
@@ -1464,7 +2108,7 @@ const RegPost = () => {
   const mostrarAlertaT = () => {
     Swal.fire({
       confirmButtonColor: "#ffc107",
-      title: "Éxito!",
+      title: "Advertencia",
       text: "Por favor, completa todos los campos requeridos.",
       timer: 5000,
       icon: "warning",
@@ -1487,7 +2131,8 @@ const RegPost = () => {
           sm="10" // Ocupa el 10% en pantallas pequeñas
           md="8" // Ocupa el 66.67% en pantallas medianas
           lg="12" // Ocupa el 50% en pantallas grandes
-          className="">
+          className=""
+        >
           <Form onSubmit={handleSubmit} className="f1">
             <div className="tra title-form" style={{ borderRadius: "5px" }}>
               <h2 className>{steps[currentStep].title}</h2>
@@ -1498,14 +2143,14 @@ const RegPost = () => {
                   className="f1-progress-line"
                   style={{
                     width: `${(currentStep + 1) * (100 / steps.length)}%`,
-                  }}></div>
+                  }}
+                ></div>
               </div>
               {steps.map((step, index) => (
                 <div
                   key={index}
-                  className={`f1-step ${
-                    currentStep === index ? "active" : ""
-                  }`}>
+                  className={`f1-step ${currentStep === index ? "active" : ""}`}
+                >
                   <div className="f1-step-icon">
                     {index === 0 && <FaUser />}
                     {index === 1 && <FaUser />}
@@ -1529,7 +2174,90 @@ const RegPost = () => {
                 )}
                 <>&emsp;</>
                 {currentStep < steps.length - 1 ? (
-                  <Button type="button" color="primary" onClick={nextStep}>
+                  <Button
+                    type="button"
+                    color="primary"
+                    onClick={nextStep}
+                    disabled={
+                      //1. Información Personal
+                      !isValid.nombre_post ||
+                      !isValid.apellido_post ||
+                      !isValid.ci_bec_post ||
+                      !isValid.exp_bec_post ||
+                      !isValid.nacion_post ||
+                      !isValid.servmil_post ||
+                      !isValid.fec_bec_post ||
+                      !isValid.celular_post ||
+                      !isValid.email_post ||
+                      !isValid.dir_post ||
+                      // 2. Formación Primaria y Sec ||
+                      !isValid.inst_post ||
+                      !isValid.gradcol_post ||
+                      !isValid.prom_post ||
+                      !isValid.trab_post ||
+                      // 3. Proceso de Formación en Educación Superior
+                      !isValid.instsup_post ||
+                      !isValid.dirinst_post ||
+                      !isValid.anioing_post ||
+                      !isValid.matri_post ||
+                      !isValid.carr_post ||
+                      !isValid.semcurs_post ||
+                      !isValid.prom1_post ||
+                      !isValid.prom2_post ||
+                      !isValid.prom3_post ||
+                      !isValid.prom4_post ||
+                      !isValid.promA1_post ||
+                      !isValid.promA2_post ||
+                      !isValid.xqcarr_post ||
+                      !isValid.gast_post ||
+                      !isValid.semanio_post ||
+                      !isValid.diststu_post ||
+                      !isValid.xqmedio_post ||
+                      !isValid.cuartpag_post ||
+                      !isValid.otract_post ||
+                      //4. Datos de la Familia
+                      !isValid.nomp_post ||
+                      !isValid.edadp_post ||
+                      !isValid.celp_post ||
+                      !isValid.profp_post ||
+                      !isValid.trabp_post ||
+                      !isValid.actp_post ||
+                      !isValid.htrabp_post ||
+                      !isValid.ingp_post ||
+                      !isValid.nomm_post ||
+                      !isValid.edadm_post ||
+                      !isValid.celm_post ||
+                      !isValid.profm_post ||
+                      !isValid.trabm_post ||
+                      !isValid.actm_post ||
+                      !isValid.htrabm_post ||
+                      !isValid.ingm_post ||
+                      !isValid.dirpm_post ||
+                      !isValid.vivepm_post ||
+                      !isValid.pagalq_post ||
+                      !isValid.quienbec_post ||
+                      !isValid.herm_post ||
+                      !isValid.hermm_post ||
+                      !isValid.hermv_post ||
+                      !isValid.herm1 ||
+                      !isValid.herm2 ||
+                      !isValid.herm3 ||
+                      !isValid.herm4 ||
+                      !isValid.acther1 ||
+                      !isValid.acther2 ||
+                      !isValid.acther3 ||
+                      !isValid.acther4 ||
+                      // 5. Datos de la congregación
+                      !isValid.igle_post ||
+                      !isValid.junmen_post ||
+                      !isValid.congdep_post ||
+                      !isValid.nompast_post ||
+                      !isValid.celpast_post ||
+                      !isValid.pregI1_post ||
+                      !isValid.pregI2_post ||
+                      !isValid.pregI3_post
+                    }
+                  >
                     Siguiente
                   </Button>
                 ) : (
