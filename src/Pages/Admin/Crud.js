@@ -8,8 +8,16 @@ import {
   FormGroup,
   Label,
   Form,
+  Button,
+  Container,
+  Row,
+  Col,
+  Card,
+  CardBody,
+  CardTitle,
+  CardText,
+  Table,
 } from "reactstrap";
-import { Table, Button } from "reactstrap";
 import * as FaIcons from "react-icons/fa";
 import axios from "axios";
 import "../Bec/bec.scss";
@@ -21,6 +29,7 @@ function ListUser() {
   const [modalInsertar, setModalInsertar] = useState(false);
   const [modalEditar, setModalEditar] = useState(false);
   const [modalEliminar, setModalEliminar] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
   const [usuarioSeleccionado, setUsuarioSeleccionado] = useState({
     id: "",
     id_bec: "",
@@ -29,6 +38,15 @@ function ListUser() {
     email: "",
     contrasena_lit: "",
     celular: "",
+    carrera: "",
+    institucion: "",
+    ciudad: "",
+    direccion: "",
+    nom_pad: "",
+    nom_mad: "",
+    anio: "",
+    // Agrega el campo para la foto de perfil
+    foto: "", // O null, dependiendo de tu lógica inicial
   });
   // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
   const validation = {
@@ -70,6 +88,11 @@ function ListUser() {
 
   const abrirCerrarModalEditar = () => {
     setModalEditar(!modalEditar);
+  };
+  ////modal
+
+  const abrirCerrarModalVerPerfil = () => {
+    setModalOpen(!modalOpen);
   };
 
   const abrirCerrarModalEliminar = () => {
@@ -185,7 +208,21 @@ function ListUser() {
   const seleccionarUsuario = (Usuario, caso) => {
     setUsuarioSeleccionado(Usuario);
 
-    caso === "Editar" ? abrirCerrarModalEditar() : abrirCerrarModalEliminar();
+    switch (caso) {
+      case "Editar":
+        abrirCerrarModalEditar();
+        break;
+      case "Eliminar":
+        abrirCerrarModalEliminar();
+        break;
+      case "Perfil":
+        abrirCerrarModalVerPerfil();
+        break;
+      default:
+        // Opcional: maneja un caso por defecto si 'caso' no coincide con ninguno
+        console.warn("Caso no reconocido:", caso);
+        break;
+    }
   };
 
   useEffect(() => {
@@ -275,13 +312,7 @@ function ListUser() {
     }
     return 0;
   });
-  ///
-  // const [theme, setTheme] = useState("light");
 
-  // const handleChangeTheme = () => {
-  //   setTheme(theme === "light" ? "dark" : "light");
-  // };
-  ////
   ///GENERAR PDF INFORME
   const generatePDF = () => {
     // Crear un nuevo documento PDF en orientación horizontal (landscape)
@@ -403,6 +434,180 @@ function ListUser() {
     const url = URL.createObjectURL(pdfBlob);
     window.open(url, "_blank");
   };
+  ///Generar PDF perfil
+  // Supongamos que tienes la foto de perfil como una URL o una base64
+  const fotoPerfilURL = "URL_O_BASE64_DE_LA_FOTO_DE_PERFIL"; // Reemplaza con la URL o base64 real
+  // const logos = "URL_O_BASE64_DEL_LOGO"; // Reemplaza con la URL o base64 real
+
+  // Datos de ejemplo del usuario
+  const userData = {
+    nombre: "Juan",
+    apellido: "Pérez",
+    email: "juan.perez@example.com",
+    institucion: "Universidad Nacional",
+    carrera: "Ingeniería Informática",
+    anio: "3ro",
+    celular: "123456789",
+    ciudad: "Ciudad Ejemplo",
+    direccion: "Calle Falsa 123",
+    nom_pad: "Carlos Pérez",
+    nom_mad: "Ana Gómez",
+    horario: [
+      {
+        dia: "Lunes",
+        hora: "08:00 - 10:00",
+        materia: "Cálculo I",
+        aula: "A-101",
+      },
+      {
+        dia: "Lunes",
+        hora: "10:00 - 12:00",
+        materia: "Programación I",
+        aula: "B-205",
+      },
+      {
+        dia: "Martes",
+        hora: "09:00 - 11:00",
+        materia: "Física I",
+        aula: "C-302",
+      },
+      {
+        dia: "Martes",
+        hora: "11:00 - 13:00",
+        materia: "Álgebra Lineal",
+        aula: "A-105",
+      },
+      // Agrega más días y horas según sea necesario
+    ],
+  };
+  //////
+  const generateUserProfilePDF = () => {
+    const doc = new jsPDF("portrait"); // Orientación vertical para un perfil de usuario
+
+    // --- Encabezado (similar al ejemplo) ---
+    doc.addImage(logos, "PNG", 10, 10, 20, 10);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(12);
+    const title = "PERFIL DE USUARIO";
+    const titleWidth = doc.getTextWidth(title);
+    const x = (doc.internal.pageSize.width - titleWidth) / 2;
+    doc.text(title, x, 20);
+    doc.line(x, 21, x + titleWidth, 21);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    const fecha = new Date();
+    const dia = fecha.getDate();
+    const mes = fecha.getMonth() + 1;
+    const año = fecha.getFullYear();
+    doc.text(`Fecha: ${dia}/${mes}/${año}`, 10, 25);
+    doc.setFont("helvetica", "bold");
+    const usuarioText = `Usuario: ${userData.nombre} ${userData.apellido}`;
+    const usuarioWidth = doc.getTextWidth(usuarioText);
+    const usuarioX = doc.internal.pageSize.width - usuarioWidth - 10;
+    doc.text(usuarioText, usuarioX, 35);
+    doc.setFont("helvetica", "normal");
+    // --- Fin del Encabezado ---
+
+    // --- Foto de Perfil ---
+    const photoSize = 40; // Tamaño de la foto en mm
+    const photoX = doc.internal.pageSize.width - photoSize - 10; // Posición X para la foto (derecha)
+    const photoY = 40; // Posición Y para la foto
+    if (fotoPerfilURL) {
+      doc.addImage(fotoPerfilURL, "JPEG", photoX, photoY, photoSize, photoSize);
+    } else {
+      // Si no hay foto, puedes agregar un placeholder o dejar el espacio en blanco
+      doc.rect(photoX, photoY, photoSize, photoSize); // Dibujar un cuadrado como placeholder
+      doc.text(
+        "Sin Foto",
+        photoX + photoSize / 2 - doc.getTextWidth("Sin Foto") / 2,
+        photoY + photoSize / 2
+      );
+    }
+
+    // --- Datos Personales ---
+    let currentY = 40; // Posición Y inicial para los datos personales
+    const margin = 10; // Margen izquierdo para los datos personales
+
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "bold");
+    doc.text("Datos Personales:", margin, currentY);
+    currentY += 5; // Espacio después del título
+
+    doc.setFont("helvetica", "normal");
+    doc.text(
+      `Nombre Completo: ${userData.nombre} ${userData.apellido}`,
+      margin,
+      currentY
+    );
+    currentY += 5;
+    doc.text(`Correo Electrónico: ${userData.email}`, margin, currentY);
+    currentY += 5;
+    doc.text(`Institución: ${userData.institucion}`, margin, currentY);
+    currentY += 5;
+    doc.text(`Carrera: ${userData.carrera}`, margin, currentY);
+    currentY += 5;
+    doc.text(`Año: ${userData.anio}`, margin, currentY);
+    currentY += 5;
+    doc.text(`Teléfono/Celular: ${userData.celular}`, margin, currentY);
+    currentY += 5;
+    doc.text(`Ciudad: ${userData.ciudad}`, margin, currentY);
+    currentY += 5;
+    doc.text(`Dirección: ${userData.direccion}`, margin, currentY);
+    currentY += 5;
+    doc.text(`Nombre del Padre: ${userData.nom_pad}`, margin, currentY);
+    currentY += 5;
+    doc.text(`Nombre de la Madre: ${userData.nom_mad}`, margin, currentY);
+    currentY += 10; // Espacio antes del horario
+
+    // --- Horario Escolar ---
+    doc.setFont("helvetica", "bold");
+    doc.text("Horario Escolar:", margin, currentY);
+    currentY += 5; // Espacio después del título del horario
+
+    const horarioColumns = [
+      { header: "Día", dataKey: "dia" },
+      { header: "Hora", dataKey: "hora" },
+      { header: "Materia", dataKey: "materia" },
+      { header: "Aula", dataKey: "aula" },
+    ];
+
+    doc.autoTable(horarioColumns, userData.horario, {
+      startY: currentY,
+      margin: { left: margin, right: 10 }, // Margen izquierdo y derecho
+      bodyStyles: { fontSize: 9 },
+      headStyles: { fontSize: 10, fillColor: [10, 49, 67] },
+      // Puedes ajustar el ancho de las columnas si es necesario
+      // columnStyles: {
+      //     0: { cellWidth: 20 }, // Ancho para la columna "Día"
+      //     1: { cellWidth: 30 }, // Ancho para la columna "Hora"
+      //     2: { cellWidth: 60 }, // Ancho para la columna "Materia"
+      //     3: { cellWidth: 20 }, // Ancho para la columna "Aula"
+      // }
+    });
+
+    // Actualizar la posición Y después de la tabla
+    currentY = doc.autoTable.previous.finalY + 10;
+
+    // --- Número de página (similar al ejemplo) ---
+    let totalPages = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      doc.setFontSize(9);
+      doc.text(
+        `Página ${i} de ${totalPages}`,
+        10,
+        doc.internal.pageSize.height - 10
+      );
+    }
+
+    // Convertir el documento PDF a blob
+    const pdfBlob = doc.output("blob");
+
+    // Abrir el PDF en una nueva ventana
+    const url = URL.createObjectURL(pdfBlob);
+    window.open(url, "_blank");
+  };
+
   return (
     <div id="main_content">
       <div className="tra">
@@ -420,6 +625,11 @@ function ListUser() {
           &nbsp;&nbsp;
           <Button color="primary" size="lg" onClick={generatePDF}>
             <FaIcons.FaFileDownload /> Reporte
+          </Button>
+          &nbsp;&nbsp;
+          {/* Otros elementos de tu componente */}
+          <Button color="info" size="lg" onClick={generateUserProfilePDF}>
+            <FaIcons.FaFileDownload /> Generar Perfil PDF
           </Button>
         </div>
 
@@ -526,6 +736,16 @@ function ListUser() {
                 <td>{Usuario.contrasena_lit}</td>
                 <td>{Usuario.celular}</td>
                 <td>
+                  {/* <button className="btn btn-primary" onClick={toggleModal}>
+                    Ver Perfil de Usuario
+                  </button> */}
+                  <button
+                    className="btn btn-primary"
+                    onClick={() => seleccionarUsuario(Usuario, "Perfil")}
+                  >
+                    Ver Perfil
+                  </button>{" "}
+                  {"  "}
                   <button
                     className="btn btn-warning"
                     onClick={() => seleccionarUsuario(Usuario, "Editar")}
@@ -544,6 +764,111 @@ function ListUser() {
             ))}
           </tbody>
         </Table>
+        {/* El Modal REPORTE */}
+        <Modal isOpen={modalOpen} size="lg">
+          {" "}
+          {/* size="lg" para un modal más grande */}
+          <ModalHeader className="header_mo">Perfil de Usuario</ModalHeader>
+          <ModalBody>
+            <Container>
+              <Row className="mb-4 align-items-center">
+                {" "}
+                {/* Centrar verticalmente */}
+                <Col md="4" className="text-center">
+                  {/* Foto de Perfil - Usa usuarioSeleccionado.foto */}
+                  <img
+                    src={" data:image/png;base64," + usuarioSeleccionado.foto} // Usa la URL de la API o una por defecto
+                    alt="Foto de Perfil"
+                    className="rounded-circle"
+                    style={{
+                      width: "150px",
+                      height: "150px",
+                      objectFit: "cover",
+                    }} // Estilo para tamaño y ajuste
+                  />
+                </Col>
+                <Col md="8">
+                  {/* Datos Principales */}
+                  <h4>
+                    {usuarioSeleccionado.nombre} {usuarioSeleccionado.apellido}
+                  </h4>
+                  <p>
+                    <strong>Correo:</strong> {usuarioSeleccionado.email}
+                    <br></br>
+                    <strong>Carrera:</strong> {usuarioSeleccionado.carrera}
+                    <br></br>
+                    <strong>Año:</strong> {usuarioSeleccionado.anio}
+                  </p>
+                </Col>
+              </Row>
+
+              <Row className="mb-4">
+                <Col md="12">
+                  {/* Más Datos Personales en una Card */}
+                  <Card>
+                    <CardBody>
+                      <CardTitle tag="h5">Información Adicional</CardTitle>
+                      <CardText>
+                        <strong>Teléfono/Celular:</strong>{" "}
+                        {usuarioSeleccionado.celular} <br />
+                        <strong>Ciudad:</strong> {usuarioSeleccionado.ciudad}{" "}
+                        <br />
+                        <strong>Dirección:</strong>{" "}
+                        {usuarioSeleccionado.direccion} <br />
+                        <strong>Nombre del Padre:</strong>{" "}
+                        {usuarioSeleccionado.nom_pad} <br />
+                        <strong>Nombre de la Madre:</strong>{" "}
+                        {usuarioSeleccionado.nom_mad}
+                      </CardText>
+                    </CardBody>
+                  </Card>
+                </Col>
+              </Row>
+
+              <Row>
+                <Col md="12">
+                  {/* Horario Escolar en una Tabla */}
+                  <Card>
+                    <CardBody>
+                      <CardTitle tag="h5">Horario Escolar</CardTitle>
+                      <Table bordered>
+                        {" "}
+                        {/* bordered para bordes en la tabla */}
+                        <thead>
+                          <tr>
+                            <th>Día</th>
+                            <th>Hora</th>
+                            <th>Materia</th>
+                            <th>Aula</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {userData.horario.map((item, index) => (
+                            <tr key={index}>
+                              <td>{item.dia}</td>
+                              <td>{item.hora}</td>
+                              <td>{item.materia}</td>
+                              <td>{item.aula}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </Table>
+                    </CardBody>
+                  </Card>
+                </Col>
+              </Row>
+            </Container>
+          </ModalBody>
+          <ModalFooter>
+            <Button
+              color="danger"
+              size="lg"
+              onClick={() => abrirCerrarModalVerPerfil()}
+            >
+              Cerrar
+            </Button>
+          </ModalFooter>
+        </Modal>
         {/* Modal añadir usuario */}
         <Modal isOpen={modalInsertar}>
           <ModalHeader className="header_mo">Insertar Usuario</ModalHeader>
