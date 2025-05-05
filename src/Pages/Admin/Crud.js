@@ -23,6 +23,7 @@ import axios from "axios";
 import "../Bec/bec.scss";
 import jsPDF from "jspdf";
 import logos from "../../components/img/base/111.png";
+import DefaultProfileImage from "../../components/img/base/Default.png"; // <-- Importa la imagen
 import Swal from "sweetalert2";
 
 function ListUser() {
@@ -607,6 +608,10 @@ function ListUser() {
     const url = URL.createObjectURL(pdfBlob);
     window.open(url, "_blank");
   };
+  // Determina la fuente de la imagen
+  const imageUrl = usuarioSeleccionado.foto
+    ? `data:image/png;base64,${usuarioSeleccionado.foto}` // Si hay datos en usuarioSeleccionado.foto, úsalos como Base64
+    : DefaultProfileImage; // Si no, usa la imagen por defecto importada
 
   return (
     <div id="main_content">
@@ -777,7 +782,7 @@ function ListUser() {
                 <Col md="4" className="text-center">
                   {/* Foto de Perfil - Usa usuarioSeleccionado.foto */}
                   <img
-                    src={" data:image/png;base64," + usuarioSeleccionado.foto} // Usa la URL de la API o una por defecto
+                    src={imageUrl} // Usa la fuente determinada
                     alt="Foto de Perfil"
                     className="rounded-circle"
                     style={{
