@@ -12,10 +12,6 @@ import {
   Container,
   Row,
   Col,
-  Card,
-  CardBody,
-  CardTitle,
-  CardText,
   Table,
 } from "reactstrap";
 import * as FaIcons from "react-icons/fa";
@@ -473,159 +469,199 @@ function ListUser() {
     const url = URL.createObjectURL(pdfBlob);
     window.open(url, "_blank");
   };
-  ///Generar PDF perfil
-  // Supongamos que tienes la foto de perfil como una URL o una base64
-  const fotoPerfilURL = "URL_O_BASE64_DE_LA_FOTO_DE_PERFIL"; // Reemplaza con la URL o base64 real
-  // const logos = "URL_O_BASE64_DEL_LOGO"; // Reemplaza con la URL o base64 real
-
-  // Datos de ejemplo del usuario
-  const userData = {
-    nombre: "Juan",
-    apellido: "Pérez",
-    email: "juan.perez@example.com",
-    institucion: "Universidad Nacional",
-    carrera: "Ingeniería Informática",
-    anio: "3ro",
-    celular: "123456789",
-    ciudad: "Ciudad Ejemplo",
-    direccion: "Calle Falsa 123",
-    nom_pad: "Carlos Pérez",
-    nom_mad: "Ana Gómez",
-    horario: [
-      {
-        dia: "Lunes",
-        hora: "08:00 - 10:00",
-        materia: "Cálculo I",
-        aula: "A-101",
-      },
-      {
-        dia: "Lunes",
-        hora: "10:00 - 12:00",
-        materia: "Programación I",
-        aula: "B-205",
-      },
-      {
-        dia: "Martes",
-        hora: "09:00 - 11:00",
-        materia: "Física I",
-        aula: "C-302",
-      },
-      {
-        dia: "Martes",
-        hora: "11:00 - 13:00",
-        materia: "Álgebra Lineal",
-        aula: "A-105",
-      },
-      // Agrega más días y horas según sea necesario
-    ],
-  };
-  //////
+  ////Generar horarios becarios
   const generateUserProfilePDF = () => {
     const doc = new jsPDF("portrait"); // Orientación vertical para un perfil de usuario
 
-    // --- Encabezado (similar al ejemplo) ---
+    // Agregar logo al documento PDF
     doc.addImage(logos, "PNG", 10, 10, 20, 10);
+
+    // Establecer la fuente en negrita
     doc.setFont("helvetica", "bold");
+
+    // Agregar título "FONDO DE EDUCACIÓN" al documento PDF
     doc.setFontSize(12);
-    const title = "PERFIL DE USUARIO";
+    const title = "FONDO DE EDUCACION DE CUAQUEROS BOLIVIANOS";
     const titleWidth = doc.getTextWidth(title);
-    const x = (doc.internal.pageSize.width - titleWidth) / 2;
-    doc.text(title, x, 20);
-    doc.line(x, 21, x + titleWidth, 21);
+    const x = (doc.internal.pageSize.width - titleWidth) / 2; // Calcular posición X para centrar
+    const y = 20; // Posición Y del título
+
+    // Escribir el título
+    doc.text(title, x, y);
+
+    // Dibujar la línea subrayando el título
+    doc.line(x, y + 1, x + titleWidth, y + 1); // Dibuja la línea
+
+    // Restablecer la fuente a normal
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(9);
+
+    // Agregar subtítulo "Reporte" al documento PDF
+    const subtitle = "Reporte Horarios Becarios";
+    const subtitleWidth = doc.getTextWidth(subtitle);
+    const subtitleX = (doc.internal.pageSize.width - subtitleWidth) / 2; // Calcular posición X para centrar
+    doc.text(subtitle, subtitleX, 30);
+
+    // Agregar fecha al documento PDF
     const fecha = new Date();
     const dia = fecha.getDate();
     const mes = fecha.getMonth() + 1;
     const año = fecha.getFullYear();
+    doc.setFontSize(9);
     doc.text(`Fecha: ${dia}/${mes}/${año}`, 10, 25);
-    doc.setFont("helvetica", "bold");
-    const usuarioText = `Usuario: ${userData.nombre} ${userData.apellido}`;
-    const usuarioWidth = doc.getTextWidth(usuarioText);
-    const usuarioX = doc.internal.pageSize.width - usuarioWidth - 10;
-    doc.text(usuarioText, usuarioX, 35);
-    doc.setFont("helvetica", "normal");
-    // --- Fin del Encabezado ---
 
-    // --- Foto de Perfil ---
-    const photoSize = 40; // Tamaño de la foto en mm
-    const photoX = doc.internal.pageSize.width - photoSize - 10; // Posición X para la foto (derecha)
-    const photoY = 40; // Posición Y para la foto
-    if (fotoPerfilURL) {
-      doc.addImage(fotoPerfilURL, "JPEG", photoX, photoY, photoSize, photoSize);
-    } else {
-      // Si no hay foto, puedes agregar un placeholder o dejar el espacio en blanco
-      doc.rect(photoX, photoY, photoSize, photoSize); // Dibujar un cuadrado como placeholder
-      doc.text(
-        "Sin Foto",
-        photoX + photoSize / 2 - doc.getTextWidth("Sin Foto") / 2,
-        photoY + photoSize / 2
-      );
-    }
+    // Establecer la fuente en negrita
+    doc.setFont("helvetica", "bold");
+
+    // Definir el texto "Usuario: "
+    const usuarioText = "Usuario: Personal Administrativo";
+
+    // Calcular el ancho del texto
+    const usuarioWidth = doc.getTextWidth(usuarioText);
+
+    // Calcular la posición X para alinearlo a la derecha
+    const usuarioX = doc.internal.pageSize.width - usuarioWidth - 10; // 10 mm de margen desde el borde derecho
+
+    // Escribir el texto "Usuario:" en la posición calculada
+    doc.text(usuarioText, usuarioX, 35);
+
+    // --- Fin del Encabezado ---
 
     // --- Datos Personales ---
     let currentY = 40; // Posición Y inicial para los datos personales
     const margin = 10; // Margen izquierdo para los datos personales
+    const pageHeight = doc.internal.pageSize.height;
+    const footerHeight = 15; // Altura estimada para el pie de página (número de página)
+    const availableHeight = pageHeight - footerHeight; // Altura disponible para contenido
 
-    doc.setFontSize(10);
-    doc.setFont("helvetica", "bold");
-    doc.text("Datos Personales:", margin, currentY);
-    currentY += 5; // Espacio después del título
+    // --- Horario Escolar de Todos los Usuarios ---
+    // Iterar sobre cada usuario en el array 'data'
+    data.forEach((usuario, index) => {
+      // Calcular la altura estimada necesaria para el contenido de este usuario (título + tabla)
+      // Esto es una estimación, ya que la altura de la tabla depende del contenido.
+      // Puedes ajustar este valor si es necesario.
+      const estimatedHeightForUser =
+        15 +
+        (usuario.horario_semestre ? 5 : 0) +
+        (usuario.horario_semestre ? 5 : 0) +
+        10; // Título + Semestre/Año + espacio + espacio para la tabla
 
-    doc.setFont("helvetica", "normal");
-    doc.text(
-      `Nombre Completo: ${userData.nombre} ${userData.apellido}`,
-      margin,
-      currentY
-    );
-    currentY += 5;
-    doc.text(`Correo Electrónico: ${userData.email}`, margin, currentY);
-    currentY += 5;
-    doc.text(`Institución: ${userData.institucion}`, margin, currentY);
-    currentY += 5;
-    doc.text(`Carrera: ${userData.carrera}`, margin, currentY);
-    currentY += 5;
-    doc.text(`Año: ${userData.anio}`, margin, currentY);
-    currentY += 5;
-    doc.text(`Teléfono/Celular: ${userData.celular}`, margin, currentY);
-    currentY += 5;
-    doc.text(`Ciudad: ${userData.ciudad}`, margin, currentY);
-    currentY += 5;
-    doc.text(`Dirección: ${userData.direccion}`, margin, currentY);
-    currentY += 5;
-    doc.text(`Nombre del Padre: ${userData.nom_pad}`, margin, currentY);
-    currentY += 5;
-    doc.text(`Nombre de la Madre: ${userData.nom_mad}`, margin, currentY);
-    currentY += 10; // Espacio antes del horario
+      // Verificar si el próximo usuario no cabe en la página actual
+      if (currentY + estimatedHeightForUser > availableHeight && index > 0) {
+        doc.addPage();
+        currentY = 10; // Reiniciar la posición Y en la nueva página
+      }
 
-    // --- Horario Escolar ---
-    doc.setFont("helvetica", "bold");
-    doc.text("Horario Escolar:", margin, currentY);
-    currentY += 5; // Espacio después del título del horario
+      // Añadir un título para cada usuario
+      doc.setFont("helvetica", "bold");
+      doc.text(
+        `Horario de ${usuario.nombre} ${usuario.apellido}`,
+        margin,
+        currentY
+      );
+      currentY += 5; // Espacio después del nombre del usuario
 
-    const horarioColumns = [
-      { header: "Día", dataKey: "dia" },
-      { header: "Hora", dataKey: "hora" },
-      { header: "Materia", dataKey: "materia" },
-      { header: "Aula", dataKey: "aula" },
-    ];
+      if (usuario.horario_semestre) {
+        doc.text(`Semestre/Año: ${usuario.horario_semestre}`, margin, currentY);
+        currentY += 5; // Espacio después del semestre
+      } else {
+        currentY += 5; // Espacio para mantener consistencia incluso si no hay semestre
+      }
 
-    doc.autoTable(horarioColumns, userData.horario, {
-      startY: currentY,
-      margin: { left: margin, right: 10 }, // Margen izquierdo y derecho
-      bodyStyles: { fontSize: 9 },
-      headStyles: { fontSize: 10, fillColor: [10, 49, 67] },
-      // Puedes ajustar el ancho de las columnas si es necesario
-      // columnStyles: {
-      //     0: { cellWidth: 20 }, // Ancho para la columna "Día"
-      //     1: { cellWidth: 30 }, // Ancho para la columna "Hora"
-      //     2: { cellWidth: 60 }, // Ancho para la columna "Materia"
-      //     3: { cellWidth: 20 }, // Ancho para la columna "Aula"
-      // }
+      const horarioColumns = [
+        { header: "Día", dataKey: "dia" },
+        { header: "Hora", dataKey: "hora" },
+        { header: "Materia", dataKey: "materia" },
+      ];
+
+      // Preparar los datos del horario para este usuario
+      const horarioUsuario = [];
+
+      // Función auxiliar para verificar si un valor de materia es válido
+      const isValidMateria = (materia) => {
+        return (
+          materia &&
+          typeof materia === "string" &&
+          materia.toLowerCase() !== "null"
+        );
+      };
+
+      // Aquí necesitas construir el array 'horarioUsuario' a partir de los campos del usuario
+      if (isValidMateria(usuario.mat_a1)) {
+        horarioUsuario.push({
+          dia: usuario.dias_a1,
+          hora: usuario.hor_a1,
+          materia: usuario.mat_a1,
+        });
+      }
+      if (isValidMateria(usuario.mat_b1)) {
+        horarioUsuario.push({
+          dia: usuario.dias_b1,
+          hora: usuario.hor_b1,
+          materia: usuario.mat_b1,
+        });
+      }
+      if (isValidMateria(usuario.mat_c1)) {
+        horarioUsuario.push({
+          dia: usuario.dias_c1,
+          hora: usuario.hor_c1,
+          materia: usuario.mat_c1,
+        });
+      }
+      if (isValidMateria(usuario.mat_d1)) {
+        horarioUsuario.push({
+          dia: usuario.dias_d1,
+          hora: usuario.hor_d1,
+          materia: usuario.mat_d1,
+        });
+      }
+      if (isValidMateria(usuario.mat_e1)) {
+        horarioUsuario.push({
+          dia: usuario.dias_e1,
+          hora: usuario.hor_e1,
+          materia: usuario.mat_e1,
+        });
+      }
+      if (isValidMateria(usuario.mat_f1)) {
+        horarioUsuario.push({
+          dia: usuario.dias_f1,
+          hora: usuario.hor_f1,
+          materia: usuario.mat_f1,
+        });
+      }
+      if (isValidMateria(usuario.mat_g1)) {
+        horarioUsuario.push({
+          dia: usuario.dias_g1,
+          hora: usuario.hor_g1,
+          materia: usuario.mat_g1,
+        });
+      }
+      // ... repite para los demás días (dias_b1, hor_b1, mat_b1, etc.)
+
+      if (horarioUsuario.length > 0) {
+        // Solo genera la tabla si hay datos de horario
+        doc.autoTable(horarioColumns, horarioUsuario, {
+          startY: currentY,
+          margin: { left: margin, right: 10 }, // Margen izquierdo y derecho
+          bodyStyles: { fontSize: 9 },
+          headStyles: { fontSize: 10, fillColor: [10, 49, 67] },
+          // Puedes ajustar el ancho de las columnas si es necesario
+          // Agrega esta opción para manejar saltos de página dentro de la tabla
+          didDrawPage: (data) => {
+            // Esto se ejecuta después de dibujar cada página de la tabla
+            // Puedes usarlo para agregar encabezados o pies de página si es necesario
+            // Por ahora, no necesitamos hacer nada aquí para el salto de página principal
+          },
+        });
+
+        currentY = doc.autoTable.previous.finalY + 10; // Espacio después de la tabla de cada usuario
+      } else {
+        // Si no hay datos de horario para este usuario, simplemente deja un espacio
+        currentY += 10;
+      }
     });
 
-    // Actualizar la posición Y después de la tabla
-    currentY = doc.autoTable.previous.finalY + 10;
+    // Después de iterar sobre todos los usuarios, 'currentY' tendrá la posición final
+    // donde puedes continuar agregando más contenido si es necesario.
 
     // --- Número de página (similar al ejemplo) ---
     let totalPages = doc.internal.getNumberOfPages();
@@ -672,7 +708,7 @@ function ListUser() {
           &nbsp;&nbsp;
           {/* Otros elementos de tu componente */}
           <Button color="info" size="lg" onClick={generateUserProfilePDF}>
-            <FaIcons.FaFileDownload /> Generar Perfil PDF
+            <FaIcons.FaFileDownload /> Horarios
           </Button>
         </div>
 
@@ -814,7 +850,7 @@ function ListUser() {
           <ModalHeader className="header_mo">Perfil de Usuario</ModalHeader>
           <ModalBody>
             <Container>
-              <Row className="mb-4 align-items-center">
+              <Row className="align-items-center">
                 {" "}
                 {/* Centrar verticalmente */}
                 <Col md="4" className="text-center">
@@ -832,305 +868,292 @@ function ListUser() {
                 </Col>
                 <Col md="8">
                   {/* Datos Principales */}
-                  <h4>
+                  <h5>
+                    <strong>Nombre Completo:</strong>{" "}
                     {usuarioSeleccionado.nombre} {usuarioSeleccionado.apellido}
-                  </h4>
-                  <p>
+                    <br />
                     <strong>Correo:</strong> {usuarioSeleccionado.email}
-                    <br></br>
+                    <br />
+                    <strong>Institución:</strong>{" "}
+                    {usuarioSeleccionado.institucion}
+                    <br />
                     <strong>Carrera:</strong> {usuarioSeleccionado.carrera}
-                    <br></br>
+                    <br />
                     <strong>Año:</strong> {usuarioSeleccionado.horario_anio}
-                    <br></br>
+                    <br />
                     <strong>Semestre:</strong>{" "}
                     {usuarioSeleccionado.horario_semestre}
-                  </p>
+                    <br />
+                    <strong>Teléfono/Celular:</strong>{" "}
+                    {usuarioSeleccionado.celular}
+                    <br />
+                    <strong>Ciudad:</strong> {usuarioSeleccionado.ciudad}
+                    <br />
+                    <strong>Dirección:</strong> {usuarioSeleccionado.direccion}
+                    <br />
+                    <strong>Nombre del Padre:</strong>{" "}
+                    {usuarioSeleccionado.nom_pad}
+                    <br />
+                    <strong>Nombre de la Madre:</strong>{" "}
+                    {usuarioSeleccionado.nom_mad}
+                  </h5>
                 </Col>
               </Row>
-
-              <Row className="mb-4">
-                <Col md="12">
-                  {/* Más Datos Personales en una Card */}
-                  <Card>
-                    <CardBody>
-                      <CardTitle tag="h5">Información Adicional</CardTitle>
-                      <CardText>
-                        <strong>Teléfono/Celular:</strong>{" "}
-                        {usuarioSeleccionado.celular} <br />
-                        <strong>Ciudad:</strong> {usuarioSeleccionado.ciudad}{" "}
-                        <br />
-                        <strong>Dirección:</strong>{" "}
-                        {usuarioSeleccionado.direccion} <br />
-                        <strong>Nombre del Padre:</strong>{" "}
-                        {usuarioSeleccionado.nom_pad} <br />
-                        <strong>Nombre de la Madre:</strong>{" "}
-                        {usuarioSeleccionado.nom_mad}
-                      </CardText>
-                    </CardBody>
-                  </Card>
-                </Col>
-              </Row>
-
               <Row>
                 <Col md="12">
                   {/* Horario Escolar en una Tabla */}
-                  <Card>
-                    <CardBody>
-                      <CardTitle tag="h5">Horario Escolar</CardTitle>
-                      <Table bordered>
-                        <thead>
+                  <Table className="frm" responsive="sm" id="tabl">
+                    <thead id="stahead">
+                      <tr>
+                        <th>Materia</th>
+                        <th>Día</th>
+                        <th>Hora</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {/* Fila A */}
+                      {usuarioSeleccionado.mat_a1 &&
+                        usuarioSeleccionado.mat_a1 !== "null" && (
                           <tr>
-                            <th>Materia</th>
-                            <th>Día</th>
-                            <th>Hora</th>
+                            <td>{usuarioSeleccionado.mat_a1}</td>
+                            <td>{usuarioSeleccionado.dias_a1}</td>
+                            <td>
+                              {/* Mostrar hor_a1 solo si tiene un valor válido */}
+                              {usuarioSeleccionado.hor_a1 &&
+                                usuarioSeleccionado.hor_a1 !== "null" &&
+                                usuarioSeleccionado.hor_a1}
+
+                              {/* Mostrar separador si hor_a1 tiene valor Y hor_a2 tiene valor */}
+                              {usuarioSeleccionado.hor_a1 &&
+                                usuarioSeleccionado.hor_a1 !== "null" &&
+                                usuarioSeleccionado.hor_a2 &&
+                                usuarioSeleccionado.hor_a2 !== "null" &&
+                                " - "}
+
+                              {/* Mostrar hor_a2 solo si tiene un valor válido */}
+                              {usuarioSeleccionado.hor_a2 &&
+                                usuarioSeleccionado.hor_a2 !== "null" &&
+                                usuarioSeleccionado.hor_a2}
+
+                              {/* Mostrar separador si (hor_a1 O hor_a2 tienen valor) Y hor_a3 tiene valor */}
+                              {((usuarioSeleccionado.hor_a1 &&
+                                usuarioSeleccionado.hor_a1 !== "null") ||
+                                (usuarioSeleccionado.hor_a2 &&
+                                  usuarioSeleccionado.hor_a2 !== "null")) &&
+                                usuarioSeleccionado.hor_a3 &&
+                                usuarioSeleccionado.hor_a3 !== "null" &&
+                                " - "}
+
+                              {/* Mostrar hor_a3 solo si tiene un valor válido */}
+                              {usuarioSeleccionado.hor_a3 &&
+                                usuarioSeleccionado.hor_a3 !== "null" &&
+                                usuarioSeleccionado.hor_a3}
+                            </td>
                           </tr>
-                        </thead>
-                        <tbody>
-                          {/* Fila A */}
-                          {usuarioSeleccionado.mat_a1 &&
-                            usuarioSeleccionado.mat_a1 !== "null" && (
-                              <tr>
-                                <td>{usuarioSeleccionado.mat_a1}</td>
-                                <td>{usuarioSeleccionado.dias_a1}</td>
-                                <td>
-                                  {/* Mostrar hor_a1 solo si tiene un valor válido */}
-                                  {usuarioSeleccionado.hor_a1 &&
-                                    usuarioSeleccionado.hor_a1 !== "null" &&
-                                    usuarioSeleccionado.hor_a1}
+                        )}
 
-                                  {/* Mostrar separador si hor_a1 tiene valor Y hor_a2 tiene valor */}
-                                  {usuarioSeleccionado.hor_a1 &&
-                                    usuarioSeleccionado.hor_a1 !== "null" &&
-                                    usuarioSeleccionado.hor_a2 &&
-                                    usuarioSeleccionado.hor_a2 !== "null" &&
-                                    " - "}
+                      {/* Fila B */}
+                      {usuarioSeleccionado.mat_b1 &&
+                        usuarioSeleccionado.mat_b1 !== "null" && (
+                          <tr>
+                            <td>{usuarioSeleccionado.mat_b1}</td>
+                            <td>{usuarioSeleccionado.dias_b1}</td>
+                            <td>
+                              {/* Mostrar hor_b1 solo si tiene un valor válido */}
+                              {usuarioSeleccionado.hor_b1 &&
+                                usuarioSeleccionado.hor_b1 !== "null" &&
+                                usuarioSeleccionado.hor_b1}
 
-                                  {/* Mostrar hor_a2 solo si tiene un valor válido */}
-                                  {usuarioSeleccionado.hor_a2 &&
-                                    usuarioSeleccionado.hor_a2 !== "null" &&
-                                    usuarioSeleccionado.hor_a2}
+                              {/* Mostrar separador si hor_b1 tiene valor Y hor_b2 tiene valor */}
+                              {usuarioSeleccionado.hor_b1 &&
+                                usuarioSeleccionado.hor_b1 !== "null" &&
+                                usuarioSeleccionado.hor_b2 &&
+                                usuarioSeleccionado.hor_b2 !== "null" &&
+                                " - "}
 
-                                  {/* Mostrar separador si (hor_a1 O hor_a2 tienen valor) Y hor_a3 tiene valor */}
-                                  {((usuarioSeleccionado.hor_a1 &&
-                                    usuarioSeleccionado.hor_a1 !== "null") ||
-                                    (usuarioSeleccionado.hor_a2 &&
-                                      usuarioSeleccionado.hor_a2 !== "null")) &&
-                                    usuarioSeleccionado.hor_a3 &&
-                                    usuarioSeleccionado.hor_a3 !== "null" &&
-                                    " - "}
+                              {/* Mostrar hor_b2 solo si tiene un valor válido */}
+                              {usuarioSeleccionado.hor_b2 &&
+                                usuarioSeleccionado.hor_b2 !== "null" &&
+                                usuarioSeleccionado.hor_b2}
 
-                                  {/* Mostrar hor_a3 solo si tiene un valor válido */}
-                                  {usuarioSeleccionado.hor_a3 &&
-                                    usuarioSeleccionado.hor_a3 !== "null" &&
-                                    usuarioSeleccionado.hor_a3}
-                                </td>
-                              </tr>
-                            )}
+                              {/* Mostrar separador si (hor_b1 O hor_b2 tienen valor) Y hor_b3 tiene valor */}
+                              {((usuarioSeleccionado.hor_b1 &&
+                                usuarioSeleccionado.hor_b1 !== "null") ||
+                                (usuarioSeleccionado.hor_b2 &&
+                                  usuarioSeleccionado.hor_b2 !== "null")) &&
+                                usuarioSeleccionado.hor_b3 &&
+                                usuarioSeleccionado.hor_b3 !== "null" &&
+                                " - "}
 
-                          {/* Fila B */}
-                          {usuarioSeleccionado.mat_b1 &&
-                            usuarioSeleccionado.mat_b1 !== "null" && (
-                              <tr>
-                                <td>{usuarioSeleccionado.mat_b1}</td>
-                                <td>{usuarioSeleccionado.dias_b1}</td>
-                                <td>
-                                  {/* Mostrar hor_b1 solo si tiene un valor válido */}
-                                  {usuarioSeleccionado.hor_b1 &&
-                                    usuarioSeleccionado.hor_b1 !== "null" &&
-                                    usuarioSeleccionado.hor_b1}
+                              {/* Mostrar hor_b3 solo si tiene un valor válido */}
+                              {usuarioSeleccionado.hor_b3 &&
+                                usuarioSeleccionado.hor_b3 !== "null" &&
+                                usuarioSeleccionado.hor_b3}
+                            </td>
+                          </tr>
+                        )}
 
-                                  {/* Mostrar separador si hor_b1 tiene valor Y hor_b2 tiene valor */}
-                                  {usuarioSeleccionado.hor_b1 &&
-                                    usuarioSeleccionado.hor_b1 !== "null" &&
-                                    usuarioSeleccionado.hor_b2 &&
-                                    usuarioSeleccionado.hor_b2 !== "null" &&
-                                    " - "}
+                      {/* Fila C */}
+                      {usuarioSeleccionado.mat_c1 &&
+                        usuarioSeleccionado.mat_c1 !== "null" && (
+                          <tr>
+                            <td>{usuarioSeleccionado.mat_c1}</td>
+                            <td>{usuarioSeleccionado.dias_c1}</td>
+                            <td>
+                              {usuarioSeleccionado.hor_c1 &&
+                                usuarioSeleccionado.hor_c1 !== "null" &&
+                                usuarioSeleccionado.hor_c1}
+                              {usuarioSeleccionado.hor_c1 &&
+                                usuarioSeleccionado.hor_c1 !== "null" &&
+                                usuarioSeleccionado.hor_c2 &&
+                                usuarioSeleccionado.hor_c2 !== "null" &&
+                                " - "}
+                              {usuarioSeleccionado.hor_c2 &&
+                                usuarioSeleccionado.hor_c2 !== "null" &&
+                                usuarioSeleccionado.hor_c2}
+                              {((usuarioSeleccionado.hor_c1 &&
+                                usuarioSeleccionado.hor_c1 !== "null") ||
+                                (usuarioSeleccionado.hor_c2 &&
+                                  usuarioSeleccionado.hor_c2 !== "null")) &&
+                                usuarioSeleccionado.hor_c3 &&
+                                usuarioSeleccionado.hor_c3 !== "null" &&
+                                " - "}
+                              {usuarioSeleccionado.hor_c3 &&
+                                usuarioSeleccionado.hor_c3 !== "null" &&
+                                usuarioSeleccionado.hor_c3}
+                            </td>
+                          </tr>
+                        )}
 
-                                  {/* Mostrar hor_b2 solo si tiene un valor válido */}
-                                  {usuarioSeleccionado.hor_b2 &&
-                                    usuarioSeleccionado.hor_b2 !== "null" &&
-                                    usuarioSeleccionado.hor_b2}
+                      {/* Fila D */}
+                      {usuarioSeleccionado.mat_d1 &&
+                        usuarioSeleccionado.mat_d1 !== "null" && (
+                          <tr>
+                            <td>{usuarioSeleccionado.mat_d1}</td>
+                            <td>{usuarioSeleccionado.dias_d1}</td>
+                            <td>
+                              {usuarioSeleccionado.hor_d1 &&
+                                usuarioSeleccionado.hor_d1 !== "null" &&
+                                usuarioSeleccionado.hor_d1}
+                              {usuarioSeleccionado.hor_d1 &&
+                                usuarioSeleccionado.hor_d1 !== "null" &&
+                                usuarioSeleccionado.hor_d2 &&
+                                usuarioSeleccionado.hor_d2 !== "null" &&
+                                " - "}
+                              {usuarioSeleccionado.hor_d2 &&
+                                usuarioSeleccionado.hor_d2 !== "null" &&
+                                usuarioSeleccionado.hor_d2}
+                              {((usuarioSeleccionado.hor_d1 &&
+                                usuarioSeleccionado.hor_d1 !== "null") ||
+                                (usuarioSeleccionado.hor_d2 &&
+                                  usuarioSeleccionado.hor_d2 !== "null")) &&
+                                usuarioSeleccionado.hor_d3 &&
+                                usuarioSeleccionado.hor_d3 !== "null" &&
+                                " - "}
+                              {usuarioSeleccionado.hor_d3 &&
+                                usuarioSeleccionado.hor_d3 !== "null" &&
+                                usuarioSeleccionado.hor_d3}
+                            </td>
+                          </tr>
+                        )}
 
-                                  {/* Mostrar separador si (hor_b1 O hor_b2 tienen valor) Y hor_b3 tiene valor */}
-                                  {((usuarioSeleccionado.hor_b1 &&
-                                    usuarioSeleccionado.hor_b1 !== "null") ||
-                                    (usuarioSeleccionado.hor_b2 &&
-                                      usuarioSeleccionado.hor_b2 !== "null")) &&
-                                    usuarioSeleccionado.hor_b3 &&
-                                    usuarioSeleccionado.hor_b3 !== "null" &&
-                                    " - "}
+                      {/* Fila E */}
+                      {usuarioSeleccionado.mat_e1 &&
+                        usuarioSeleccionado.mat_e1 !== "null" && (
+                          <tr>
+                            <td>{usuarioSeleccionado.mat_e1}</td>
+                            <td>{usuarioSeleccionado.dias_e1}</td>
+                            <td>
+                              {usuarioSeleccionado.hor_e1 &&
+                                usuarioSeleccionado.hor_e1 !== "null" &&
+                                usuarioSeleccionado.hor_e1}
+                              {usuarioSeleccionado.hor_e1 &&
+                                usuarioSeleccionado.hor_e1 !== "null" &&
+                                usuarioSeleccionado.hor_e2 &&
+                                usuarioSeleccionado.hor_e2 !== "null" &&
+                                " - "}
+                              {usuarioSeleccionado.hor_e2 &&
+                                usuarioSeleccionado.hor_e2 !== "null" &&
+                                usuarioSeleccionado.hor_e2}
+                              {((usuarioSeleccionado.hor_e1 &&
+                                usuarioSeleccionado.hor_e1 !== "null") ||
+                                (usuarioSeleccionado.hor_e2 &&
+                                  usuarioSeleccionado.hor_e2 !== "null")) &&
+                                usuarioSeleccionado.hor_e3 &&
+                                usuarioSeleccionado.hor_e3 !== "null" &&
+                                " - "}
+                              {usuarioSeleccionado.hor_e3 &&
+                                usuarioSeleccionado.hor_e3 !== "null" &&
+                                usuarioSeleccionado.hor_e3}
+                            </td>
+                          </tr>
+                        )}
 
-                                  {/* Mostrar hor_b3 solo si tiene un valor válido */}
-                                  {usuarioSeleccionado.hor_b3 &&
-                                    usuarioSeleccionado.hor_b3 !== "null" &&
-                                    usuarioSeleccionado.hor_b3}
-                                </td>
-                              </tr>
-                            )}
+                      {/* Fila F */}
+                      {usuarioSeleccionado.mat_f1 &&
+                        usuarioSeleccionado.mat_f1 !== "null" && (
+                          <tr>
+                            <td>{usuarioSeleccionado.mat_f1}</td>
+                            <td>{usuarioSeleccionado.dias_f1}</td>
+                            <td>
+                              {usuarioSeleccionado.hor_f1 &&
+                                usuarioSeleccionado.hor_f1 !== "null" &&
+                                usuarioSeleccionado.hor_f1}
+                              {usuarioSeleccionado.hor_f1 &&
+                                usuarioSeleccionado.hor_f1 !== "null" &&
+                                usuarioSeleccionado.hor_f2 &&
+                                usuarioSeleccionado.hor_f2 !== "null" &&
+                                " - "}
+                              {usuarioSeleccionado.hor_f2 &&
+                                usuarioSeleccionado.hor_f2 !== "null" &&
+                                usuarioSeleccionado.hor_f2}
+                              {((usuarioSeleccionado.hor_f1 &&
+                                usuarioSeleccionado.hor_f1 !== "null") ||
+                                (usuarioSeleccionado.hor_f2 &&
+                                  usuarioSeleccionado.hor_f2 !== "null")) &&
+                                usuarioSeleccionado.hor_f3 &&
+                                usuarioSeleccionado.hor_f3 !== "null" &&
+                                " - "}
+                              {usuarioSeleccionado.hor_f3 &&
+                                usuarioSeleccionado.hor_f3 !== "null" &&
+                                usuarioSeleccionado.hor_f3}
+                            </td>
+                          </tr>
+                        )}
 
-                          {/* Fila C */}
-                          {usuarioSeleccionado.mat_c1 &&
-                            usuarioSeleccionado.mat_c1 !== "null" && (
-                              <tr>
-                                <td>{usuarioSeleccionado.mat_c1}</td>
-                                <td>{usuarioSeleccionado.dias_c1}</td>
-                                <td>
-                                  {usuarioSeleccionado.hor_c1 &&
-                                    usuarioSeleccionado.hor_c1 !== "null" &&
-                                    usuarioSeleccionado.hor_c1}
-                                  {usuarioSeleccionado.hor_c1 &&
-                                    usuarioSeleccionado.hor_c1 !== "null" &&
-                                    usuarioSeleccionado.hor_c2 &&
-                                    usuarioSeleccionado.hor_c2 !== "null" &&
-                                    " - "}
-                                  {usuarioSeleccionado.hor_c2 &&
-                                    usuarioSeleccionado.hor_c2 !== "null" &&
-                                    usuarioSeleccionado.hor_c2}
-                                  {((usuarioSeleccionado.hor_c1 &&
-                                    usuarioSeleccionado.hor_c1 !== "null") ||
-                                    (usuarioSeleccionado.hor_c2 &&
-                                      usuarioSeleccionado.hor_c2 !== "null")) &&
-                                    usuarioSeleccionado.hor_c3 &&
-                                    usuarioSeleccionado.hor_c3 !== "null" &&
-                                    " - "}
-                                  {usuarioSeleccionado.hor_c3 &&
-                                    usuarioSeleccionado.hor_c3 !== "null" &&
-                                    usuarioSeleccionado.hor_c3}
-                                </td>
-                              </tr>
-                            )}
-
-                          {/* Fila D */}
-                          {usuarioSeleccionado.mat_d1 &&
-                            usuarioSeleccionado.mat_d1 !== "null" && (
-                              <tr>
-                                <td>{usuarioSeleccionado.mat_d1}</td>
-                                <td>{usuarioSeleccionado.dias_d1}</td>
-                                <td>
-                                  {usuarioSeleccionado.hor_d1 &&
-                                    usuarioSeleccionado.hor_d1 !== "null" &&
-                                    usuarioSeleccionado.hor_d1}
-                                  {usuarioSeleccionado.hor_d1 &&
-                                    usuarioSeleccionado.hor_d1 !== "null" &&
-                                    usuarioSeleccionado.hor_d2 &&
-                                    usuarioSeleccionado.hor_d2 !== "null" &&
-                                    " - "}
-                                  {usuarioSeleccionado.hor_d2 &&
-                                    usuarioSeleccionado.hor_d2 !== "null" &&
-                                    usuarioSeleccionado.hor_d2}
-                                  {((usuarioSeleccionado.hor_d1 &&
-                                    usuarioSeleccionado.hor_d1 !== "null") ||
-                                    (usuarioSeleccionado.hor_d2 &&
-                                      usuarioSeleccionado.hor_d2 !== "null")) &&
-                                    usuarioSeleccionado.hor_d3 &&
-                                    usuarioSeleccionado.hor_d3 !== "null" &&
-                                    " - "}
-                                  {usuarioSeleccionado.hor_d3 &&
-                                    usuarioSeleccionado.hor_d3 !== "null" &&
-                                    usuarioSeleccionado.hor_d3}
-                                </td>
-                              </tr>
-                            )}
-
-                          {/* Fila E */}
-                          {usuarioSeleccionado.mat_e1 &&
-                            usuarioSeleccionado.mat_e1 !== "null" && (
-                              <tr>
-                                <td>{usuarioSeleccionado.mat_e1}</td>
-                                <td>{usuarioSeleccionado.dias_e1}</td>
-                                <td>
-                                  {usuarioSeleccionado.hor_e1 &&
-                                    usuarioSeleccionado.hor_e1 !== "null" &&
-                                    usuarioSeleccionado.hor_e1}
-                                  {usuarioSeleccionado.hor_e1 &&
-                                    usuarioSeleccionado.hor_e1 !== "null" &&
-                                    usuarioSeleccionado.hor_e2 &&
-                                    usuarioSeleccionado.hor_e2 !== "null" &&
-                                    " - "}
-                                  {usuarioSeleccionado.hor_e2 &&
-                                    usuarioSeleccionado.hor_e2 !== "null" &&
-                                    usuarioSeleccionado.hor_e2}
-                                  {((usuarioSeleccionado.hor_e1 &&
-                                    usuarioSeleccionado.hor_e1 !== "null") ||
-                                    (usuarioSeleccionado.hor_e2 &&
-                                      usuarioSeleccionado.hor_e2 !== "null")) &&
-                                    usuarioSeleccionado.hor_e3 &&
-                                    usuarioSeleccionado.hor_e3 !== "null" &&
-                                    " - "}
-                                  {usuarioSeleccionado.hor_e3 &&
-                                    usuarioSeleccionado.hor_e3 !== "null" &&
-                                    usuarioSeleccionado.hor_e3}
-                                </td>
-                              </tr>
-                            )}
-
-                          {/* Fila F */}
-                          {usuarioSeleccionado.mat_f1 &&
-                            usuarioSeleccionado.mat_f1 !== "null" && (
-                              <tr>
-                                <td>{usuarioSeleccionado.mat_f1}</td>
-                                <td>{usuarioSeleccionado.dias_f1}</td>
-                                <td>
-                                  {usuarioSeleccionado.hor_f1 &&
-                                    usuarioSeleccionado.hor_f1 !== "null" &&
-                                    usuarioSeleccionado.hor_f1}
-                                  {usuarioSeleccionado.hor_f1 &&
-                                    usuarioSeleccionado.hor_f1 !== "null" &&
-                                    usuarioSeleccionado.hor_f2 &&
-                                    usuarioSeleccionado.hor_f2 !== "null" &&
-                                    " - "}
-                                  {usuarioSeleccionado.hor_f2 &&
-                                    usuarioSeleccionado.hor_f2 !== "null" &&
-                                    usuarioSeleccionado.hor_f2}
-                                  {((usuarioSeleccionado.hor_f1 &&
-                                    usuarioSeleccionado.hor_f1 !== "null") ||
-                                    (usuarioSeleccionado.hor_f2 &&
-                                      usuarioSeleccionado.hor_f2 !== "null")) &&
-                                    usuarioSeleccionado.hor_f3 &&
-                                    usuarioSeleccionado.hor_f3 !== "null" &&
-                                    " - "}
-                                  {usuarioSeleccionado.hor_f3 &&
-                                    usuarioSeleccionado.hor_f3 !== "null" &&
-                                    usuarioSeleccionado.hor_f3}
-                                </td>
-                              </tr>
-                            )}
-
-                          {/* Fila G */}
-                          {usuarioSeleccionado.mat_g1 &&
-                            usuarioSeleccionado.mat_g1 !== "null" && (
-                              <tr>
-                                <td>{usuarioSeleccionado.mat_g1}</td>
-                                <td>{usuarioSeleccionado.dias_g1}</td>
-                                <td>
-                                  {usuarioSeleccionado.hor_g1 &&
-                                    usuarioSeleccionado.hor_g1 !== "null" &&
-                                    usuarioSeleccionado.hor_g1}
-                                  {usuarioSeleccionado.hor_g1 &&
-                                    usuarioSeleccionado.hor_g1 !== "null" &&
-                                    usuarioSeleccionado.hor_g2 &&
-                                    usuarioSeleccionado.hor_g2 !== "null" &&
-                                    " - "}
-                                  {usuarioSeleccionado.hor_g2 &&
-                                    usuarioSeleccionado.hor_g2 !== "null" &&
-                                    usuarioSeleccionado.hor_g2}
-                                  {((usuarioSeleccionado.hor_g1 &&
-                                    usuarioSeleccionado.hor_g1 !== "null") ||
-                                    (usuarioSeleccionado.hor_g2 &&
-                                      usuarioSeleccionado.hor_g2 !== "null")) &&
-                                    usuarioSeleccionado.hor_g3 &&
-                                    usuarioSeleccionado.hor_g3 !== "null" &&
-                                    " - "}
-                                  {usuarioSeleccionado.hor_g3 &&
-                                    usuarioSeleccionado.hor_g3 !== "null" &&
-                                    usuarioSeleccionado.hor_g3}
-                                </td>
-                              </tr>
-                            )}
-                        </tbody>
-                      </Table>
-                    </CardBody>
-                  </Card>
+                      {/* Fila G */}
+                      {usuarioSeleccionado.mat_g1 &&
+                        usuarioSeleccionado.mat_g1 !== "null" && (
+                          <tr>
+                            <td>{usuarioSeleccionado.mat_g1}</td>
+                            <td>{usuarioSeleccionado.dias_g1}</td>
+                            <td>
+                              {usuarioSeleccionado.hor_g1 &&
+                                usuarioSeleccionado.hor_g1 !== "null" &&
+                                usuarioSeleccionado.hor_g1}
+                              {usuarioSeleccionado.hor_g1 &&
+                                usuarioSeleccionado.hor_g1 !== "null" &&
+                                usuarioSeleccionado.hor_g2 &&
+                                usuarioSeleccionado.hor_g2 !== "null" &&
+                                " - "}
+                              {usuarioSeleccionado.hor_g2 &&
+                                usuarioSeleccionado.hor_g2 !== "null" &&
+                                usuarioSeleccionado.hor_g2}
+                              {((usuarioSeleccionado.hor_g1 &&
+                                usuarioSeleccionado.hor_g1 !== "null") ||
+                                (usuarioSeleccionado.hor_g2 &&
+                                  usuarioSeleccionado.hor_g2 !== "null")) &&
+                                usuarioSeleccionado.hor_g3 &&
+                                usuarioSeleccionado.hor_g3 !== "null" &&
+                                " - "}
+                              {usuarioSeleccionado.hor_g3 &&
+                                usuarioSeleccionado.hor_g3 !== "null" &&
+                                usuarioSeleccionado.hor_g3}
+                            </td>
+                          </tr>
+                        )}
+                    </tbody>
+                  </Table>
                 </Col>
               </Row>
             </Container>
