@@ -194,3 +194,27 @@ $border-color: rgba(10, 49, 67);
     }
   }
 }
+
+////botones admin
+.btn-toggle-group {
+  background-color: #d1d5db; /* Tailwind gray-300 */
+  border-radius: 9999px;
+  padding: 0.25rem;
+  display: inline-flex;
+}
+.btn-toggle {
+  border-radius: 9999px;
+  font-size: 0.875rem; /* text-sm */
+  font-weight: 400; /* font-normal */
+  padding: 0.25rem 1rem;
+  border: none;
+  outline: none;
+}
+.btn-toggle.active {
+  background-color: #ffffff;
+  color: #111827; /* Tailwind gray-900 */
+}
+.btn-toggle.inactive {
+  background-color: transparent;
+  color: #6b7280; /* Tailwind gray-500 */
+}

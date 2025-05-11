@@ -6,6 +6,7 @@ import ListUserAdm from "./Pages/Admin/Crud-Adm"; // Corrige el nombre de la imp
 import ListUserPat from "./Pages/Admin/Crud-Pat"; // Corrige el nombre de la importación
 import Informe2 from "./Pages/Admin/informe2";
 import CargaDocA from "./Pages/Admin/CargaDocA";
+import GestionUsuarios from "./Pages/Admin/GestionUsuarios";
 import Protected from "./utils/Protected";
 import LoginBec from "./utils/loginBec";
 import RegPost from "./Pages/Postulantes/RegPost";
@@ -102,6 +103,10 @@ function App() {
             <Route
               path="cargara"
               element={<Protected Component={CargaDocA} />}
+            />
+            <Route
+              path="gestion"
+              element={<Protected Component={GestionUsuarios} />}
             />
             {/* Otras rutas */}
             <Route path="*" element={<h1>Page not found</h1>} />

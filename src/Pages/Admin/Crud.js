@@ -13,6 +13,8 @@ import {
   Row,
   Col,
   Table,
+  Alert,
+  Spinner,
 } from "reactstrap";
 import * as FaIcons from "react-icons/fa";
 import axios from "axios";
@@ -23,6 +25,8 @@ import DefaultProfileImage from "../../components/img/base/Default.png"; // <-- 
 import Swal from "sweetalert2";
 
 function ListUser() {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [modalInsertar, setModalInsertar] = useState(false);
   const [modalEditar, setModalEditar] = useState(false);
   const [modalEliminar, setModalEliminar] = useState(false);
@@ -161,21 +165,21 @@ function ListUser() {
   const UrlUpd = "https://bqef-bo.com/api/A/cruUB.php";
   const [data, setData] = useState([]);
   async function peticionGet() {
+    setLoading(true);
+    setError("");
     try {
       const res = await axios.get(baseUrl);
+      console.log("Datos recibidos:", res.data);
       setData(res.data);
-      console.log(res.data);
       setTablaUsuarios(res.data);
     } catch (error) {
       console.error(error);
-      Swal.fire({
-        icon: "error",
-        title: "Error",
-        text: "Ha ocurrido un error al cargar los datos.",
-        footer: `Código de error: ${error.response.status}`,
-      });
+      setError("Error al cargar los datos");
+    } finally {
+      setLoading(false);
     }
   }
+
   /////Crear Usuario becario
   async function peticionPost(e) {
     e.preventDefault();
@@ -686,7 +690,19 @@ function ListUser() {
   const imageUrl = usuarioSeleccionado.foto
     ? `data:image/png;base64,${usuarioSeleccionado.foto}` // Si hay datos en usuarioSeleccionado.foto, úsalos como Base64
     : DefaultProfileImage; // Si no, usa la imagen por defecto importada
+  ////Carga
+  if (loading) {
+    return (
+      <div className="text-center my-5">
+        <Spinner color="primary" />
+        Cargando...
+      </div>
+    );
+  }
 
+  if (error) {
+    return <Alert color="danger">{error}</Alert>;
+  }
   return (
     <div id="main_content">
       <div className="tra">

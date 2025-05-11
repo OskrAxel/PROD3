@@ -45,6 +45,11 @@ const SidebarAdm = () => {
       name: "Cargar Comunicado",
       icon: <FaIcons.FaFileUpload />,
     },
+    {
+      path: "gestion",
+      name: "Gestión Usuarios",
+      icon: <FaIcons.FaUniversalAccess />,
+    },
   ];
   return (
     <div>
