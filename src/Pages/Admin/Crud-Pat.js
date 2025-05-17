@@ -8,14 +8,20 @@ import {
   Label,
   FormGroup,
   Form,
+  Alert,
+  Spinner,
 } from "reactstrap";
 import { Table, Button } from "reactstrap";
 import * as FaIcons from "react-icons/fa";
+import jsPDF from "jspdf";
+import logos from "../../components/img/base/111.png";
 import axios from "axios";
 import "../Bec/bec.scss";
 import Swal from "sweetalert2";
 
 function ListUserPat() {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [modalInsertar, setModalInsertar] = useState(false);
   const [modalEditar, setModalEditar] = useState(false);
   const [modalEliminar, setModalEliminar] = useState(false);
@@ -97,17 +103,21 @@ function ListUserPat() {
   const baseUrl = "https://bqef-bo.com/api/A/cruPat.php";
   const UrlUpd = "https://bqef-bo.com/api/A/cruUPat.php";
   const [data, setData] = useState([]);
-  const peticionGet = async () => {
-    await axios
-      .get(baseUrl)
-      .then((response) => {
-        setData(response.data);
-        setTablaUsuarios(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
+  async function peticionGet() {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await axios.get(baseUrl);
+      console.log("Datos recibidos:", res.data);
+      setData(res.data);
+      setTablaUsuarios(res.data);
+    } catch (error) {
+      console.error(error);
+      setError("Error al cargar los datos");
+    } finally {
+      setLoading(false);
+    }
+  }
   /////Crear Usuario patrocinador
   async function peticionPost(e) {
     e.preventDefault();
@@ -265,6 +275,132 @@ function ListUserPat() {
     }
     return 0;
   });
+  ///GENERAR PDF INFORME
+  const generatePDF = () => {
+    // Crear un nuevo documento PDF en orientación horizontal (landscape)
+    const doc = new jsPDF("portrait");
+
+    // Agregar logo al documento PDF
+    doc.addImage(logos, "PNG", 10, 10, 20, 10);
+
+    // Establecer la fuente en negrita
+    doc.setFont("helvetica", "bold");
+
+    // Agregar título "FONDO DE EDUCACIÓN" al documento PDF
+    doc.setFontSize(12);
+    const title = "FONDO DE EDUCACION DE CUAQUEROS BOLIVIANOS";
+    const titleWidth = doc.getTextWidth(title);
+    const x = (doc.internal.pageSize.width - titleWidth) / 2; // Calcular posición X para centrar
+    const y = 20; // Posición Y del título
+
+    // Escribir el título
+    doc.text(title, x, y);
+
+    // Dibujar la línea subrayando el título
+    doc.line(x, y + 1, x + titleWidth, y + 1); // Dibuja la línea
+
+    // Restablecer la fuente a normal
+    doc.setFont("helvetica", "normal");
+
+    // Agregar subtítulo "Reporte" al documento PDF
+    const subtitle = "Reporte Datos Patrocinador";
+    const subtitleWidth = doc.getTextWidth(subtitle);
+    const subtitleX = (doc.internal.pageSize.width - subtitleWidth) / 2; // Calcular posición X para centrar
+    doc.text(subtitle, subtitleX, 30);
+
+    // Agregar fecha al documento PDF
+    const fecha = new Date();
+    const dia = fecha.getDate();
+    const mes = fecha.getMonth() + 1;
+    const año = fecha.getFullYear();
+    doc.setFontSize(9);
+    doc.text(`Fecha: ${dia}/${mes}/${año}`, 10, 25);
+
+    // Establecer la fuente en negrita
+    doc.setFont("helvetica", "bold");
+
+    // Definir el texto "Usuario: "
+    const usuarioText = "Usuario: Personal Administrativo";
+
+    // Calcular el ancho del texto
+    const usuarioWidth = doc.getTextWidth(usuarioText);
+
+    // Calcular la posición X para alinearlo a la derecha
+    const usuarioX = doc.internal.pageSize.width - usuarioWidth - 10; // 10 mm de margen desde el borde derecho
+
+    // Escribir el texto "Usuario:" en la posición calculada
+    doc.text(usuarioText, usuarioX, 35);
+
+    // Definir los datos de la tabla
+    const userData = data
+      .map((iteb) => ({
+        nom_p: iteb.nombre,
+        pais_p: iteb.pais,
+        email: iteb.email,
+        institucion: iteb.institucion,
+        celular: iteb.celular,
+        direccion: iteb.direccion,
+      }))
+      .sort((a, b) => a.nom_p.localeCompare(b.nom_p)) // Ordenar por nombre en orden alfabético ascendente
+      .map((iteb, nb) => ({
+        it: nb + 1, // Asignar el índice de forma ascendente después de ordenar
+        ...iteb, // Desestructurar el resto de las propiedades
+      }));
+
+    // Definir las columnas de la tabla
+    const columns = [
+      { header: "N°", dataKey: "it" },
+      { header: "Nombre", dataKey: "nom_p" },
+      { header: "Pais", dataKey: "pais_p" },
+      { header: "Correo", dataKey: "email" },
+      { header: "Institución", dataKey: "institucion" },
+      { header: "Telf/Cel", dataKey: "celular" },
+      { header: "Dirección", dataKey: "direccion" },
+    ];
+
+    // Restablecer la fuente a normal
+    doc.setFont("helvetica", "normal");
+
+    // Agregar la tabla al documento PDF
+    doc.autoTable(columns, userData, {
+      startY: 40,
+      margin: { top: 20, bottom: 20 },
+      bodyStyles: { fontSize: 8 },
+      headStyles: { fontSize: 9, fillColor: [10, 49, 67] },
+    });
+
+    // Agregar número de página al documento PDF
+    let totalPages = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      doc.setFontSize(9);
+      doc.text(
+        `Página ${i} de ${totalPages}`,
+        10,
+        doc.internal.pageSize.height - 10
+      );
+    }
+
+    // Convertir el documento PDF a blob
+    const pdfBlob = doc.output("blob");
+
+    // Abrir el PDF en una nueva ventana
+    const url = URL.createObjectURL(pdfBlob);
+    window.open(url, "_blank");
+  };
+  ////Carga
+  if (loading) {
+    return (
+      <div className="text-center my-5">
+        <Spinner color="primary" />
+        Cargando...
+      </div>
+    );
+  }
+
+  if (error) {
+    return <Alert color="danger">{error}</Alert>;
+  }
   return (
     <div id="main_content">
       <div className="tra">
@@ -275,8 +411,13 @@ function ListUserPat() {
           <Button
             color="success"
             size="lg"
-            onClick={() => abrirCerrarModalInsertar()}>
+            onClick={() => abrirCerrarModalInsertar()}
+          >
             <FaIcons.FaPlus /> Añadir
+          </Button>
+          &nbsp;&nbsp;
+          <Button color="primary" size="lg" onClick={generatePDF}>
+            <FaIcons.FaFileDownload /> Reporte
           </Button>
         </div>
         <div className="frm containerInput">
@@ -397,13 +538,15 @@ function ListUserPat() {
                 <td>
                   <button
                     className="btn btn-warning"
-                    onClick={() => seleccionarUsuario(Usuario, "Editar")}>
+                    onClick={() => seleccionarUsuario(Usuario, "Editar")}
+                  >
                     Editar
                   </button>{" "}
                   {"  "}
                   <button
                     className="btn btn-danger"
-                    onClick={() => seleccionarUsuario(Usuario, "Eliminar")}>
+                    onClick={() => seleccionarUsuario(Usuario, "Eliminar")}
+                  >
                     Eliminar
                   </button>
                 </td>
@@ -532,13 +675,15 @@ function ListUserPat() {
                 !isValid.direccion ||
                 !isValid.celular ||
                 !isValid.institucion
-              }>
+              }
+            >
               Guardar
             </Button>
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalInsertar()}>
+              onClick={() => abrirCerrarModalInsertar()}
+            >
               Cancelar
             </Button>
           </ModalFooter>
@@ -644,7 +789,8 @@ function ListUserPat() {
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalEditar()}>
+              onClick={() => abrirCerrarModalEditar()}
+            >
               Cancelar
             </Button>
           </ModalFooter>
@@ -660,13 +806,15 @@ function ListUserPat() {
             <Button
               color="success"
               size="lg"
-              onClick={() => peticionDelete(usuarioSeleccionado.id_pat)}>
+              onClick={() => peticionDelete(usuarioSeleccionado.id_pat)}
+            >
               Sí
             </Button>
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalEliminar()}>
+              onClick={() => abrirCerrarModalEliminar()}
+            >
               No
             </Button>
           </ModalFooter>

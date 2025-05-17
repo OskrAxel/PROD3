@@ -8,16 +8,23 @@ import {
   ModalHeader,
   FormGroup,
   Form,
+  Alert,
+  Spinner,
 } from "reactstrap";
 import { Table, Button, Label, Input, Row } from "reactstrap";
 import * as FaIcons from "react-icons/fa";
+import jsPDF from "jspdf";
+import logos from "../../components/img/base/111.png";
 import axios from "axios";
 import "../Bec/bec.scss";
 import Swal from "sweetalert2";
 
 function Informe2() {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [usuarioSeleccionado, setUsuarioSeleccionado] = useState({
     id_doc: "",
+    id_bec: "",
     nom_doc: "",
     nom_usu: "",
     archivo_per: null,
@@ -91,10 +98,19 @@ function Informe2() {
   const baseUrl = "https://bqef-bo.com/api/A/cruCInf.php";
   const [data, setData] = useState([]);
   async function getImagenes() {
-    const res = await axios.get(baseUrl);
-    setData(res.data);
-    // console.log(res.data);
-    setTablaUsuarios(res.data);
+    setLoading(true);
+    setError("");
+    try {
+      const res = await axios.get(baseUrl);
+      console.log("Datos recibidos:", res.data);
+      setData(res.data);
+      setTablaUsuarios(res.data);
+    } catch (error) {
+      console.error(error);
+      setError("Error al cargar los datos");
+    } finally {
+      setLoading(false);
+    }
   }
   /////Cargar informes
   const [informe, setInforme] = useState(null);
@@ -214,6 +230,128 @@ function Informe2() {
     }
     return 0;
   });
+  ///GENERAR PDF INFORME
+  const generatePDF = () => {
+    // Crear un nuevo documento PDF en orientación horizontal (landscape)
+    const doc = new jsPDF("portrait");
+
+    // Agregar logo al documento PDF
+    doc.addImage(logos, "PNG", 10, 10, 20, 10);
+
+    // Establecer la fuente en negrita
+    doc.setFont("helvetica", "bold");
+
+    // Agregar título "FONDO DE EDUCACIÓN" al documento PDF
+    doc.setFontSize(12);
+    const title = "FONDO DE EDUCACION DE CUAQUEROS BOLIVIANOS";
+    const titleWidth = doc.getTextWidth(title);
+    const x = (doc.internal.pageSize.width - titleWidth) / 2; // Calcular posición X para centrar
+    const y = 20; // Posición Y del título
+
+    // Escribir el título
+    doc.text(title, x, y);
+
+    // Dibujar la línea subrayando el título
+    doc.line(x, y + 1, x + titleWidth, y + 1); // Dibuja la línea
+
+    // Restablecer la fuente a normal
+    doc.setFont("helvetica", "normal");
+
+    // Agregar subtítulo "Reporte" al documento PDF
+    const subtitle = "Reporte Informe Cargados";
+    const subtitleWidth = doc.getTextWidth(subtitle);
+    const subtitleX = (doc.internal.pageSize.width - subtitleWidth) / 2; // Calcular posición X para centrar
+    doc.text(subtitle, subtitleX, 30);
+
+    // Agregar fecha al documento PDF
+    const fecha = new Date();
+    const dia = fecha.getDate();
+    const mes = fecha.getMonth() + 1;
+    const año = fecha.getFullYear();
+    doc.setFontSize(9);
+    doc.text(`Fecha: ${dia}/${mes}/${año}`, 10, 25);
+
+    // Establecer la fuente en negrita
+    doc.setFont("helvetica", "bold");
+
+    // Definir el texto "Usuario: "
+    const usuarioText = "Usuario: Personal Administrativo";
+
+    // Calcular el ancho del texto
+    const usuarioWidth = doc.getTextWidth(usuarioText);
+
+    // Calcular la posición X para alinearlo a la derecha
+    const usuarioX = doc.internal.pageSize.width - usuarioWidth - 10; // 10 mm de margen desde el borde derecho
+
+    // Escribir el texto "Usuario:" en la posición calculada
+    doc.text(usuarioText, usuarioX, 35);
+
+    // Definir los datos de la tabla
+    const userData = data
+      .map((iteb) => ({
+        nom_d: iteb.nom_doc,
+        nom_u: iteb.nom_usu,
+        id_bec: iteb.id_bec,
+        f_cargado: iteb.f_cargado,
+      }))
+      .sort((a, b) => a.nom_d.localeCompare(b.nom_d)) // Ordenar por nombre en orden alfabético ascendente
+      .map((iteb, nb) => ({
+        it: nb + 1, // Asignar el índice de forma ascendente después de ordenar
+        ...iteb, // Desestructurar el resto de las propiedades
+      }));
+
+    // Definir las columnas de la tabla
+    const columns = [
+      { header: "N°", dataKey: "it" },
+      { header: "Nombre Documento", dataKey: "nom_d" },
+      { header: "Nombre Usuario", dataKey: "nom_u" },
+      { header: "ID Usuario", dataKey: "id_bec" },
+      { header: "Fecha Cargado", dataKey: "f_cargado" },
+    ];
+
+    // Restablecer la fuente a normal
+    doc.setFont("helvetica", "normal");
+
+    // Agregar la tabla al documento PDF
+    doc.autoTable(columns, userData, {
+      startY: 40,
+      margin: { top: 20, bottom: 20 },
+      bodyStyles: { fontSize: 8 },
+      headStyles: { fontSize: 9, fillColor: [10, 49, 67] },
+    });
+
+    // Agregar número de página al documento PDF
+    let totalPages = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      doc.setFontSize(9);
+      doc.text(
+        `Página ${i} de ${totalPages}`,
+        10,
+        doc.internal.pageSize.height - 10
+      );
+    }
+
+    // Convertir el documento PDF a blob
+    const pdfBlob = doc.output("blob");
+
+    // Abrir el PDF en una nueva ventana
+    const url = URL.createObjectURL(pdfBlob);
+    window.open(url, "_blank");
+  };
+  ////Carga
+  if (loading) {
+    return (
+      <div className="text-center my-5">
+        <Spinner color="primary" />
+        Cargando...
+      </div>
+    );
+  }
+
+  if (error) {
+    return <Alert color="danger">{error}</Alert>;
+  }
   return (
     <div id="main_content">
       <div className="tra">
@@ -224,8 +362,13 @@ function Informe2() {
           <Button
             color="success"
             size="lg"
-            onClick={() => abrirCerrarModalInsertar()}>
+            onClick={() => abrirCerrarModalInsertar()}
+          >
             <FaIcons.FaPlus /> Añadir
+          </Button>
+          &nbsp;&nbsp;
+          <Button color="primary" size="lg" onClick={generatePDF}>
+            <FaIcons.FaFileDownload /> Reporte
           </Button>
         </div>
         <div className="frm containerInput">
@@ -294,14 +437,16 @@ function Informe2() {
                 <td>
                   <Button
                     color="warning"
-                    onClick={() => seleccionarUsuario(item, "Visualizar")}>
+                    onClick={() => seleccionarUsuario(item, "Visualizar")}
+                  >
                     <FaIcons.FaRegEye />
                     &nbsp;&nbsp;Visualizar
                   </Button>
                   &nbsp;&nbsp;&nbsp;
                   <Button
                     color="danger"
-                    onClick={() => seleccionarUsuario(item, "Eliminar")}>
+                    onClick={() => seleccionarUsuario(item, "Eliminar")}
+                  >
                     Eliminar
                   </Button>
                 </td>
@@ -378,13 +523,15 @@ function Informe2() {
               onClick={(e) => cargarinfo(e)}
               disabled={
                 !isValid.nom_doc || !isValid.nom_usu || !isValid.f_cargado
-              }>
+              }
+            >
               Guardar
             </Button>
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalInsertar()}>
+              onClick={() => abrirCerrarModalInsertar()}
+            >
               Cancelar
             </Button>
           </ModalFooter>
@@ -402,13 +549,15 @@ function Informe2() {
             <Button
               color="success"
               size="lg"
-              onClick={() => deleteImagen(usuarioSeleccionado.id_doc)}>
+              onClick={() => deleteImagen(usuarioSeleccionado.id_doc)}
+            >
               Sí
             </Button>
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalEliminar()}>
+              onClick={() => abrirCerrarModalEliminar()}
+            >
               No
             </Button>
           </ModalFooter>
@@ -440,7 +589,8 @@ function Informe2() {
                           "data:application/pdf;base64," +
                           usuarioSeleccionado.archivo_per
                         }
-                        download>
+                        download
+                      >
                         aquí
                       </a>
                       .
@@ -455,7 +605,8 @@ function Informe2() {
               style={{ float: "right" }}
               color="success"
               size="lg"
-              onClick={handleDescargarPdf}>
+              onClick={handleDescargarPdf}
+            >
               <FaIcons.FaDownload />
               Download
             </Button>

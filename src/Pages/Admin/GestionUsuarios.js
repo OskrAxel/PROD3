@@ -300,7 +300,7 @@ const GestionUsuarios = () => {
     <div id="main_content">
       <div className="tra">
         <div className="tra title-form">
-          <h2 className>Listado Becarios</h2>
+          <h2 className>Gestión Cuentas Becarios</h2>
         </div>
         <div className="frm">
           <Button color="primary" size="lg" onClick={generatePDF}>

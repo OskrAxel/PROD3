@@ -69,6 +69,12 @@ html.dark-mode {
   border-color: #19179b;
   color: #e8eaed;
 }
+.dark-mode .btn-secondary {
+  background-color: #2e3235;
+  /* Violeta */
+  border-color: #2e3235;
+  color: #e8eaed;
+}
 
 .dark-mode .btn-danger {
   background-color: #3a1242; /* Violeta */
@@ -89,17 +95,17 @@ html.dark-mode {
 }
 
 .dark-mode .modal-body {
-  background-color:#666666;
+  background-color: #666666;
   /* Rojo */
 }
 
 .dark-mode .modal-body label {
-  color: #FFFFFF;
+  color: #ffffff;
   /* Blanco */
 }
 
 .dark-mode .modal-footer {
-  background-color:#666666;
+  background-color: #666666;
   /* Rojo */
 }
 ////Boton MODOS

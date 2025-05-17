@@ -723,7 +723,7 @@ function ListUser() {
           </Button>
           &nbsp;&nbsp;
           {/* Otros elementos de tu componente */}
-          <Button color="info" size="lg" onClick={generateUserProfilePDF}>
+          <Button color="secondary" size="lg" onClick={generateUserProfilePDF}>
             <FaIcons.FaFileDownload /> Horarios
           </Button>
         </div>

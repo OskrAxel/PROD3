@@ -11,6 +11,8 @@ import {
   Label,
   Input,
   Row,
+  Alert,
+  Spinner,
 } from "reactstrap";
 import * as FaIcons from "react-icons/fa";
 import axios from "axios";
@@ -19,6 +21,8 @@ import jsPDF from "jspdf";
 import logos from "../../components/img/base/111.png";
 
 const CargaDocA = () => {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const abrirCerrarModalInsertar = () => {
     setModalInsertar(!modalInsertar);
   };
@@ -77,14 +81,23 @@ const CargaDocA = () => {
     }
   };
 
-  ////Mostrar comunicados
+  ////Listado comunicados
   const baseUrl = "https://bqef-bo.com/api/P/comCP.php";
   const [lista, setLista] = useState([]);
   async function getComunicado() {
-    const res = await axios.get(baseUrl);
-    setLista(res.data);
-    // console.log(res.data);
-    setTablaUsuarios(res.data);
+    setLoading(true);
+    setError("");
+    try {
+      const res = await axios.get(baseUrl);
+      console.log("Datos recibidos:", res.data);
+      setLista(res.data);
+      setTablaUsuarios(res.data);
+    } catch (error) {
+      console.error(error);
+      setError("Error al cargar los datos");
+    } finally {
+      setLoading(false);
+    }
   }
   ////Agregar comunicado
   const [comunicado, setComunicado] = useState(null);
@@ -404,6 +417,19 @@ const CargaDocA = () => {
     const url = URL.createObjectURL(pdfBlob);
     window.open(url, "_blank");
   };
+  ////Carga
+  if (loading) {
+    return (
+      <div className="text-center my-5">
+        <Spinner color="primary" />
+        Cargando...
+      </div>
+    );
+  }
+
+  if (error) {
+    return <Alert color="danger">{error}</Alert>;
+  }
   return (
     <div id="main_content">
       <div className="tra">
