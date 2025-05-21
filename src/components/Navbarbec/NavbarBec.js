@@ -388,7 +388,8 @@ function NavbarBec(args) {
                   marginTop: "5px",
                 }}
                 color="warning"
-                onClick={() => abrirCerrarModalInsertar()}>
+                onClick={() => abrirCerrarModalInsertar()}
+              >
                 <FaIcons.FaPlus /> ENVIAR INF
               </Button>
             </NavItem>
@@ -427,7 +428,8 @@ function NavbarBec(args) {
                 {lista.map((item) => (
                   <DropdownItem
                     key={item.id_com}
-                    onClick={() => handleSelectItem(item)}>
+                    onClick={() => handleSelectItem(item)}
+                  >
                     Postulacion
                   </DropdownItem>
                 ))}
@@ -460,14 +462,16 @@ function NavbarBec(args) {
           transform: "translate(-50%, -50%)",
           animation: "slideIn 1s forwards",
           zIndex: 1000, // Agregamos z-index para que el Alert esté al frente
-        }}>
+        }}
+      >
         <span
           style={{
             cursor: "pointer",
             display: "flex", // Agregamos display: flex para alinear elementos
             alignItems: "center", // Centramos verticalmente los elementos
           }}
-          onClick={() => abrirCerrarModalProyec()}>
+          onClick={() => abrirCerrarModalProyec()}
+        >
           <FaIcons.FaExclamationCircle />
           &nbsp; F. Entrega &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
         </span>
@@ -524,13 +528,15 @@ function NavbarBec(args) {
             color="success"
             size="lg"
             onClick={(e) => addImagen(e)}
-            disabled={!isEnabled}>
+            disabled={!isEnabled}
+          >
             Cargar
           </Button>
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalInsertar()}>
+            onClick={() => abrirCerrarModalInsertar()}
+          >
             Cancelar
           </Button>
         </ModalFooter>
@@ -575,14 +581,16 @@ function NavbarBec(args) {
             color="success"
             size="lg"
             onClick={() => peticionPutContra()}
-            disabled={!isValid.contrasena}>
+            disabled={!isValid.contrasena}
+          >
             Guardar
           </Button>
           {"   "}
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalContra()}>
+            onClick={() => abrirCerrarModalContra()}
+          >
             Cancelar
           </Button>
         </ModalFooter>
@@ -632,13 +640,15 @@ function NavbarBec(args) {
           <Button
             className="btn btn-success"
             size="lg"
-            onClick={() => peticionPuti()}>
+            onClick={() => peticionPuti()}
+          >
             Modificar
           </Button>
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalFoto()}>
+            onClick={() => abrirCerrarModalFoto()}
+          >
             Cancelar
           </Button>
         </ModalFooter>
@@ -660,7 +670,8 @@ function NavbarBec(args) {
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalFecha()}>
+            onClick={() => abrirCerrarModalFecha()}
+          >
             Cerrar
           </Button>
         </ModalFooter>
@@ -680,16 +691,19 @@ function NavbarBec(args) {
                     position: "relative",
                     width: "100%",
                     height: "500px",
-                  }}>
+                  }}
+                >
                   <object
                     data={require("../../Pages/Admin/documentos/manuales/MANUAL USUARIO BECARIO.pdf")}
                     type="application/pdf"
                     width="100%"
-                    height="100%">
+                    height="100%"
+                  >
                     <p>
                       Este navegador no soporta PDFs. Por favor,
                       <a
-                        href={require("../../Pages/Admin/documentos/manuales/MANUAL USUARIO BECARIO.pdf")}>
+                        href={require("../../Pages/Admin/documentos/manuales/MANUAL USUARIO BECARIO.pdf")}
+                      >
                         {" "}
                         descarga el PDF
                       </a>{" "}
@@ -706,7 +720,8 @@ function NavbarBec(args) {
             style={{ float: "right" }}
             color="success"
             size="lg"
-            onClick={handleDownloadPdf}>
+            onClick={handleDownloadPdf}
+          >
             <FaIcons.FaDownload />
             Download
           </Button>
@@ -731,7 +746,8 @@ function NavbarBec(args) {
                       type="application/pdf"
                       alt="archivo_per"
                       width="400"
-                      height="600">
+                      height="600"
+                    >
                       <p>
                         Tu navegador no puede mostrar este archivo PDF. Puedes
                         descargarlo
@@ -740,7 +756,8 @@ function NavbarBec(args) {
                             "data:application/pdf;base64," +
                             selectedItem.archivo_com
                           }
-                          download>
+                          download
+                        >
                           aquí
                         </a>
                         .
@@ -755,7 +772,8 @@ function NavbarBec(args) {
                 style={{ float: "right" }}
                 color="success"
                 size="lg"
-                onClick={handleDescargarPdf}>
+                onClick={handleDescargarPdf}
+              >
                 <FaIcons.FaDownload />
                 Download
               </Button>

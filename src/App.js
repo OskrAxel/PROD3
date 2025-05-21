@@ -2,8 +2,9 @@ import { Routes, Route, useLocation } from "react-router-dom";
 import { Button } from "reactstrap";
 import ListUser from "./Pages/Admin/Crud";
 import Administrador from "./Pages/Admin/dashboard";
-import ListUserAdm from "./Pages/Admin/Crud-Adm"; // Corrige el nombre de la importación
-import ListUserPat from "./Pages/Admin/Crud-Pat"; // Corrige el nombre de la importación
+import ListUserAdm from "./Pages/Admin/Crud-Adm";
+import ListUserPat from "./Pages/Admin/Crud-Pat";
+import ListUserPost from "./Pages/Admin/Crud-Post";
 import Informe2 from "./Pages/Admin/informe2";
 import CargaDocA from "./Pages/Admin/CargaDocA";
 import GestionUsuarios from "./Pages/Admin/GestionUsuarios";
@@ -95,6 +96,10 @@ function App() {
             <Route
               path="usuarios-pat"
               element={<Protected Component={ListUserPat} />}
+            />
+            <Route
+              path="postulantes"
+              element={<Protected Component={ListUserPost} />}
             />
             <Route
               path="informe2"

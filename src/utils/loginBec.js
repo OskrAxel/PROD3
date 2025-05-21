@@ -78,18 +78,34 @@ function LoginBec() {
     })
       .then((response) => response.json())
       .then((response) => {
+        const resultMsg = response[0].result;
+
         if (
-          response[0].result === "Usuario no válido!" ||
-          response[0].result === "Contraseña no válida!"
+          resultMsg === "Usuario no válido!" ||
+          resultMsg === "Contraseña no válida!"
         ) {
-          setError(response[0].result);
+          setError(resultMsg);
+        } else if (
+          resultMsg ===
+          "Usuario inhabilitado, comunicarse con el administrador del sistema"
+        ) {
+          // Mostrar alerta de usuario inhabilitado
+          Swal.fire({
+            icon: "error",
+            title: "Usuario inhabilitado",
+            text: "Usuario inhabilitado, comunicarse con el administrador del sistema",
+          });
+          setError(resultMsg);
         } else {
-          setMsg(response[0].result);
+          // Login exitoso
+          setMsg(resultMsg);
           mostrarAlertaS();
+
           setTimeout(() => {
-            sessionStorage.setItem("userSession", "true"); // Guardar la sesión
-            sessionStorage.setItem("iduser", iduser); // Almacenar el iduser
-            login(); // Actualizar el estado de autenticación
+            sessionStorage.setItem("userSession", "true");
+            sessionStorage.setItem("iduser", iduser);
+            login();
+            // Redirigir según tipo de usuario
             navigate(`/${userType}/${userType}`);
           }, 2000);
         }
@@ -186,7 +202,8 @@ function LoginBec() {
                   className="form-select"
                   name="userType"
                   value={userType}
-                  onChange={(e) => handleInputChange(e, "userType")}>
+                  onChange={(e) => handleInputChange(e, "userType")}
+                >
                   <option value="">Seleccione el tipo de usuario</option>
                   <option value="Becario">Becario</option>
                   <option value="Personal">Personal</option>

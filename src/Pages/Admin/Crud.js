@@ -831,29 +831,26 @@ function ListUser() {
                 <td>{Usuario.contrasena_lit}</td>
                 <td>{Usuario.celular}</td>
                 <td>
-                  {/* <button className="btn btn-primary" onClick={toggleModal}>
-                    Ver Perfil de Usuario
-                  </button> */}
-                  <button
-                    className="btn btn-primary"
+                  <Button
+                    color="primary"
                     onClick={() => seleccionarUsuario(Usuario, "Perfil")}
                   >
                     Ver Perfil
-                  </button>{" "}
+                  </Button>{" "}
                   {"  "}
-                  <button
-                    className="btn btn-warning"
+                  <Button
+                    color="warning"
                     onClick={() => seleccionarUsuario(Usuario, "Editar")}
                   >
                     Editar
-                  </button>{" "}
+                  </Button>{" "}
                   {"  "}
-                  <button
-                    className="btn btn-danger"
+                  <Button
+                    color="danger"
                     onClick={() => seleccionarUsuario(Usuario, "Eliminar")}
                   >
                     Eliminar
-                  </button>
+                  </Button>
                 </td>
               </tr>
             ))}

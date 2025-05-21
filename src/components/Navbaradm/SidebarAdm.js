@@ -26,6 +26,11 @@ const SidebarAdm = () => {
       icon: <FaIcons.FaUserGraduate />,
     },
     {
+      path: "postulantes",
+      name: "Postulantes",
+      icon: <FaIcons.FaUserPlus />,
+    },
+    {
       path: "usuarios-adm",
       name: "Personal",
       icon: <FaIcons.FaUsers />,
@@ -42,7 +47,7 @@ const SidebarAdm = () => {
     },
     {
       path: "cargara",
-      name: "Cargar Comunicado",
+      name: "Cargar Documentos",
       icon: <FaIcons.FaFileUpload />,
     },
     {
