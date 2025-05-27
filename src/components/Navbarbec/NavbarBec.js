@@ -51,7 +51,6 @@ function NavbarBec(args) {
   const abrirCerrarModalFecha = () => {
     setModalFecha(!modalFecha);
   };
-
   // Constantes
   const iduser = sessionStorage.getItem("iduser");
   const API_URL = "https://bqef-bo.com/api/B";
@@ -95,11 +94,22 @@ function NavbarBec(args) {
       console.error("Error al obtener imágenes:", error);
     }
   };
-  const getComunicado = async () => {
+  /////Obtener convocatoria
+  const getConv = async () => {
     try {
       const response = await axios.get(`${API_URL_A}/comCA.php`);
       const { data } = response;
       setLista(data);
+    } catch (error) {
+      console.error("Error al obtener convocatoria:", error);
+    }
+  };
+  /////Obtener comunicado
+  const getCom = async () => {
+    try {
+      const response = await axios.get(`${API_URL_A}/comCom.php`);
+      const { data } = response;
+      setListaCom(data);
     } catch (error) {
       console.error("Error al obtener comunicados:", error);
     }
@@ -234,16 +244,28 @@ function NavbarBec(args) {
   const [imagen, setImagen] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
   const [modalInsertar, setModalInsertar] = useState(false);
+  // Estado de la lista de comunicados
+  const [listaCom, setListaCom] = useState([]);
+
+  // Estado del modal y el comunicado a mostrar
+  const [modalCom, setModalCom] = useState(false);
+  const [comunicadoMostrado, setComunicadoMostrado] = useState(null);
 
   useEffect(() => {
     peticionGet();
     getImagenes();
+    getConv();
+    getCom();
     peticionGetFecha();
   }, []);
-
+  // También, cuando listaCom cambie, asignar el primero para mostrar
   useEffect(() => {
-    getComunicado();
-  }, []);
+    if (listaCom.length > 0) {
+      setComunicadoMostrado(listaCom[0]);
+    } else {
+      setComunicadoMostrado(null);
+    }
+  }, [listaCom]);
   ////ALERTAS
   const mostrarMensajeError = (mensaje) => {
     Swal.fire({
@@ -316,6 +338,15 @@ function NavbarBec(args) {
   const abrirCerrarModalProyec = () => {
     // Aquí va el código para abrir el modalProy
     setModalFecha(!modalFecha);
+  };
+  // Función para abrir el modal desde el alert
+  const abrirModalDesdeAlert = () => {
+    setModalCom(true);
+  };
+
+  // Función para cerrar el modal
+  const cerrarModalCom = () => {
+    setModalCom(false);
   };
   ////Modal VER MANUAL USUARIO
   const [modalVerManual, setModalVerManual] = useState(false);
@@ -476,6 +507,33 @@ function NavbarBec(args) {
           &nbsp; F. Entrega &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
         </span>
       </Alert>
+      <Alert
+        color="info"
+        isOpen={alertVisible}
+        toggle={() => setAlertVisible(false)}
+        style={{
+          maxWidth: "80vw",
+          position: "absolute",
+          top: "60%",
+          right: "0%",
+          transform: "translate(-50%, -50%)",
+          animation: "slideIn 1s forwards",
+          zIndex: 1000,
+        }}
+      >
+        <span
+          style={{
+            cursor: "pointer",
+            display: "flex",
+            alignItems: "center",
+          }}
+          onClick={abrirModalDesdeAlert}
+        >
+          <FaIcons.FaCommentAlt />
+          &nbsp; Comunicado &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        </span>
+      </Alert>
+
       {/* MODAL INFORME */}
       <Modal isOpen={modalInsertar}>
         <ModalHeader className="header_mo">Cargar documento</ModalHeader>
@@ -676,7 +734,66 @@ function NavbarBec(args) {
           </Button>
         </ModalFooter>
       </Modal>
-
+      {/* Modal para mostrar el comunicado */}
+      <Modal isOpen={modalCom} size="xl" toggle={cerrarModalCom}>
+        {comunicadoMostrado && (
+          <>
+            <ModalHeader className="header_m" toggle={cerrarModalCom}>
+              {comunicadoMostrado.nom_doc}
+            </ModalHeader>
+            <ModalBody>
+              <Card>
+                <CardBody className="p-0">
+                  <Row className="justify-content-center">
+                    <object
+                      data={
+                        "data:application/pdf;base64," +
+                        comunicadoMostrado.archivo_com
+                      }
+                      type="application/pdf"
+                      width="100%"
+                      height="600"
+                    >
+                      <p>
+                        Tu navegador no puede mostrar este archivo PDF. Puedes
+                        descargarlo{" "}
+                        <a
+                          href={
+                            "data:application/pdf;base64," +
+                            comunicadoMostrado.archivo_com
+                          }
+                          download={comunicadoMostrado.nom_doc}
+                        >
+                          aquí
+                        </a>
+                        .
+                      </p>
+                    </object>
+                  </Row>
+                </CardBody>
+              </Card>
+            </ModalBody>
+            <ModalFooter>
+              <Button
+                color="success"
+                onClick={() => {
+                  const link = document.createElement("a");
+                  link.href =
+                    "data:application/pdf;base64," +
+                    comunicadoMostrado.archivo_com;
+                  link.download = comunicadoMostrado.nom_doc;
+                  link.click();
+                }}
+              >
+                <FaIcons.FaDownload /> Descargar
+              </Button>
+              <Button color="secondary" onClick={cerrarModalCom}>
+                Cerrar
+              </Button>
+            </ModalFooter>
+          </>
+        )}
+      </Modal>
       {/* Modal VER MANUAL USUARIO*/}
       <Modal isOpen={modalVerManual} size="xl">
         <ModalHeader className="header_mo" toggle={toggleM} close={closeBtn4}>
