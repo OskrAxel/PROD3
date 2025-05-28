@@ -19,6 +19,7 @@ import {
 import * as FaIcons from "react-icons/fa";
 import jsPDF from "jspdf";
 import logos from "../../components/img/base/111.png";
+import logos2 from "../../Pages/Admin/documentos/convocatoria/logo.jpeg";
 import DefaultProfileImage from "../../components/img/base/Default.png"; // <-- Importa la imagen
 import axios from "axios";
 import "../Bec/bec.scss";
@@ -105,7 +106,7 @@ function ListUserPost() {
         console.log(error);
       });
   };
-  /////Listado usuarios administrativo
+  /////Listado postulantes
   const baseUrl = "https://bqef-bo.com/api/A/cruPost.php";
   const UrlUpd = "https://bqef-bo.com/api/A/cruUP.php";
   async function peticionGet() {
@@ -113,7 +114,7 @@ function ListUserPost() {
     setError("");
     try {
       const res = await axios.get(baseUrl);
-      console.log("Datos recibidos:", res.data);
+      // console.log("Datos recibidos:", res.data);
       setDataP(res.data);
       setTablaUsuarios(res.data);
     } catch (error) {
@@ -264,6 +265,21 @@ function ListUserPost() {
     }
     return 0;
   });
+
+  // Función para obtener datos del usuario por ID
+  const fetchUserData = async (id) => {
+    try {
+      const response = await fetch(`${baseUrl}/usuarios/${id}`);
+      if (!response.ok) {
+        throw new Error(`Error HTTP: ${response.status}`);
+      }
+      const data = await response.json();
+      return data; // si la API devuelve un solo objeto
+    } catch (error) {
+      console.error("Error al obtener los datos del usuario:", error);
+      return null;
+    }
+  };
   ///GENERAR PDF INFORME
   const generatePDF = () => {
     // Crear un nuevo documento PDF en orientación horizontal (landscape)
@@ -380,6 +396,150 @@ function ListUserPost() {
     // Abrir el PDF en una nueva ventana
     const url = URL.createObjectURL(pdfBlob);
     window.open(url, "_blank");
+  };
+  ///GENERAR PDF INFORME
+  // Función para generar el PDF usando los datos del usuario
+  const generatePDFPerfil = (userData) => {
+    // console.log("Datos del usuario para PDF:", userData);
+    const doc = new jsPDF("portrait");
+
+    // Agregar logos y cabeceras (igual que antes)
+    doc.addImage(logos2, "JPEG", 10, 10, 35, 35);
+    const pageWidth = doc.internal.pageSize.getWidth();
+
+    // Función para centrar textos
+    const centerText = (text, y) => {
+      const textWidth = doc.getTextWidth(text);
+      const x = (pageWidth - textWidth) / 2;
+      doc.text(text, x, y);
+    };
+
+    // Títulos y líneas
+    doc.setFontSize(12);
+    centerText("Fundación Cuáquera para la Educación en Bolivia", 20);
+    const title1Width = doc.getTextWidth(
+      "Fundación Cuáquera para la Educación en Bolivia"
+    );
+    const xTitle1 = (pageWidth - title1Width) / 2;
+    doc.line(xTitle1, 21, xTitle1 + title1Width, 21);
+
+    centerText("Programa de Becas 2013", 25);
+    const title2Width = doc.getTextWidth("Programa de Becas 2013");
+    const xTitle2 = (pageWidth - title2Width) / 2;
+    doc.line(xTitle2, 26, xTitle2 + title2Width, 26);
+
+    centerText("Formulario de solicitud de beca", 35);
+
+    // Establecer tamaño de fuente a 10
+    doc.setFontSize(10);
+    // Establecer la fuente en negrita
+    doc.setFont("helvetica", "bold");
+    // Agregar subtítulo "Reporte" al documento PDF
+    const subtitle = " 1.- DATOS PERSONALES";
+    doc.text(subtitle, 10, 50);
+
+    // Fecha
+    const fecha = new Date();
+    const dia = fecha.getDate();
+    const mes = fecha.getMonth() + 1;
+    const año = fecha.getFullYear();
+    doc.setFontSize(9);
+    doc.text(`Fecha: ${dia}/${mes}/${año}`, 10, 10);
+
+    // Datos del usuario
+    const {
+      nombre_post,
+      apellido_post,
+      nacion_post,
+      exp_bec_post,
+      fec_bec_post,
+      servmil_post,
+      email_post,
+      ci_bec_post,
+      dir_post,
+    } = userData;
+
+    // Datos en formato de tabla
+    const tableColumns = [
+      { header: "Descripción", dataKey: "campo" },
+      { header: "Dato", dataKey: "valor" },
+      { header: "Descripción", dataKey: "info3" },
+      { header: "Dato", dataKey: "info4" },
+    ];
+
+    const tableData = [
+      {
+        campo: "Nombre:",
+        valor: `${nombre_post} ${apellido_post}`,
+        info3: "Año Servicio Militar:",
+        info4: servmil_post,
+      },
+      {
+        campo: "Nacionalidad:",
+        valor: nacion_post,
+        info3: "Email:",
+        info4: email_post,
+      },
+      {
+        campo: "Expedición:",
+        valor: exp_bec_post,
+        info3: "CI:",
+        info4: ci_bec_post,
+      },
+      {
+        campo: "Fecha Postulación:",
+        valor: fec_bec_post,
+        info3: "Dirección:",
+        info4: dir_post,
+      },
+    ];
+
+    // Añadir la tabla a PDF usando autoTable
+    // Ajusta y posiciona la tabla según sea necesario
+    doc.autoTable({
+      startY: 52,
+      head: [tableColumns.map((col) => col.header)],
+      body: tableData.map((row) => [
+        row.campo,
+        row.valor,
+        row.info3,
+        row.info4,
+      ]),
+      styles: { fontSize: 10 },
+      headStyles: { fillColor: [10, 49, 67] },
+      margin: { left: 10, right: 10 },
+      // theme: "grid",
+    });
+
+    // Número de página
+    const totalPages = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      doc.setFontSize(9);
+      doc.text(
+        `Página ${i} de ${totalPages}`,
+        10,
+        doc.internal.pageSize.height - 10
+      );
+    }
+
+    // Mostrar en nueva ventana
+    const pdfBlob = doc.output("blob");
+    const url = URL.createObjectURL(pdfBlob);
+    window.open(url, "_blank");
+  };
+  const handleVerClick = async (id) => {
+    try {
+      const userData = await fetchUserData(id);
+      if (userData && userData.length > 0) {
+        generatePDFPerfil(userData[0]);
+      } else {
+        alert("No se pudo obtener los datos del usuario");
+      }
+    } catch (error) {
+      console.error("Error al obtener datos del usuario:", error);
+      alert("Ocurrió un error al obtener los datos del usuario");
+    }
   };
   // Determina la fuente de la imagen
   const imageUrl = usuarioSeleccionado.foto
@@ -614,6 +774,13 @@ function ListUserPost() {
             </Container>
           </ModalBody>
           <ModalFooter>
+            <Button
+              color="success"
+              size="lg"
+              onClick={() => handleVerClick(usuarioSeleccionado.id)}
+            >
+              Ver
+            </Button>
             <Button
               color="danger"
               size="lg"
