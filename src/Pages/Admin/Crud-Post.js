@@ -43,6 +43,76 @@ function ListUserPost() {
     ci_bec_post: "",
     nacion_post: "",
     dir_post: "",
+    /////
+    inst_post: "",
+    tipcol_post: "",
+    gradcol_post: "",
+    prom_post: "",
+    trab_post: "",
+    instsup_post: "",
+    dirinst_post: "",
+    tipinst_post: "",
+    paginst_post: "",
+    anioing_post: "",
+    matri_post: "",
+    carr_post: "",
+    semcurs_post: "",
+    prom1_post: "",
+    prom2_post: "",
+    prom3_post: "",
+    prom4_post: "",
+    promA1_post: "",
+    promA2_post: "",
+    xqcarr_post: "",
+    gast_post: "",
+    semanio_post: "",
+    turnstu_post: "",
+    diststu_post: "",
+    xqmedio_post: "",
+    cuartpag_post: "",
+    otract_post: "",
+    nomp_post: "",
+    edadp_post: "",
+    celp_post: "",
+    profp_post: "",
+    trabp_post: "",
+    actp_post: "",
+    htrabp_post: "",
+    ingp_post: "",
+    nomm_post: "",
+    edadm_post: "",
+    celm_post: "",
+    profm_post: "",
+    trabm_post: "",
+    actm_post: "",
+    htrabm_post: "",
+    ingm_post: "",
+    dirpm_post: "",
+    vivepm_post: "",
+    casapm_post: "",
+    alqpm_post: "",
+    pagalq_post: "",
+    ayubec_post: "",
+    quienbec_post: "",
+    herm_post: "",
+    hermm_post: "",
+    hermv_post: "",
+    herm1: "",
+    herm2: "",
+    herm3: "",
+    herm4: "",
+    acther1: "",
+    acther2: "",
+    acther3: "",
+    acther4: "",
+    igle_post: "",
+    junmen_post: "",
+    congdep_post: "",
+    nompast_post: "",
+    celpast_post: "",
+    pregI1_post: "",
+    pregI2_post: "",
+    pregI3_post: "",
   });
   // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
   const validation = {
@@ -168,7 +238,7 @@ function ListUserPost() {
 
   const seleccionarUsuario = (Usuario, caso) => {
     setUsuarioSeleccionado(Usuario);
-
+    // console.log("Usuario seleccionado:", Usuario);
     switch (caso) {
       case "Editar":
         abrirCerrarModalEditar();
@@ -180,9 +250,7 @@ function ListUserPost() {
         abrirCerrarModalVerPerfil();
         break;
       default:
-        // Opcional: maneja un caso por defecto si 'caso' no coincide con ninguno
         console.warn("Caso no reconocido:", caso);
-        break;
     }
   };
 
@@ -397,56 +465,141 @@ function ListUserPost() {
     const url = URL.createObjectURL(pdfBlob);
     window.open(url, "_blank");
   };
-  ///GENERAR PDF INFORME
-  // Función para generar el PDF usando los datos del usuario
-  const generatePDFPerfil = (userData) => {
-    // console.log("Datos del usuario para PDF:", userData);
-    const doc = new jsPDF("portrait");
+  // Función auxiliar para verificar y asegurar espacio en la página
+  function ensureSpace(doc, requiredSpace) {
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const currentY = doc.autoTable.previous ? doc.autoTable.previous.finalY : 0;
+    if (currentY + requiredSpace > pageHeight - 10) {
+      doc.addPage();
+      return 20;
+    }
+    const minY = 45;
+    return Math.max(currentY, minY);
+  }
 
-    // Agregar logos y cabeceras (igual que antes)
-    doc.addImage(logos2, "JPEG", 10, 10, 35, 35);
+  // ==========================
+  // Función para generar el PDF
+  // ==========================
+  const generatePDFPerfil = (usuario) => {
+    // Usa los datos del usuario directamente, por ejemplo:
+    // console.log("Generando PDF con usuario:", usuario);
+    const doc = new jsPDF("portrait");
     const pageWidth = doc.internal.pageSize.getWidth();
 
-    // Función para centrar textos
-    const centerText = (text, y) => {
-      const textWidth = doc.getTextWidth(text);
-      const x = (pageWidth - textWidth) / 2;
-      doc.text(text, x, y);
+    // ==============================
+    // 1. CABECERA: Título, fecha e imágenes
+    // ==============================
+    const logoWidth = 30;
+    const logoHeight = 30;
+    const marginTop = 10;
+
+    // Imagen izquierda
+    if (logos2) {
+      doc.addImage(logos2, "JPEG", 10, marginTop + 5, logoWidth, logoHeight);
+    }
+    // Puedes agregar otra imagen a la derecha si quieres
+    const margin2Top = 35;
+    doc.addImage(
+      logos,
+      "PNG",
+      pageWidth - logoWidth - 10,
+      margin2Top,
+      logoWidth,
+      logoHeight
+    );
+
+    // --- Título centrado "Fundación Cuáquera para la Educación en Bolivia" ---
+    const mainTitle = "Fundación Cuáquera para la Educación en Bolivia"; // Tu título principal
+    const titleFontSize = 14;
+    doc.setFontSize(titleFontSize);
+    const titleWidth = doc.getTextWidth(mainTitle);
+    const titleX = (pageWidth - titleWidth) / 2;
+    const titleY = marginTop + logoHeight / 2 + 4;
+
+    // Dibujar el título principal
+    doc.text(mainTitle, titleX, titleY);
+
+    // Línea debajo del título principal
+    doc.setLineWidth(0.5);
+    doc.line(titleX, titleY + 2, titleX + titleWidth, titleY + 2);
+
+    // --- Añadir el título "Programa de Becas 2013" con línea subrayada debajo ---
+    const subTitle1 = "Programa de Becas 2013";
+    const subTitle1Size = 14;
+    doc.setFontSize(subTitle1Size);
+    const subTitle1Width = doc.getTextWidth(subTitle1);
+    const subTitle1X = (pageWidth - subTitle1Width) / 2;
+    const subTitle1Y = titleY + 7; // Espacio debajo del título principal, ajusta si es necesario
+
+    // Dibujar el título "Programa de Becas 2013"
+    doc.text(subTitle1, subTitle1X, subTitle1Y);
+
+    // Línea subrayada debajo del "Programa de Becas 2013"
+    doc.setLineWidth(0.5);
+    doc.line(
+      subTitle1X,
+      subTitle1Y + 2,
+      subTitle1X + subTitle1Width,
+      subTitle1Y + 2
+    );
+
+    // --- Añadir el segundo título "Formulario de Solicitud de Beca" sin subrayado ---
+    const subTitle2 = "Formulario de Solicitud de Beca";
+    const subTitle2Size = 14;
+    doc.setFontSize(subTitle2Size);
+    const subTitle2Width = doc.getTextWidth(subTitle2);
+    const subTitle2X = (pageWidth - subTitle2Width) / 2;
+    const subTitle2Y = subTitle1Y + 15; // Espacio debajo del primer subtítulo
+
+    // Dibujar "Formulario de Solicitud de Beca"
+    doc.text(subTitle2, subTitle2X, subTitle2Y);
+
+    // --- Posicionar la fecha en la esquina superior izquierda ---
+    const fecha = new Date();
+    const dia = fecha.getDate().toString().padStart(2, "0");
+    const mes = (fecha.getMonth() + 1).toString().padStart(2, "0");
+    const año = fecha.getFullYear();
+    const fechaTexto = `Fecha: ${dia}/${mes}/${año}`;
+
+    // Posición en la esquina superior izquierda
+    const fechaX = marginTop;
+    const fechaY = marginTop + 4; // Ajusta si quieres más espacio
+
+    // Dibujar la fecha
+    doc.setFontSize(9);
+    doc.text(fechaTexto, fechaX, fechaY);
+
+    // Control de posición vertical
+    let currentY = subTitle2Y + 15;
+
+    // ==============================
+    // Función para agregar sección con subtítulo y tabla
+    // ==============================
+    const addSection = (subtitle, data) => {
+      // Reiniciar autoTable para evitar errores o posiciones incorrectas
+      doc.autoTable.previous = null;
+
+      // Añadir subtítulo centrado
+      doc.setFontSize(12);
+      currentY = Math.max(ensureSpace(doc, 20), currentY);
+      doc.text(subtitle, 10, currentY);
+      currentY += 4;
+
+      // Añadir tabla
+      const startY = currentY;
+      doc.autoTable({
+        startY: startY,
+        head: [["Descripción", "Dato", "Descripción", "Dato"]],
+        body: data.map((row) => [row.campo, row.valor, row.info3, row.info4]),
+        styles: { fontSize: 10 },
+        headStyles: { fillColor: [10, 49, 67] },
+        margin: { left: 10, right: 10 },
+        theme: "grid",
+      });
+      currentY = doc.autoTable.previous.finalY + 8;
     };
 
-    // Títulos y líneas
-    doc.setFontSize(12);
-    centerText("Fundación Cuáquera para la Educación en Bolivia", 20);
-    const title1Width = doc.getTextWidth(
-      "Fundación Cuáquera para la Educación en Bolivia"
-    );
-    const xTitle1 = (pageWidth - title1Width) / 2;
-    doc.line(xTitle1, 21, xTitle1 + title1Width, 21);
-
-    centerText("Programa de Becas 2013", 25);
-    const title2Width = doc.getTextWidth("Programa de Becas 2013");
-    const xTitle2 = (pageWidth - title2Width) / 2;
-    doc.line(xTitle2, 26, xTitle2 + title2Width, 26);
-
-    centerText("Formulario de solicitud de beca", 35);
-
-    // Establecer tamaño de fuente a 10
-    doc.setFontSize(10);
-    // Establecer la fuente en negrita
-    doc.setFont("helvetica", "bold");
-    // Agregar subtítulo "Reporte" al documento PDF
-    const subtitle = " 1.- DATOS PERSONALES";
-    doc.text(subtitle, 10, 50);
-
-    // Fecha
-    const fecha = new Date();
-    const dia = fecha.getDate();
-    const mes = fecha.getMonth() + 1;
-    const año = fecha.getFullYear();
-    doc.setFontSize(9);
-    doc.text(`Fecha: ${dia}/${mes}/${año}`, 10, 10);
-
-    // Datos del usuario
+    // Datos de ejemplo - ajusta según tus datos
     const {
       nombre_post,
       apellido_post,
@@ -457,61 +610,207 @@ function ListUserPost() {
       email_post,
       ci_bec_post,
       dir_post,
-    } = userData;
+      ////
+      inst_post,
+      tipcol_post,
+      gradcol_post,
+      prom_post,
+      trab_post,
+      instsup_post,
+      dirinst_post,
+      tipinst_post,
+      paginst_post,
+      anioing_post,
+      matri_post,
+      carr_post,
+      semcurs_post,
+      prom1_post,
+      prom2_post,
+      prom3_post,
+      prom4_post,
+      promA1_post,
+      promA2_post,
+      xqcarr_post,
+      gast_post,
+      semanio_post,
+      turnstu_post,
+      diststu_post,
+      xqmedio_post,
+      cuartpag_post,
+      otract_post,
+      nomp_post,
+      edadp_post,
+      celp_post,
+      profp_post,
+      trabp_post,
+      actp_post,
+      htrabp_post,
+      ingp_post,
+      nomm_post,
+      edadm_post,
+      celm_post,
+      profm_post,
+      trabm_post,
+      actm_post,
+      htrabm_post,
+      ingm_post,
+      dirpm_post,
+      vivepm_post,
+      casapm_post,
+      alqpm_post,
+      pagalq_post,
+      ayubec_post,
+      quienbec_post,
+      herm_post,
+      hermm_post,
+      hermv_post,
+      herm1,
+      herm2,
+      herm3,
+      herm4,
+      acther1,
+      acther2,
+      acther3,
+      acther4,
+      igle_post,
+      junmen_post,
+      congdep_post,
+      nompast_post,
+      celpast_post,
+      pregI1_post,
+      pregI2_post,
+      pregI3_post,
+    } = usuario;
 
-    // Datos en formato de tabla
-    const tableColumns = [
-      { header: "Descripción", dataKey: "campo" },
-      { header: "Dato", dataKey: "valor" },
-      { header: "Descripción", dataKey: "info3" },
-      { header: "Dato", dataKey: "info4" },
+    const datosPersonales = [
+      {
+        campo: "Apellido(s):",
+        valor: `${apellido_post}`,
+        info3: "Nombre(s):",
+        info4: `${nombre_post}`,
+      },
+      { campo: "CI:", valor: ci_bec_post, info3: "", info4: "" },
     ];
 
-    const tableData = [
+    const datosCentroEstudios = [
       {
-        campo: "Nombre:",
-        valor: `${nombre_post} ${apellido_post}`,
-        info3: "Año Servicio Militar:",
-        info4: servmil_post,
+        campo: "N° Registro Estudiante:",
+        valor: matri_post,
+        info3: "Centro de Estudio:",
+        info4: instsup_post,
       },
       {
-        campo: "Nacionalidad:",
-        valor: nacion_post,
-        info3: "Email:",
-        info4: email_post,
+        campo: "Facultad:",
+        valor: "",
+        info3: "Carrera:",
+        info4: carr_post,
       },
       {
-        campo: "Expedición:",
-        valor: exp_bec_post,
-        info3: "CI:",
-        info4: ci_bec_post,
+        campo: "Tipo de centro:",
+        valor: tipinst_post,
+        info3: "Tipo de carrera:",
+        info4: "",
       },
       {
-        campo: "Fecha Postulación:",
-        valor: fec_bec_post,
-        info3: "Dirección:",
+        campo: "Departamento:",
+        valor: "",
+        info3: "Provincia:",
+        info4: "",
+      },
+      {
+        campo: "Localidad:",
+        valor: "",
+        info3: "Dirección (Zona/Calle/N°):",
         info4: dir_post,
       },
+      {
+        campo: "Semestres de la carrera:",
+        valor: semanio_post,
+        info3: "Semestre ingreso:",
+        info4: "",
+      },
+      {
+        campo: "Último semestre vencido:",
+        valor: semcurs_post,
+        info3: "",
+        info4: "",
+      },
     ];
 
-    // Añadir la tabla a PDF usando autoTable
-    // Ajusta y posiciona la tabla según sea necesario
-    doc.autoTable({
-      startY: 52,
-      head: [tableColumns.map((col) => col.header)],
-      body: tableData.map((row) => [
-        row.campo,
-        row.valor,
-        row.info3,
-        row.info4,
-      ]),
-      styles: { fontSize: 10 },
-      headStyles: { fillColor: [10, 49, 67] },
-      margin: { left: 10, right: 10 },
-      // theme: "grid",
-    });
+    const datosPadres = [
+      {
+        campo: "Apellido(s) y nombre(s) del padre:",
+        valor: nomp_post,
+        info3: "CI:",
+        info4: "",
+      },
+      {
+        campo: "Teléfono/Celular:",
+        valor: celp_post,
+        info3: "Ciudad proced.:",
+        info4: "",
+      },
+      {
+        campo: "Provincia:",
+        valor: "",
+        info3: "Localidad:",
+        info4: "",
+      },
+      {
+        campo: "Ocupación actual(explique brevemente):",
+        valor: profp_post,
+        info3: "",
+        info4: "",
+      },
+      {
+        campo: "Apellido(s) y nombre(s) de la madre:",
+        valor: nomm_post,
+        info3: "CI:",
+        info4: "",
+      },
+      {
+        campo: "Teléfono/Celular:",
+        valor: celm_post,
+        info3: "Ciudad proced.:",
+        info4: "",
+      },
+      {
+        campo: "Provincia:",
+        valor: "",
+        info3: "Localidad:",
+        info4: "",
+      },
+      {
+        campo: "Ocupación actual(explique brevemente):",
+        valor: profm_post,
+        info3: "",
+        info4: "",
+      },
+    ];
 
-    // Número de página
+    const datosBeca = [
+      {
+        campo: "Si/No:",
+        valor: "",
+        info3: "Tipo de beca:",
+        info4: "",
+      },
+      { campo: "Lugar:", valor: "", info3: "", info4: "" },
+    ];
+
+    // ==============================
+    // Agregar secciones en orden
+    // ==============================
+    addSection(" 1.- Datos Personales", datosPersonales);
+    addSection(" 2.- Datos Centro de Estudios", datosCentroEstudios);
+    addSection(" 3.- Datos Padres", datosPadres);
+    addSection(" 4.- Obtuvo Alguna Beca Anteriormente", datosBeca);
+
+    // Puedes seguir agregando más secciones aquí
+
+    // ==============================
+    // Número de páginas
+    // ==============================
     const totalPages = doc.internal.getNumberOfPages();
     for (let i = 1; i <= totalPages; i++) {
       doc.setPage(i);
@@ -519,27 +818,19 @@ function ListUserPost() {
       doc.text(
         `Página ${i} de ${totalPages}`,
         10,
-        doc.internal.pageSize.height - 10
+        doc.internal.pageSize.getHeight() - 10
       );
     }
 
-    // Mostrar en nueva ventana
+    // Mostrar en ventana
     const pdfBlob = doc.output("blob");
     const url = URL.createObjectURL(pdfBlob);
     window.open(url, "_blank");
   };
-  const handleVerClick = async (id) => {
-    try {
-      const userData = await fetchUserData(id);
-      if (userData && userData.length > 0) {
-        generatePDFPerfil(userData[0]);
-      } else {
-        alert("No se pudo obtener los datos del usuario");
-      }
-    } catch (error) {
-      console.error("Error al obtener datos del usuario:", error);
-      alert("Ocurrió un error al obtener los datos del usuario");
-    }
+  /////
+  const handleVerClick = (usuario) => {
+    // console.log("Usuario para generar PDF:", usuario);
+    generatePDFPerfil(usuario);
   };
   // Determina la fuente de la imagen
   const imageUrl = usuarioSeleccionado.foto
@@ -777,9 +1068,9 @@ function ListUserPost() {
             <Button
               color="success"
               size="lg"
-              onClick={() => handleVerClick(usuarioSeleccionado.id)}
+              onClick={() => handleVerClick(usuarioSeleccionado)}
             >
-              Ver
+              Ver Completo
             </Button>
             <Button
               color="danger"
