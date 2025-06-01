@@ -34,85 +34,47 @@ function ListUserPost() {
   const [modalOpen, setModalOpen] = useState(false);
   const [usuarioSeleccionado, setUsuarioSeleccionado] = useState({
     id: "",
+    imagen_post: "",
     nombre_post: "",
     apellido_post: "",
-    exp_bec_post: "",
-    fec_bec_post: "",
-    servmil_post: "",
-    email_post: "",
     ci_bec_post: "",
-    nacion_post: "",
-    dir_post: "",
-    /////
-    inst_post: "",
-    tipcol_post: "",
-    gradcol_post: "",
-    prom_post: "",
-    trab_post: "",
+    reg_estud_post: "",
     instsup_post: "",
+    fac_inst_post: "",
     dirinst_post: "",
+    totsemanio_post: "",
+    semanioing_post: "",
     tipinst_post: "",
-    paginst_post: "",
-    anioing_post: "",
-    matri_post: "",
+    tipcarr_post: "",
+    depainst_post: "",
+    provinst_post: "",
+    locainst_post: "",
     carr_post: "",
     semcurs_post: "",
-    prom1_post: "",
-    prom2_post: "",
-    prom3_post: "",
-    prom4_post: "",
-    promA1_post: "",
-    promA2_post: "",
-    xqcarr_post: "",
-    gast_post: "",
-    semanio_post: "",
-    turnstu_post: "",
-    diststu_post: "",
-    xqmedio_post: "",
-    cuartpag_post: "",
-    otract_post: "",
-    nomp_post: "",
-    edadp_post: "",
-    celp_post: "",
-    profp_post: "",
-    trabp_post: "",
-    actp_post: "",
-    htrabp_post: "",
-    ingp_post: "",
-    nomm_post: "",
-    edadm_post: "",
-    celm_post: "",
-    profm_post: "",
-    trabm_post: "",
-    actm_post: "",
-    htrabm_post: "",
-    ingm_post: "",
-    dirpm_post: "",
-    vivepm_post: "",
-    casapm_post: "",
-    alqpm_post: "",
-    pagalq_post: "",
-    ayubec_post: "",
-    quienbec_post: "",
-    herm_post: "",
-    hermm_post: "",
-    hermv_post: "",
-    herm1: "",
-    herm2: "",
-    herm3: "",
-    herm4: "",
-    acther1: "",
-    acther2: "",
-    acther3: "",
-    acther4: "",
-    igle_post: "",
-    junmen_post: "",
-    congdep_post: "",
-    nompast_post: "",
-    celpast_post: "",
-    pregI1_post: "",
-    pregI2_post: "",
-    pregI3_post: "",
+    nom_pad_post: "",
+    ci_pad_post: "",
+    tel_pad_post: "",
+    ciu_pad_post: "",
+    prov_pad_post: "",
+    loc_pad_post: "",
+    ocu_pad_post: "",
+    nom_mad_post: "",
+    ci_mad_post: "",
+    tel_mad_post: "",
+    ciu_mad_post: "",
+    prov_mad_post: "",
+    loc_mad_post: "",
+    ocu_mad_post: "",
+    bec_sino_post: "",
+    tipo_bec_post: "",
+    lug_bec_post: "",
+    preg_cinco_post: "",
+    preg_seis_post: "",
+    preg_siete_post: "",
+    preg_ocho_post: "",
+    preg_nueve_post: "",
+    preg_diez_post: "",
+    lugfec_post: "",
   });
   // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
   const validation = {
@@ -334,20 +296,20 @@ function ListUserPost() {
     return 0;
   });
 
-  // Función para obtener datos del usuario por ID
-  const fetchUserData = async (id) => {
-    try {
-      const response = await fetch(`${baseUrl}/usuarios/${id}`);
-      if (!response.ok) {
-        throw new Error(`Error HTTP: ${response.status}`);
-      }
-      const data = await response.json();
-      return data; // si la API devuelve un solo objeto
-    } catch (error) {
-      console.error("Error al obtener los datos del usuario:", error);
-      return null;
-    }
-  };
+  // // Función para obtener datos del usuario por ID
+  // const fetchUserData = async (id) => {
+  //   try {
+  //     const response = await fetch(`${baseUrl}/usuarios/${id}`);
+  //     if (!response.ok) {
+  //       throw new Error(`Error HTTP: ${response.status}`);
+  //     }
+  //     const data = await response.json();
+  //     return data; // si la API devuelve un solo objeto
+  //   } catch (error) {
+  //     console.error("Error al obtener los datos del usuario:", error);
+  //     return null;
+  //   }
+  // };
   ///GENERAR PDF INFORME
   const generatePDF = () => {
     // Crear un nuevo documento PDF en orientación horizontal (landscape)
@@ -465,6 +427,7 @@ function ListUserPost() {
     const url = URL.createObjectURL(pdfBlob);
     window.open(url, "_blank");
   };
+
   // Función auxiliar para verificar y asegurar espacio en la página
   function ensureSpace(doc, requiredSpace) {
     const pageHeight = doc.internal.pageSize.getHeight();
@@ -475,6 +438,62 @@ function ListUserPost() {
     }
     const minY = 45;
     return Math.max(currentY, minY);
+  }
+
+  // Función para agregar preguntas y respuestas en formato texto simple
+  function addQuestionsAndAnswers(doc, startY, questions) {
+    const lineHeight = 8; // altura de cada línea
+    const maxWidth = 180; // ancho máximo en mm para ajustar el texto (ajusta si es necesario)
+    let currentY = startY;
+
+    questions.forEach((item) => {
+      // Asegúrate de que los textos sean cadenas
+      const questionText = String(item.pregunta || "");
+      const answerText = String(item.respuesta || "");
+
+      // Split question y answer en varias líneas si son muy largos
+      const questionLines = doc.splitTextToSize(questionText, maxWidth);
+      const answerLines = doc.splitTextToSize(answerText, maxWidth);
+
+      // Calcula altura total que ocuparán esas líneas
+      const totalQuestionHeight = questionLines.length * lineHeight;
+      const totalAnswerHeight = answerLines.length * lineHeight;
+
+      // Verifica si hay espacio en la página, si no, añade página
+      if (
+        currentY + totalQuestionHeight + totalAnswerHeight + 4 >
+        doc.internal.pageSize.getHeight() - 10
+      ) {
+        doc.addPage();
+        currentY = 20;
+      }
+
+      // Escribir la pregunta en negrita (puedes poner en bold solo la palabra "Pregunta:" si quieres)
+      doc.setFontSize(12);
+      doc.setFont("Helvetica", "bold");
+      questionLines.forEach((line, index) => {
+        if (index === 0) {
+          // Primera línea en negrita
+          doc.text(line, 10, currentY);
+        } else {
+          // Líneas siguientes en normal o en el mismo estilo
+          doc.setFont("Helvetica", "bold");
+          doc.text(line, 10, currentY);
+        }
+        currentY += lineHeight;
+      });
+
+      // Escribir la respuesta en normal
+      doc.setFontSize(12);
+      doc.setFont("Helvetica", "normal");
+      answerLines.forEach((line) => {
+        doc.text(line, 15, currentY);
+        currentY += lineHeight;
+      });
+
+      // Añadir un espacio después de cada par
+      currentY += 4;
+    });
   }
 
   // ==========================
@@ -499,14 +518,28 @@ function ListUserPost() {
     }
     // Puedes agregar otra imagen a la derecha si quieres
     const margin2Top = 35;
-    doc.addImage(
-      logos,
-      "PNG",
-      pageWidth - logoWidth - 10,
-      margin2Top,
-      logoWidth,
-      logoHeight
+    // Define las coordenadas y dimensiones
+    const x = pageWidth - logoWidth - 10;
+    const y = margin2Top;
+    // Opcional: margen en píxeles para el borde negro
+    const borderMargin = 2; // ajusta este valor para el grosor del borde
+    // Define el grosor del borde si quieres
+    // La línea por defecto suele ser de 0.2 mm, pero puedes ajustarla
+    doc.setLineWidth(0.5); // opcional, ajusta según tu preferencia
+
+    // Configura el color del borde a negro
+    doc.setDrawColor(0, 0, 0);
+
+    // Dibuja solo el borde (sin relleno)
+    doc.rect(
+      x - borderMargin,
+      y - borderMargin,
+      logoWidth + 2 * borderMargin,
+      logoHeight + 2 * borderMargin
     );
+
+    // Agrega la imagen encima del borde
+    doc.addImage(imageUrl, "PNG", x, y, logoWidth, logoHeight);
 
     // --- Título centrado "Fundación Cuáquera para la Educación en Bolivia" ---
     const mainTitle = "Fundación Cuáquera para la Educación en Bolivia"; // Tu título principal
@@ -581,6 +614,7 @@ function ListUserPost() {
 
       // Añadir subtítulo centrado
       doc.setFontSize(12);
+      doc.setFont("Helvetica", "bold");
       currentY = Math.max(ensureSpace(doc, 20), currentY);
       doc.text(subtitle, 10, currentY);
       currentY += 4;
@@ -594,7 +628,7 @@ function ListUserPost() {
         styles: { fontSize: 10 },
         headStyles: { fillColor: [10, 49, 67] },
         margin: { left: 10, right: 10 },
-        theme: "grid",
+        // theme: "grid",
       });
       currentY = doc.autoTable.previous.finalY + 8;
     };
@@ -603,83 +637,44 @@ function ListUserPost() {
     const {
       nombre_post,
       apellido_post,
-      nacion_post,
-      exp_bec_post,
-      fec_bec_post,
-      servmil_post,
-      email_post,
       ci_bec_post,
-      dir_post,
-      ////
-      inst_post,
-      tipcol_post,
-      gradcol_post,
-      prom_post,
-      trab_post,
+      reg_estud_post,
       instsup_post,
+      fac_inst_post,
       dirinst_post,
+      totsemanio_post,
+      semanioing_post,
       tipinst_post,
-      paginst_post,
-      anioing_post,
-      matri_post,
+      tipcarr_post,
+      depainst_post,
+      provinst_post,
+      locainst_post,
       carr_post,
       semcurs_post,
-      prom1_post,
-      prom2_post,
-      prom3_post,
-      prom4_post,
-      promA1_post,
-      promA2_post,
-      xqcarr_post,
-      gast_post,
-      semanio_post,
-      turnstu_post,
-      diststu_post,
-      xqmedio_post,
-      cuartpag_post,
-      otract_post,
-      nomp_post,
-      edadp_post,
-      celp_post,
-      profp_post,
-      trabp_post,
-      actp_post,
-      htrabp_post,
-      ingp_post,
-      nomm_post,
-      edadm_post,
-      celm_post,
-      profm_post,
-      trabm_post,
-      actm_post,
-      htrabm_post,
-      ingm_post,
-      dirpm_post,
-      vivepm_post,
-      casapm_post,
-      alqpm_post,
-      pagalq_post,
-      ayubec_post,
-      quienbec_post,
-      herm_post,
-      hermm_post,
-      hermv_post,
-      herm1,
-      herm2,
-      herm3,
-      herm4,
-      acther1,
-      acther2,
-      acther3,
-      acther4,
-      igle_post,
-      junmen_post,
-      congdep_post,
-      nompast_post,
-      celpast_post,
-      pregI1_post,
-      pregI2_post,
-      pregI3_post,
+      nom_pad_post,
+      ci_pad_post,
+      tel_pad_post,
+      ciu_pad_post,
+      prov_pad_post,
+      loc_pad_post,
+      ocu_pad_post,
+      nom_mad_post,
+      ci_mad_post,
+      tel_mad_post,
+      ciu_mad_post,
+      prov_mad_post,
+      loc_mad_post,
+      ocu_mad_post,
+      bec_sino_post,
+      tipo_bec_post,
+      lug_bec_post,
+      preg_cinco_post,
+      preg_seis_post,
+      preg_siete_post,
+      preg_ocho_post,
+      preg_nueve_post,
+      preg_diez_post,
+      lugfec_post,
     } = usuario;
 
     const datosPersonales = [
@@ -695,13 +690,13 @@ function ListUserPost() {
     const datosCentroEstudios = [
       {
         campo: "N° Registro Estudiante:",
-        valor: matri_post,
+        valor: reg_estud_post,
         info3: "Centro de Estudio:",
         info4: instsup_post,
       },
       {
         campo: "Facultad:",
-        valor: "",
+        valor: fac_inst_post,
         info3: "Carrera:",
         info4: carr_post,
       },
@@ -709,25 +704,25 @@ function ListUserPost() {
         campo: "Tipo de centro:",
         valor: tipinst_post,
         info3: "Tipo de carrera:",
-        info4: "",
+        info4: tipcarr_post,
       },
       {
         campo: "Departamento:",
-        valor: "",
+        valor: depainst_post,
         info3: "Provincia:",
-        info4: "",
+        info4: provinst_post,
       },
       {
         campo: "Localidad:",
-        valor: "",
+        valor: locainst_post,
         info3: "Dirección (Zona/Calle/N°):",
-        info4: dir_post,
+        info4: dirinst_post,
       },
       {
         campo: "Semestres de la carrera:",
-        valor: semanio_post,
+        valor: totsemanio_post,
         info3: "Semestre ingreso:",
-        info4: "",
+        info4: semanioing_post,
       },
       {
         campo: "Último semestre vencido:",
@@ -740,49 +735,49 @@ function ListUserPost() {
     const datosPadres = [
       {
         campo: "Apellido(s) y nombre(s) del padre:",
-        valor: nomp_post,
+        valor: nom_pad_post,
         info3: "CI:",
-        info4: "",
+        info4: ci_pad_post,
       },
       {
         campo: "Teléfono/Celular:",
-        valor: celp_post,
+        valor: tel_pad_post,
         info3: "Ciudad proced.:",
-        info4: "",
+        info4: ciu_pad_post,
       },
       {
         campo: "Provincia:",
-        valor: "",
+        valor: prov_pad_post,
         info3: "Localidad:",
-        info4: "",
+        info4: loc_pad_post,
       },
       {
         campo: "Ocupación actual(explique brevemente):",
-        valor: profp_post,
+        valor: ocu_pad_post,
         info3: "",
         info4: "",
       },
       {
         campo: "Apellido(s) y nombre(s) de la madre:",
-        valor: nomm_post,
+        valor: nom_mad_post,
         info3: "CI:",
-        info4: "",
+        info4: ci_mad_post,
       },
       {
         campo: "Teléfono/Celular:",
-        valor: celm_post,
+        valor: tel_mad_post,
         info3: "Ciudad proced.:",
-        info4: "",
+        info4: ciu_mad_post,
       },
       {
         campo: "Provincia:",
-        valor: "",
+        valor: prov_mad_post,
         info3: "Localidad:",
-        info4: "",
+        info4: loc_mad_post,
       },
       {
         campo: "Ocupación actual(explique brevemente):",
-        valor: profm_post,
+        valor: ocu_mad_post,
         info3: "",
         info4: "",
       },
@@ -791,11 +786,11 @@ function ListUserPost() {
     const datosBeca = [
       {
         campo: "Si/No:",
-        valor: "",
+        valor: bec_sino_post,
         info3: "Tipo de beca:",
-        info4: "",
+        info4: tipo_bec_post,
       },
-      { campo: "Lugar:", valor: "", info3: "", info4: "" },
+      { campo: "Lugar:", valor: lug_bec_post, info3: "", info4: "" },
     ];
 
     // ==============================
@@ -807,6 +802,47 @@ function ListUserPost() {
     addSection(" 4.- Obtuvo Alguna Beca Anteriormente", datosBeca);
 
     // Puedes seguir agregando más secciones aquí
+
+    // --- Aquí agregamos las preguntas y respuestas ---
+    const startY = ensureSpace(doc, 20); // calcular donde empezar después de la última sección
+    const preguntasRespuestas = [
+      {
+        pregunta:
+          "5.- ¿Por qué solicita usted la Beca a la Fundación Quakera para la Educación en Bolivia? (Detallar)",
+        respuesta: preg_cinco_post,
+      },
+      {
+        pregunta: "6.- ¿Quién cubre sus gastos de estudio, actualmente?",
+        respuesta: preg_seis_post,
+      },
+      {
+        pregunta:
+          "7.- ¿Cuáles son tus gastos específicos que tú no puedes cubrir en tu estudio?",
+        respuesta: preg_siete_post,
+      },
+      {
+        pregunta:
+          "8.- ¿Cuál es tu presupuesto mensual de gastos en tu estudio? Detallar los gastos",
+        respuesta: preg_ocho_post,
+      },
+      {
+        pregunta:
+          "9.- ¿Cuáles serían sus obligaciones en caso de ser aceptado como Becario/a de esta Institución?",
+        respuesta: preg_nueve_post,
+      },
+      {
+        pregunta:
+          "10.-  En Bolivian Quaker Education BQE-Bo, sostenido mediante sus valores, creemos que todos podemos apoyar al prójimo para ayudar a otros que también necesitan vivir bien. Se usted recibe ayuda de esta Institución. ¿Qué piensas hacer cuando ya seas profesional y estés trabajando para ayudar a otros necesitados, a cambio de la ayuda que podías recibir de BQE-Bo?",
+        respuesta: preg_diez_post,
+      },
+      {
+        pregunta: "Lugar y fecha de postulación:",
+        respuesta: lugfec_post,
+      },
+      // Agrega más preguntas si quieres
+    ];
+
+    addQuestionsAndAnswers(doc, startY, preguntasRespuestas);
 
     // ==============================
     // Número de páginas
@@ -833,8 +869,8 @@ function ListUserPost() {
     generatePDFPerfil(usuario);
   };
   // Determina la fuente de la imagen
-  const imageUrl = usuarioSeleccionado.foto
-    ? `data:image/png;base64,${usuarioSeleccionado.foto}` // Si hay datos en usuarioSeleccionado.foto, úsalos como Base64
+  const imageUrl = usuarioSeleccionado.imagen_post
+    ? `data:image/png;base64,${usuarioSeleccionado.imagen_post}` // Si hay datos en usuarioSeleccionado.foto, úsalos como Base64
     : DefaultProfileImage; // Si no, usa la imagen por defecto importada
   ////Carga
   if (loading) {
@@ -901,11 +937,11 @@ function ListUserPost() {
                 </span>
               </th>
               <th>
-                <span onClick={() => handleSortingChange("nacion_post")}>
-                  Nacionalidad
-                  {sortField === "nacion_post" && order === "asc" ? (
+                <span onClick={() => handleSortingChange("carr_post")}>
+                  Carrera
+                  {sortField === "carr_post" && order === "asc" ? (
                     <FaIcons.FaSortUp />
-                  ) : sortField === "nacion_post" && order === "desc" ? (
+                  ) : sortField === "carr_post" && order === "desc" ? (
                     <FaIcons.FaSortDown />
                   ) : (
                     <FaIcons.FaSort />
@@ -913,11 +949,11 @@ function ListUserPost() {
                 </span>
               </th>
               <th>
-                <span onClick={() => handleSortingChange("exp_bec_post")}>
-                  Expedición
-                  {sortField === "exp_bec_post" && order === "asc" ? (
+                <span onClick={() => handleSortingChange("instsup_post")}>
+                  N. Institución
+                  {sortField === "instsup_post" && order === "asc" ? (
                     <FaIcons.FaSortUp />
-                  ) : sortField === "exp_bec_post" && order === "desc" ? (
+                  ) : sortField === "instsup_post" && order === "desc" ? (
                     <FaIcons.FaSortDown />
                   ) : (
                     <FaIcons.FaSort />
@@ -925,35 +961,11 @@ function ListUserPost() {
                 </span>
               </th>
               <th>
-                <span onClick={() => handleSortingChange("fec_bec_post")}>
-                  F. Postulación
-                  {sortField === "fec_bec_post" && order === "asc" ? (
+                <span onClick={() => handleSortingChange("dirinst_post")}>
+                  D. Institución
+                  {sortField === "dirinst_post" && order === "asc" ? (
                     <FaIcons.FaSortUp />
-                  ) : sortField === "fec_bec_post" && order === "desc" ? (
-                    <FaIcons.FaSortDown />
-                  ) : (
-                    <FaIcons.FaSort />
-                  )}
-                </span>
-              </th>
-              <th>
-                <span onClick={() => handleSortingChange("servmil_post")}>
-                  Serv. Militar
-                  {sortField === "servmil_post" && order === "asc" ? (
-                    <FaIcons.FaSortUp />
-                  ) : sortField === "servmil_post" && order === "desc" ? (
-                    <FaIcons.FaSortDown />
-                  ) : (
-                    <FaIcons.FaSort />
-                  )}
-                </span>
-              </th>
-              <th>
-                <span onClick={() => handleSortingChange("email_post")}>
-                  Email
-                  {sortField === "email_post" && order === "asc" ? (
-                    <FaIcons.FaSortUp />
-                  ) : sortField === "email_post" && order === "desc" ? (
+                  ) : sortField === "dirinst_post" && order === "desc" ? (
                     <FaIcons.FaSortDown />
                   ) : (
                     <FaIcons.FaSort />
@@ -981,11 +993,9 @@ function ListUserPost() {
                 <td>{index + 1}</td>
                 <td>{Usuario.nombre_post}</td>
                 <td>{Usuario.apellido_post}</td>
-                <td>{Usuario.nacion_post}</td>
-                <td>{Usuario.exp_bec_post}</td>
-                <td>{Usuario.fec_bec_post}</td>
-                <td>{Usuario.servmil_post}</td>
-                <td>{Usuario.email_post}</td>
+                <td>{Usuario.carr_post}</td>
+                <td>{Usuario.instsup_post}</td>
+                <td>{Usuario.dirinst_post}</td>
                 <td>{Usuario.ci_bec_post}</td>
                 <td>
                   <Button
@@ -1044,21 +1054,18 @@ function ListUserPost() {
                     {usuarioSeleccionado.apellido_post}
                     <br />
                     <strong>CI Identidad:</strong>{" "}
-                    {usuarioSeleccionado.nacion_post}
-                    <br />
-                    <strong>CI Identidad:</strong>{" "}
                     {usuarioSeleccionado.ci_bec_post}
                     <br />
-                    <strong>Expedido en:</strong>{" "}
-                    {usuarioSeleccionado.exp_bec_post}
+                    <strong>Nombre Institución:</strong>{" "}
+                    {usuarioSeleccionado.instsup_post}
                     <br />
-                    <strong>Fecha de Postulación:</strong>{" "}
-                    {usuarioSeleccionado.fec_bec_post}
+                    <strong>Dirección Institución:</strong>{" "}
+                    {usuarioSeleccionado.dirinst_post}
                     <br />
-                    <strong>Año Servicio:</strong>{" "}
-                    {usuarioSeleccionado.servmil_post}
+                    <strong>Carrera:</strong> {usuarioSeleccionado.carr_post}
                     <br />
-                    <strong>Email:</strong> {usuarioSeleccionado.email_post}
+                    <strong>Tipo Institución:</strong>{" "}
+                    {usuarioSeleccionado.tipinst_post}
                   </h5>
                 </Col>
               </Row>
