@@ -449,6 +449,13 @@ const RegPost = () => {
       content: (
         <>
           <Label for="nombre_post">INFORMACION DE DATOS PERSONALES:</Label>
+          <Input
+            type="file"
+            className="form-control"
+            accept="archivo_foto/*"
+            onChange={(e) => setImagenP(e.target.files[0])}
+            multiple
+          />
           <FormGroup>
             <Label for="nombre_post" className="sr-only">
               Nombre(s):

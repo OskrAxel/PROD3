@@ -74,7 +74,8 @@ function ListUserPost() {
     preg_ocho_post: "",
     preg_nueve_post: "",
     preg_diez_post: "",
-    lugfec_post: "",
+    lug_post: "",
+    fec_post: "",
   });
   // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
   const validation = {
@@ -370,13 +371,14 @@ function ListUserPost() {
     const userData = dataP
       .map((iteb) => ({
         nom_post: `${iteb.nombre_post} ${iteb.apellido_post}`,
-        nacion_post: iteb.nacion_post,
-        exp_bec_post: iteb.exp_bec_post,
-        fec_bec_post: iteb.fec_bec_post,
-        servmil_post: iteb.servmil_post,
-        email_post: iteb.email_post,
+        carr_post: iteb.carr_post,
+        instsup_post: iteb.instsup_post,
+        dirinst_post: iteb.dirinst_post,
         ci_bec_post: iteb.ci_bec_post,
-        dir_post: iteb.dir_post,
+        nom_pad_post: iteb.nom_pad_post,
+        tel_pad_post: iteb.tel_pad_post,
+        nom_mad_post: iteb.nom_mad_post,
+        tel_mad_post: iteb.tel_mad_post,
       }))
       .sort((a, b) => a.nom_post.localeCompare(b.nom_post)) // Ordenar por nombre en orden alfabético ascendente
       .map((iteb, nb) => ({
@@ -388,13 +390,14 @@ function ListUserPost() {
     const columns = [
       { header: "N°", dataKey: "it" },
       { header: "Nombre(s) y Apellido(s)", dataKey: "nom_post" },
-      { header: "Nacionalidad", dataKey: "nacion_post" },
-      { header: "Expedición", dataKey: "exp_bec_post" },
-      { header: "Fecha Postulación", dataKey: "fec_bec_post" },
-      { header: "Año Serv. Militar", dataKey: "servmil_post" },
-      { header: "Email", dataKey: "email_post" },
+      { header: "Carrera", dataKey: "carr_post" },
+      { header: "N. Institución", dataKey: "instsup_post" },
+      { header: "D. Institución", dataKey: "dirinst_post" },
       { header: "CI Identidad", dataKey: "ci_bec_post" },
-      { header: "Dirección", dataKey: "dir_post" },
+      { header: "Nombre padre", dataKey: "nom_pad_post" },
+      { header: "Cel/tel padre", dataKey: "tel_pad_post" },
+      { header: "Nombre madre", dataKey: "nom_mad_post" },
+      { header: "Cel/tel madre", dataKey: "tel_mad_post" },
     ];
 
     // Restablecer la fuente a normal
@@ -469,7 +472,7 @@ function ListUserPost() {
       }
 
       // Escribir la pregunta en negrita (puedes poner en bold solo la palabra "Pregunta:" si quieres)
-      doc.setFontSize(12);
+      doc.setFontSize(10);
       doc.setFont("Helvetica", "bold");
       questionLines.forEach((line, index) => {
         if (index === 0) {
@@ -484,10 +487,10 @@ function ListUserPost() {
       });
 
       // Escribir la respuesta en normal
-      doc.setFontSize(12);
+      doc.setFontSize(10);
       doc.setFont("Helvetica", "normal");
       answerLines.forEach((line) => {
-        doc.text(line, 15, currentY);
+        doc.text(line, 10, currentY);
         currentY += lineHeight;
       });
 
@@ -543,7 +546,7 @@ function ListUserPost() {
 
     // --- Título centrado "Fundación Cuáquera para la Educación en Bolivia" ---
     const mainTitle = "Fundación Cuáquera para la Educación en Bolivia"; // Tu título principal
-    const titleFontSize = 14;
+    const titleFontSize = 12;
     doc.setFontSize(titleFontSize);
     const titleWidth = doc.getTextWidth(mainTitle);
     const titleX = (pageWidth - titleWidth) / 2;
@@ -554,11 +557,11 @@ function ListUserPost() {
 
     // Línea debajo del título principal
     doc.setLineWidth(0.5);
-    doc.line(titleX, titleY + 2, titleX + titleWidth, titleY + 2);
+    doc.line(titleX, titleY + 1, titleX + titleWidth, titleY + 1);
 
     // --- Añadir el título "Programa de Becas 2013" con línea subrayada debajo ---
     const subTitle1 = "Programa de Becas 2013";
-    const subTitle1Size = 14;
+    const subTitle1Size = 12;
     doc.setFontSize(subTitle1Size);
     const subTitle1Width = doc.getTextWidth(subTitle1);
     const subTitle1X = (pageWidth - subTitle1Width) / 2;
@@ -571,14 +574,14 @@ function ListUserPost() {
     doc.setLineWidth(0.5);
     doc.line(
       subTitle1X,
-      subTitle1Y + 2,
+      subTitle1Y + 1,
       subTitle1X + subTitle1Width,
-      subTitle1Y + 2
+      subTitle1Y + 1
     );
 
     // --- Añadir el segundo título "Formulario de Solicitud de Beca" sin subrayado ---
     const subTitle2 = "Formulario de Solicitud de Beca";
-    const subTitle2Size = 14;
+    const subTitle2Size = 12;
     doc.setFontSize(subTitle2Size);
     const subTitle2Width = doc.getTextWidth(subTitle2);
     const subTitle2X = (pageWidth - subTitle2Width) / 2;
@@ -613,7 +616,7 @@ function ListUserPost() {
       doc.autoTable.previous = null;
 
       // Añadir subtítulo centrado
-      doc.setFontSize(12);
+      doc.setFontSize(10);
       doc.setFont("Helvetica", "bold");
       currentY = Math.max(ensureSpace(doc, 20), currentY);
       doc.text(subtitle, 10, currentY);
@@ -674,7 +677,8 @@ function ListUserPost() {
       preg_ocho_post,
       preg_nueve_post,
       preg_diez_post,
-      lugfec_post,
+      lug_post,
+      fec_post,
     } = usuario;
 
     const datosPersonales = [
@@ -809,35 +813,35 @@ function ListUserPost() {
       {
         pregunta:
           "5.- ¿Por qué solicita usted la Beca a la Fundación Quakera para la Educación en Bolivia? (Detallar)",
-        respuesta: preg_cinco_post,
+        respuesta: "R: " + preg_cinco_post,
       },
       {
         pregunta: "6.- ¿Quién cubre sus gastos de estudio, actualmente?",
-        respuesta: preg_seis_post,
+        respuesta: "R: " + preg_seis_post,
       },
       {
         pregunta:
           "7.- ¿Cuáles son tus gastos específicos que tú no puedes cubrir en tu estudio?",
-        respuesta: preg_siete_post,
+        respuesta: "R: " + preg_siete_post,
       },
       {
         pregunta:
           "8.- ¿Cuál es tu presupuesto mensual de gastos en tu estudio? Detallar los gastos",
-        respuesta: preg_ocho_post,
+        respuesta: "R: " + preg_ocho_post,
       },
       {
         pregunta:
           "9.- ¿Cuáles serían sus obligaciones en caso de ser aceptado como Becario/a de esta Institución?",
-        respuesta: preg_nueve_post,
+        respuesta: "R: " + preg_nueve_post,
       },
       {
         pregunta:
           "10.-  En Bolivian Quaker Education BQE-Bo, sostenido mediante sus valores, creemos que todos podemos apoyar al prójimo para ayudar a otros que también necesitan vivir bien. Se usted recibe ayuda de esta Institución. ¿Qué piensas hacer cuando ya seas profesional y estés trabajando para ayudar a otros necesitados, a cambio de la ayuda que podías recibir de BQE-Bo?",
-        respuesta: preg_diez_post,
+        respuesta: "R: " + preg_diez_post,
       },
       {
         pregunta: "Lugar y fecha de postulación:",
-        respuesta: lugfec_post,
+        respuesta: lug_post + ", " + fec_post,
       },
       // Agrega más preguntas si quieres
     ];
@@ -999,25 +1003,25 @@ function ListUserPost() {
                 <td>{Usuario.ci_bec_post}</td>
                 <td>
                   <Button
-                    color="primary"
+                    color="success"
                     onClick={() => seleccionarUsuario(Usuario, "Perfil")}
                   >
-                    Ver Perfil
+                    Ver Datos
                   </Button>{" "}
                   {"  "}
-                  <Button
+                  {/* <Button
                     color="warning"
                     onClick={() => seleccionarUsuario(Usuario, "Editar")}
                   >
                     Editar
-                  </Button>{" "}
+                  </Button>{" "} */}
                   {"  "}
-                  <Button
+                  {/* <Button
                     color="danger"
                     onClick={() => seleccionarUsuario(Usuario, "Eliminar")}
                   >
                     Eliminar
-                  </Button>
+                  </Button> */}
                 </td>
               </tr>
             ))}
@@ -1194,18 +1198,20 @@ function ListUserPost() {
           </ModalFooter>
         </Modal>
         <Modal isOpen={modalEliminar}>
-          <ModalHeader className="header_mo">
-            Eliminar Personal Administrativo
-          </ModalHeader>
+          <ModalHeader className="header_mo">Eliminar Postulante</ModalHeader>
           <ModalBody>
-            ¿Estás seguro que deseas eliminar el Usuario{" "}
-            {usuarioSeleccionado && usuarioSeleccionado.nombre}?
+            ¿Estás seguro que deseas eliminar el Postulante{" "}
+            {usuarioSeleccionado &&
+              usuarioSeleccionado.nombre_post +
+                " " +
+                usuarioSeleccionado.apellido_post}
+            ?
           </ModalBody>
           <ModalFooter>
             <Button
               color="success"
               size="lg"
-              onClick={() => peticionDelete(usuarioSeleccionado.id_per)}
+              onClick={() => peticionDelete(usuarioSeleccionado.id)}
             >
               Sí
             </Button>
