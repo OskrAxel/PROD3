@@ -608,7 +608,7 @@ function Informe2() {
               onClick={handleDescargarPdf}
             >
               <FaIcons.FaDownload />
-              Download
+              Descargar
             </Button>
           </ModalFooter>
         </Modal>

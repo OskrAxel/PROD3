@@ -19,11 +19,11 @@ const RegPost = () => {
   const [errorMessage, setErrorMessage] = useState("");
   const [formData, setFormData] = useState({
     //1. Información Personal
-    imagen_post: "",
+    imagen_post: null,
     nombre_post: "",
     apellido_post: "",
     ci_bec_post: "",
-    // 2. Formación Primaria y Secundaria
+    // 2. Formación Academica
     reg_estud_post: "",
     instsup_post: "",
     fac_inst_post: "",
@@ -67,14 +67,7 @@ const RegPost = () => {
     fec_post: "",
   });
   // Estado para la imagen
-  const [imagenFile, setImagenFile] = React.useState(null);
-
-  // // En handleChange, para el input de archivo
-  // const handleFileChange = (e) => {
-  //   setImagenFile(e.target.files[0]);
-  //   // También puedes guardar en formData si quieres, pero mejor usar FormData en submit
-  // };
-
+  const [imagenFile, setImagenFile] = useState(null);
   // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
   const validation = {
     //1. Información Personal
@@ -228,8 +221,6 @@ const RegPost = () => {
     dirinst_post: true,
     totsemanio_post: true,
     semanioing_post: true,
-    tipinst_post: true,
-    tipcarr_post: true,
     depainst_post: true,
     provinst_post: true,
     locainst_post: true,
@@ -294,7 +285,7 @@ const RegPost = () => {
       }
     } else {
       // Usar regex para otros campos según su validación específica
-      const isValidValue = validation[name]?.regex.test(value) ?? true;
+      const isValidValue = validation[name]?.regex.test(value) ?? false;
       setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
     }
   };
@@ -312,7 +303,7 @@ const RegPost = () => {
             <Input
               type="file"
               className="form-control"
-              accept="image/*"
+              accept="imagen_post/*"
               onChange={(e) => setImagenFile(e.target.files[0])}
             />
           </FormGroup>
@@ -1077,157 +1068,122 @@ const RegPost = () => {
     },
   ];
 
-  // Navegar al siguiente paso
+  // Función para navegar al siguiente paso
   const nextStep = () => {
     setCurrentStep((prevStep) => Math.min(prevStep + 1, steps.length - 1));
   };
 
-  // Navegar al paso anterior
+  // Función para volver al paso anterior
   const prevStep = () => {
     setCurrentStep((prevStep) => Math.max(prevStep - 1, 0));
   };
 
-  // Manejo del envío del formulario
-  const handleSubmit = async (e) => {
+  //// Manejo del envío del formulario
+  const baseUrlO = "https://bqef-bo.com/api/Post/regPost2.php";
+  const cargarinfo = async (e) => {
     e.preventDefault();
 
-    // Validación simple (puedes ajustarla según tus necesidades)
-    if (
-      //1. Información Personal
-      !formData.imagen_post ||
-      !formData.nombre_post ||
-      !formData.apellido_post ||
-      !formData.ci_bec_post ||
-      // 2. Formación Primaria y Secundaria
-      !formData.reg_estud_post ||
-      !formData.instsup_post ||
-      !formData.fac_inst_post ||
-      !formData.dirinst_post ||
-      !formData.totsemanio_post ||
-      !formData.semanioing_post ||
-      !formData.tipinst_post ||
-      !formData.tipcarr_post ||
-      !formData.depainst_post ||
-      !formData.provinst_post ||
-      !formData.locainst_post ||
-      !formData.carr_post ||
-      !formData.semcurs_post ||
-      // 3. Datos de los padres
-      !formData.nom_pad_post ||
-      !formData.ci_pad_post ||
-      !formData.tel_pad_post ||
-      !formData.ciu_pad_post ||
-      !formData.prov_pad_post ||
-      !formData.loc_pad_post ||
-      !formData.ocu_pad_post ||
-      !formData.nom_mad_post ||
-      !formData.ci_mad_post ||
-      !formData.tel_mad_post ||
-      !formData.ciu_mad_post ||
-      !formData.prov_mad_post ||
-      !formData.loc_mad_post ||
-      !formData.ocu_mad_post ||
-      // 4. Datos de becas
-      !formData.bec_sino_post ||
-      !formData.tipo_bec_post ||
-      !formData.lug_bec_post ||
-      // Preguntas
-      !formData.preg_cinco_post ||
-      !formData.preg_seis_post ||
-      !formData.preg_siete_post ||
-      !formData.preg_ocho_post ||
-      !formData.preg_nueve_post ||
-      !formData.preg_diez_post ||
-      !formData.lug_post ||
-      !formData.fec_post
-    ) {
+    // Verificación de que los campos del paso 5 están completos
+    const pasosCompletos =
+      formData.nombre_post &&
+      formData.apellido_post &&
+      formData.ci_bec_post &&
+      formData.reg_estud_post &&
+      formData.instsup_post &&
+      formData.fac_inst_post &&
+      formData.dirinst_post &&
+      formData.totsemanio_post &&
+      formData.semanioing_post &&
+      formData.depainst_post &&
+      formData.provinst_post &&
+      formData.locainst_post &&
+      formData.carr_post &&
+      formData.semcurs_post &&
+      formData.nom_pad_post &&
+      formData.ci_pad_post &&
+      formData.tel_pad_post &&
+      formData.ciu_pad_post &&
+      formData.prov_pad_post &&
+      formData.loc_pad_post &&
+      formData.ocu_pad_post &&
+      formData.nom_mad_post &&
+      formData.ci_mad_post &&
+      formData.tel_mad_post &&
+      formData.ciu_mad_post &&
+      formData.prov_mad_post &&
+      formData.loc_mad_post &&
+      formData.ocu_mad_post &&
+      formData.tipo_bec_post &&
+      formData.lug_bec_post &&
+      formData.preg_cinco_post &&
+      formData.preg_seis_post &&
+      formData.preg_siete_post &&
+      formData.preg_ocho_post &&
+      formData.preg_nueve_post &&
+      formData.preg_diez_post &&
+      formData.lug_post;
+
+    if (!pasosCompletos) {
       mostrarAlertaT();
       return;
     }
 
-    // Crear una instancia de FormData para enviar archivos y otros datos
-    const formDataToSend = new FormData();
-
-    // Añadir todos los campos del formulario
-    for (const key in formData) {
-      if (formData.hasOwnProperty(key)) {
-        // Para el campo de la imagen, que es un archivo
-        if (key === "imagen_post" && imagenFile) {
-          formDataToSend.append("imagen_post", imagenFile);
-        } else {
-          formDataToSend.append(key, formData[key]);
-        }
-      }
-    }
+    // Si están completos, construyes el FormData y envías
+    let fd = new FormData();
+    // 1. Información Personal
+    fd.append("imagen_post", imagenFile);
+    fd.append("nombre_post", formData.nombre_post);
+    fd.append("ci_bec_post", formData.ci_bec_post);
+    fd.append("apellido_post", formData.apellido_post);
+    // 2. Formación Academica
+    fd.append("reg_estud_post", formData.reg_estud_post);
+    fd.append("instsup_post", formData.instsup_post);
+    fd.append("fac_inst_post", formData.fac_inst_post);
+    fd.append("dirinst_post", formData.dirinst_post);
+    fd.append("totsemanio_post", formData.totsemanio_post);
+    fd.append("semanioing_post", formData.semanioing_post);
+    fd.append("tipinst_post", formData.tipinst_post);
+    fd.append("tipcarr_post", formData.tipcarr_post);
+    fd.append("depainst_post", formData.depainst_post);
+    fd.append("provinst_post", formData.provinst_post);
+    fd.append("locainst_post", formData.locainst_post);
+    fd.append("carr_post", formData.carr_post);
+    fd.append("semcurs_post", formData.semcurs_post);
+    // 3. Datos de los padres
+    fd.append("nom_pad_post", formData.nom_pad_post);
+    fd.append("ci_pad_post", formData.ci_pad_post);
+    fd.append("tel_pad_post", formData.tel_pad_post);
+    fd.append("ciu_pad_post", formData.ciu_pad_post);
+    fd.append("prov_pad_post", formData.prov_pad_post);
+    fd.append("loc_pad_post", formData.loc_pad_post);
+    fd.append("ocu_pad_post", formData.ocu_pad_post);
+    fd.append("nom_mad_post", formData.nom_mad_post);
+    fd.append("ci_mad_post", formData.ci_mad_post);
+    fd.append("tel_mad_post", formData.tel_mad_post);
+    fd.append("ciu_mad_post", formData.ciu_mad_post);
+    fd.append("prov_mad_post", formData.prov_mad_post);
+    fd.append("loc_mad_post", formData.loc_mad_post);
+    fd.append("ocu_mad_post", formData.ocu_mad_post);
+    // 4. Datos de becas
+    fd.append("bec_sino_post", formData.bec_sino_post);
+    fd.append("tipo_bec_post", formData.tipo_bec_post);
+    fd.append("lug_bec_post", formData.lug_bec_post);
+    // Preguntas
+    fd.append("preg_cinco_post", formData.preg_cinco_post);
+    fd.append("preg_seis_post", formData.preg_seis_post);
+    fd.append("preg_siete_post", formData.preg_siete_post);
+    fd.append("preg_ocho_post", formData.preg_ocho_post);
+    fd.append("preg_nueve_post", formData.preg_nueve_post);
+    fd.append("preg_diez_post", formData.preg_diez_post);
+    fd.append("lug_post", formData.lug_post);
+    fd.append("fec_post", formData.fec_post);
 
     try {
-      const response = await axios.post(
-        "https://bqef-bo.com/api/Post/regPost.php",
-        formDataToSend,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        }
-      );
-      console.log(response.data);
-      // Mostrar mensaje de éxito
-      mostrarAlertaE();
-
-      // Reiniciar formulario
-      setFormData({
-        // 1. Información Personal
-        // imagen_post: "",
-        nombre_post: "",
-        apellido_post: "",
-        ci_bec_post: "",
-        // 2. Formación Primaria y Secundaria
-        reg_estud_post: "",
-        instsup_post: "",
-        fac_inst_post: "",
-        dirinst_post: "",
-        totsemanio_post: "",
-        semanioing_post: "",
-        tipinst_post: "",
-        tipcarr_post: "",
-        depainst_post: "",
-        provinst_post: "",
-        locainst_post: "",
-        carr_post: "",
-        semcurs_post: "",
-        // 3. Datos de los padres
-        nom_pad_post: "",
-        ci_pad_post: "",
-        tel_pad_post: "",
-        ciu_pad_post: "",
-        prov_pad_post: "",
-        loc_pad_post: "",
-        ocu_pad_post: "",
-        nom_mad_post: "",
-        ci_mad_post: "",
-        tel_mad_post: "",
-        ciu_mad_post: "",
-        prov_mad_post: "",
-        loc_mad_post: "",
-        ocu_mad_post: "",
-        // 4. Datos de becas
-        bec_sino_post: "",
-        tipo_bec_post: "",
-        lug_bec_post: "",
-        // Preguntas
-        preg_cinco_post: "",
-        preg_seis_post: "",
-        preg_siete_post: "",
-        preg_ocho_post: "",
-        preg_nueve_post: "",
-        preg_diez_post: "",
-        lug_post: "",
-        fec_post: "",
-      });
-
-      setCurrentStep(0); // Reiniciar el paso actual
+      const res = await axios.post(baseUrlO, fd);
+      console.log(res.data);
+      mostrarAlertaE(); // o la función que uses para notificar
     } catch (error) {
-      console.error("Error al enviar los datos:", error);
+      // console.error("Error al guardar:", error);
       mostrarAlertaD();
     }
   };
@@ -1262,107 +1218,117 @@ const RegPost = () => {
   return (
     <Container className="top-content">
       <Row>
-        <Col
-          xs="12" // Ocupa el 100% en pantallas extra pequeñas
-          sm="10" // Ocupa el 10% en pantallas pequeñas
-          md="8" // Ocupa el 66.67% en pantallas medianas
-          lg="12" // Ocupa el 50% en pantallas grandes
-          className=""
-        >
-          <Form onSubmit={handleSubmit} className="f1">
+        <Col xs="12" sm="10" md="8" lg="12">
+          <Form onSubmit={(e) => cargarinfo(e)} className="f1">
+            {/* Título del formulario */}
             <div className="tra title-form" style={{ borderRadius: "5px" }}>
-              <h2 className>{steps[currentStep].title}</h2>
+              <h2>{steps[currentStep].title}</h2>
             </div>
+
+            {/* Barra de progreso */}
             <div className="f1-steps">
               <div className="f1-progress">
                 <div
                   className="f1-progress-line"
                   style={{
-                    width: `${(currentStep + 1) * (100 / steps.length)}%`,
+                    width: `${((currentStep + 1) / steps.length) * 100}%`,
                   }}
                 ></div>
               </div>
-              {steps.map((step, index) => (
-                <div
-                  key={index}
-                  className={`f1-step ${currentStep === index ? "active" : ""}`}
-                >
-                  <div className="f1-step-icon">
-                    {index === 0 && <FaUser />}
-                    {index === 1 && <FaUser />}
-                    {index === 2 && <FaUser />}
-                    {index === 3 && <FaUser />}
-                    {index === 4 && <FaCheck />}
+              {/* Contenedor de los pasos */}
+              <div className="f1-steps-container d-flex flex-wrap justify-content-center align-items-center">
+                {steps.map((step, index) => (
+                  <div
+                    key={index}
+                    className={`f1-step ${
+                      currentStep === index ? "active" : ""
+                    } d-flex flex-column align-items-center mx-2 my-2`}
+                    style={{ minWidth: "60px" }}
+                  >
+                    {/* Icono */}
+                    <div className="f1-step-icon mb-1">
+                      {index === 0 && <FaUser />}
+                      {index === 1 && <FaUser />}
+                      {index === 2 && <FaUser />}
+                      {index === 3 && <FaUser />}
+                      {index === 4 && <FaCheck />}
+                    </div>
+                    {/* Título */}
+                    <p className="text-center" style={{ fontSize: "0.8rem" }}>
+                      {step.title}
+                    </p>
                   </div>
-                  <p>{step.title}</p>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
 
             {/* Contenido del paso actual */}
             <div>
               {steps[currentStep].content}
-              <div className="f1-buttons">
+              <div className="f1-buttons d-flex flex-wrap justify-content-center mt-3">
                 {currentStep > 0 && (
-                  <Button type="button" color="danger" onClick={prevStep}>
+                  <Button
+                    type="button"
+                    color="danger"
+                    onClick={prevStep}
+                    className="mr-2 mb-2"
+                  >
                     Atrás
                   </Button>
                 )}
-                <>&emsp;</>
+                &nbsp;&nbsp;
                 {currentStep < steps.length - 1 ? (
                   <Button
                     type="button"
                     color="primary"
                     onClick={nextStep}
                     disabled={
-                      //1. Información Personal
-                      !isValid.nombre_post ||
-                      !isValid.apellido_post ||
-                      !isValid.ci_bec_post ||
-                      // 2. Formación Primaria y Secundaria
-                      !isValid.reg_estud_post ||
-                      !isValid.instsup_post ||
-                      !isValid.fac_inst_post ||
-                      !isValid.dirinst_post ||
-                      !isValid.totsemanio_post ||
-                      !isValid.semanioing_post ||
-                      !isValid.depainst_post ||
-                      !isValid.provinst_post ||
-                      !isValid.locainst_post ||
-                      !isValid.carr_post ||
-                      !isValid.semcurs_post ||
-                      // 3. Datos de los padres
-                      !isValid.nom_pad_post ||
-                      !isValid.ci_pad_post ||
-                      !isValid.tel_pad_post ||
-                      !isValid.ciu_pad_post ||
-                      !isValid.prov_pad_post ||
-                      !isValid.loc_pad_post ||
-                      !isValid.ocu_pad_post ||
-                      !isValid.nom_mad_post ||
-                      !isValid.ci_mad_post ||
-                      !isValid.tel_mad_post ||
-                      !isValid.ciu_mad_post ||
-                      !isValid.prov_mad_post ||
-                      !isValid.loc_mad_post ||
-                      !isValid.ocu_mad_post ||
-                      // 4. Datos de becas
-                      !isValid.tipo_bec_post ||
-                      !isValid.lug_bec_post ||
-                      // Preguntas
-                      !isValid.preg_cinco_post ||
-                      !isValid.preg_seis_post ||
-                      !isValid.preg_siete_post ||
-                      !isValid.preg_ocho_post ||
-                      !isValid.preg_nueve_post ||
-                      !isValid.preg_diez_post ||
-                      !isValid.lug_post
+                      !(
+                        isValid.nombre_post &&
+                        isValid.apellido_post &&
+                        isValid.ci_bec_post &&
+                        isValid.reg_estud_post &&
+                        isValid.instsup_post &&
+                        isValid.fac_inst_post &&
+                        isValid.dirinst_post &&
+                        isValid.totsemanio_post &&
+                        isValid.semanioing_post &&
+                        isValid.depainst_post &&
+                        isValid.provinst_post &&
+                        isValid.locainst_post &&
+                        isValid.carr_post &&
+                        isValid.semcurs_post &&
+                        isValid.nom_pad_post &&
+                        isValid.ci_pad_post &&
+                        isValid.tel_pad_post &&
+                        isValid.ciu_pad_post &&
+                        isValid.prov_pad_post &&
+                        isValid.loc_pad_post &&
+                        isValid.ocu_pad_post &&
+                        isValid.nom_mad_post &&
+                        isValid.ci_mad_post &&
+                        isValid.tel_mad_post &&
+                        isValid.ciu_mad_post &&
+                        isValid.prov_mad_post &&
+                        isValid.loc_mad_post &&
+                        isValid.ocu_mad_post &&
+                        isValid.tipo_bec_post &&
+                        isValid.lug_bec_post &&
+                        isValid.preg_cinco_post &&
+                        isValid.preg_seis_post &&
+                        isValid.preg_siete_post &&
+                        isValid.preg_ocho_post &&
+                        isValid.preg_nueve_post &&
+                        isValid.preg_diez_post &&
+                        isValid.lug_post
+                      )
                     }
+                    className="mr-2 mb-2"
                   >
                     Siguiente
                   </Button>
                 ) : (
-                  <Button type="submit" color="success">
+                  <Button type="submit" color="success" className="mb-2">
                     Guardar Información
                   </Button>
                 )}
