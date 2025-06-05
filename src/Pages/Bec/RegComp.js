@@ -30,20 +30,56 @@ function RegComp() {
     email: "",
     dir_bec: "", ///bd
     ///2. Formación Primaria y Secundaria
-    inst_bec: "", ///
-    tip_inst_bec: "", ///
-    anio_grad_bec: "", ///
-    prom_sec_bec: "", ///
-    trab_col_bec: "", ///
+    inst_bec: "", ///bd
+    tip_inst_bec: "", ///bd
+    anio_grad_bec: "", ///bd
+    prom_sec_bec: "", ///bd
+    trab_col_bec: "", ///bd
     ///3. Proceso de Formación en Educación Superior
-    carrera: "",
-
-    anio: "",
-    ciudad: "",
-    direccion: "",
-    nom_pad: "",
-    nom_mad: "",
-    ///nuevos
+    inst_sup_bec: "", ///bd
+    dir_sup_bec: "", ///bd
+    tip_sup_bec: "", ///bd
+    pag_sup_bec: "", ///bd
+    anio_sup_bec: "", ///bd
+    matri_sup_bec: "", ///bd
+    carr_sup_bec: "", ///bd
+    semanio_sup_bec: "", ///bd
+    xq_sup_bec: "", ///bd
+    quien_sup_bec: "", ///bd
+    dura_sup_bec: "", ///bd
+    turn_sup_bec: "", ///bd
+    dist_sup_bec: "", ///bd
+    transp_sup_bec: "", ///bd
+    pago_alq_bec: "", ///bd
+    otrasact_sup_bec: "", ///bd
+    ///4. Datos de la Familia
+    nom_pad_bec: "", ///
+    edad_pad_bec: "", ///
+    tel_pad_bec: "", ///
+    ocu_pad_bec: "", ///
+    ins_pad_bec: "", ///
+    act_pad_bec: "", ///
+    hor_pad_bec: "", ///
+    ing_pad_bec: "", ///
+    nom_mad_bec: "", ///
+    edad_mad_bec: "", ///
+    tel_mad_bec: "", ///
+    ocu_mad_bec: "", ///
+    ins_mad_bec: "", ///
+    act_mad_bec: "", ///
+    hor_mad_bec: "", ///
+    ing_mad_bec: "", ///
+    vive_padres_bec: "", ///
+    cvive_padres_bec: "", ///
+    solo_bec: "", ///
+    fam_casa_bec: "", ///
+    fam_alq_bec: "", ///
+    casa_alq_bec: "", ///
+    ayu_bec: "", ///
+    quie_ayu_bec: "", ///
+    num_her_bec: "", ///
+    muj_her_bec: "", ///
+    var_her_bec: "", ///
   });
   // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
   const validation = {
@@ -92,140 +128,155 @@ function RegComp() {
       isValid: true,
     },
     ///3. Proceso de Formación en Educación Superior
-    institucion: {
+    inst_sup_bec: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s/#,.&-]{1,50}$/,
+      isValid: true,
+    },
+    dir_sup_bec: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s/#,.&-]{1,50}$/,
+      isValid: true,
+    },
+    pag_sup_bec: {
+      regex: /^(10000(\.0+)?|([1-9]\d{0,3})(\.\d+)?|0(\.\d+)?|\.\d+)?$/,
+      isValid: true,
+    },
+    anio_sup_bec: { regex: /^\d{4,4}$/, isValid: true },
+    matri_sup_bec: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s/#,.&-]{1,30}$/,
+      isValid: true,
+    },
+    carr_sup_bec: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{1,30}$/,
+      isValid: true,
+    },
+    semanio_sup_bec: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{1,8}$/,
+      isValid: true,
+    },
+    xq_sup_bec: {
       regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
       isValid: true,
     },
-    carrera: {
+    quien_sup_bec: {
       regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
       isValid: true,
     },
-
-    ciudad: {
+    dura_sup_bec: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{1,8}$/,
+      isValid: true,
+    },
+    dist_sup_bec: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{1,30}$/,
+      isValid: true,
+    },
+    transp_sup_bec: {
       regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,20}$/,
       isValid: true,
     },
-    direccion: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,40}$/,
+    pago_alq_bec: {
+      regex: /^(10000(\.0+)?|([1-9]\d{0,3})(\.\d+)?|0(\.\d+)?|\.\d+)?$/,
       isValid: true,
     },
-    nom_pad: {
+    otrasact_sup_bec: {
       regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
       isValid: true,
     },
-    nom_mad: {
+    ///4. Datos de la Familia
+    nom_pad_bec: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,50}$/,
+      isValid: true,
+    },
+    edad_pad_bec: {
+      regex: /^(?:1[01][0-9]|120|[1-9]?\d)(?:\.\d+)?$/,
+      isValid: true,
+    },
+    tel_pad_bec: { regex: /^\d{8,12}$/, isValid: true },
+    ocu_pad_bec: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,20}$/,
+      isValid: true,
+    },
+    ins_pad_bec: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s/#,.&-]{1,50}$/,
+      isValid: true,
+    },
+    act_pad_bec: {
       regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
       isValid: true,
     },
-    facultad: {
+    hor_pad_bec: {
+      regex: /^([0-9]|1[0-9]|2[0-3](?:\.\d+)?)$/,
+      isValid: true,
+    },
+    ing_pad_bec: {
+      regex: /^(10000(\.0+)?|([1-9]\d{0,3})(\.\d+)?|0(\.\d+)?|\.\d+)?$/,
+      isValid: true,
+    },
+    nom_mad_bec: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,50}$/,
+      isValid: true,
+    },
+    edad_mad_bec: {
+      regex: /^(?:1[01][0-9]|120|[1-9]?\d)(?:\.\d+)?$/,
+      isValid: true,
+    },
+    tel_mad_bec: { regex: /^\d{8,12}$/, isValid: true },
+    ocu_mad_bec: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,20}$/,
+      isValid: true,
+    },
+    ins_mad_bec: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s/#,.&-]{1,50}$/,
+      isValid: true,
+    },
+    act_mad_bec: {
       regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
       isValid: true,
     },
-    tipo_inst: {
+    hor_mad_bec: {
+      regex: /^([0-9]|1[0-9]|2[0-3](?:\.\d+)?)$/,
+      isValid: true,
+    },
+    ing_mad_bec: {
+      regex: /^(10000(\.0+)?|([1-9]\d{0,3})(\.\d+)?|0(\.\d+)?|\.\d+)?$/,
+      isValid: true,
+    },
+    vive_padres_bec: {
       regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
       isValid: true,
     },
-    tipo_carr: {
+    cvive_padres_bec: {
       regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
       isValid: true,
     },
-    carr_dep: {
+    solo_bec: {
       regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
       isValid: true,
     },
-    prov_bec: {
+    fam_alq_bec: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,20}$/,
+      isValid: true,
+    },
+    casa_alq_bec: {
+      regex: /^(10000(\.0+)?|([1-9]\d{0,3})(\.\d+)?|0(\.\d+)?|\.\d+)?$/,
+      isValid: true,
+    },
+    quie_ayu_bec: {
       regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
       isValid: true,
     },
-    sem_carr: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{1,8}$/,
+    num_her_bec: {
+      regex: /^(?:1[01][0-9]|50|[1-9]?\d)(?:\.\d+)?$/,
       isValid: true,
     },
-    sem_ing: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{1,8}$/,
+    muj_her_bec: {
+      regex: /^(?:1[01][0-9]|50|[1-9]?\d)(?:\.\d+)?$/,
       isValid: true,
     },
-    sem_ult: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{1,8}$/,
+    var_her_bec: {
+      regex: /^(?:1[01][0-9]|50|[1-9]?\d)(?:\.\d+)?$/,
       isValid: true,
     },
-    anio: { regex: /^\d{4,4}$/, isValid: true },
-    ci_pad: { regex: /^\d{8,12}$/, isValid: true },
-    tel_pad: { regex: /^\d{8,12}$/, isValid: true },
-    ciu_pad: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
-      isValid: true,
-    },
-    prov_pad: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
-      isValid: true,
-    },
-    loc_pad: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
-      isValid: true,
-    },
-    ocu_pad: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
-      isValid: true,
-    },
-    ci_mad: { regex: /^\d{8,12}$/, isValid: true },
-    tel_mad: { regex: /^\d{8,12}$/, isValid: true },
-    ciu_mad: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
-      isValid: true,
-    },
-    prov_mad: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
-      isValid: true,
-    },
-    loc_mad: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
-      isValid: true,
-    },
-    ocu_mad: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
-      isValid: true,
-    },
-    bec_sino: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,2}$/,
-      isValid: true,
-    },
-    tipo_bec: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
-      isValid: true,
-    },
-    lug_bec: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
-      isValid: true,
-    },
-    preg_cinco: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,100}$/,
-      isValid: true,
-    },
-    preg_seis: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,100}$/,
-      isValid: true,
-    },
-    preg_siete: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,100}$/,
-      isValid: true,
-    },
-    preg_ocho: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,100}$/,
-      isValid: true,
-    },
-    preg_nueve: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,100}$/,
-      isValid: true,
-    },
-    preg_diez: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,200}$/,
-      isValid: true,
-    },
-    lugfec_post: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s.,]{1,50}$/,
-      isValid: true,
-    },
+    ///5. Datos de su congregación
   };
 
   const [isValid, setIsValid] = useState({
@@ -246,44 +297,46 @@ function RegComp() {
     prom_sec_bec: true,
     trab_col_bec: true,
     ///3. Proceso de Formación en Educación Superior
-    institucion: true,
-    carrera: true,
-    ciudad: true,
-    direccion: true,
-    nom_pad: true,
-    facultad: true,
-    tipo_inst: true,
-    tipo_carr: true,
-    carr_dep: true,
-    prov_bec: true,
-    sem_carr: true,
-    sem_ing: true,
-    sem_ult: true,
-    reg_bec: true,
-    anio: true,
-    ci_pad: true,
-    tel_pad: true,
-    ciu_pad: true,
-    prov_pad: true,
-    loc_pad: true,
-    ocu_pad: true,
-    nom_mad: true,
-    ci_mad: true,
-    tel_mad: true,
-    ciu_mad: true,
-    prov_mad: true,
-    loc_mad: true,
-    ocu_mad: true,
-    bec_sino: true,
-    tipo_bec: true,
-    lug_bec: true,
-    preg_cinco: true,
-    preg_seis: true,
-    preg_siete: true,
-    preg_ocho: true,
-    preg_nueve: true,
-    preg_diez: true,
-    lugfec_post: true,
+    inst_sup_bec: true,
+    dir_sup_bec: true,
+    pag_sup_bec: true,
+    anio_sup_bec: true,
+    matri_sup_bec: true,
+    carr_sup_bec: true,
+    semanio_sup_bec: true,
+    xq_sup_bec: true,
+    quien_sup_bec: true,
+    dura_sup_bec: true,
+    dist_sup_bec: true,
+    transp_sup_bec: true,
+    pago_alq_bec: true,
+    otrasact_sup_bec: true,
+    ///4. Datos de la Familia
+    nom_pad_bec: true,
+    edad_pad_bec: true,
+    tel_pad_bec: true,
+    ocu_pad_bec: true,
+    ins_pad_bec: true,
+    act_pad_bec: true,
+    hor_pad_bec: true,
+    ing_pad_bec: true,
+    nom_mad_bec: true,
+    edad_mad_bec: true,
+    tel_mad_bec: true,
+    ocu_mad_bec: true,
+    ins_mad_bec: true,
+    act_mad_bec: true,
+    hor_mad_bec: true,
+    ing_mad_bec: true,
+    vive_padres_bec: true,
+    cvive_padres_bec: true,
+    solo_bec: true,
+    fam_alq_bec: true,
+    casa_alq_bec: true,
+    quie_ayu_bec: true,
+    num_her_bec: true,
+    muj_her_bec: true,
+    var_her_bec: true,
   });
 
   const handleChange = (e) => {
@@ -302,7 +355,7 @@ function RegComp() {
         },
       })
       .then((response) => {
-        // // ////console.log(response.data);;
+        // console.log(response.data);
         setData(response.data);
       })
       .catch((error) => {
@@ -666,14 +719,14 @@ function RegComp() {
               <FormGroup>
                 <Label>Institución de Educación Superior:</Label>
                 <Input
-                  name="ciudad"
+                  name="inst_sup_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.ciudad}
+                  value={data.inst_sup_bec}
                 />
-                {!isValid.ciudad && (
+                {!isValid.inst_sup_bec && (
                   <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 20 letras y espacios
+                    El texto debe tener como máximo 50 letras y espacios
                   </span>
                 )}
               </FormGroup>
@@ -682,14 +735,14 @@ function RegComp() {
               <FormGroup>
                 <Label>Dirección de la Institución:</Label>
                 <Input
-                  name="direccion"
+                  name="dir_sup_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.direccion}
+                  value={data.dir_sup_bec}
                 />
-                {!isValid.direccion && (
+                {!isValid.dir_sup_bec && (
                   <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 40 letras y espacios
+                    El texto debe tener como máximo 50 letras y espacios
                   </span>
                 )}
               </FormGroup>
@@ -698,14 +751,16 @@ function RegComp() {
               <FormGroup>
                 <Label>Tipo de Institución:</Label>
                 <Input
-                  name="anio"
-                  type="text"
+                  name="tip_sup_bec"
+                  type="select"
                   onChange={handleChange}
-                  value={data.anio}
-                />
-                {!isValid.anio && (
-                  <span style={{ color: "red" }}>Formato año no válido</span>
-                )}
+                  value={data.tip_sup_bec}
+                >
+                  <option value="">Seleccionar</option>{" "}
+                  {/* Opción por defecto */}
+                  <option value="Público">Público</option>
+                  <option value="Particular">Particular</option>
+                </Input>
               </FormGroup>
             </Col>
           </Row>
@@ -716,13 +771,13 @@ function RegComp() {
                   Si es una Institución Particular, ¿cuánto paga mensualmente?:
                 </Label>
                 <Input
-                  name="sem_carr"
-                  type="text"
+                  name="pag_sup_bec"
+                  type="number"
                   onChange={handleChange}
-                  value={data.sem_carr}
+                  value={data.pag_sup_bec}
                 />
-                {!isValid.sem_carr && (
-                  <span style={{ color: "red" }}>Máximo hasta 8 letras</span>
+                {!isValid.pag_sup_bec && (
+                  <span style={{ color: "red" }}>Formato inválido</span>
                 )}
               </FormGroup>
             </Col>
@@ -730,13 +785,13 @@ function RegComp() {
               <FormGroup>
                 <Label>Año de ingreso a la Institución: :</Label>
                 <Input
-                  name="sem_ing"
-                  type="text"
+                  name="anio_sup_bec"
+                  type="number"
                   onChange={handleChange}
-                  value={data.sem_ing}
+                  value={data.anio_sup_bec}
                 />
-                {!isValid.sem_ing && (
-                  <span style={{ color: "red" }}>Máximo hasta 8 letras</span>
+                {!isValid.anio_sup_bec && (
+                  <span style={{ color: "red" }}>Formato inválido</span>
                 )}
               </FormGroup>
             </Col>
@@ -744,13 +799,15 @@ function RegComp() {
               <FormGroup>
                 <Label>Nº de Matricula:</Label>
                 <Input
-                  name="sem_ult"
-                  type="text"
+                  name="matri_sup_bec"
+                  type="number"
                   onChange={handleChange}
-                  value={data.sem_ult}
+                  value={data.matri_sup_bec}
                 />
-                {!isValid.sem_ult && (
-                  <span style={{ color: "red" }}>Máximo hasta 8 letras</span>
+                {!isValid.matri_sup_bec && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 30 caracteres y espacios
+                  </span>
                 )}
               </FormGroup>
             </Col>
@@ -758,13 +815,15 @@ function RegComp() {
               <FormGroup>
                 <Label>Carrera:</Label>
                 <Input
-                  name="sem_ult"
+                  name="carr_sup_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.sem_ult}
+                  value={data.carr_sup_bec}
                 />
-                {!isValid.sem_ult && (
-                  <span style={{ color: "red" }}>Máximo hasta 8 letras</span>
+                {!isValid.carr_sup_bec && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 30 letras y espacios
+                  </span>
                 )}
               </FormGroup>
             </Col>
@@ -772,13 +831,15 @@ function RegComp() {
               <FormGroup>
                 <Label>Semestre/ año que cursa:</Label>
                 <Input
-                  name="sem_ult"
+                  name="semanio_sup_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.sem_ult}
+                  value={data.semanio_sup_bec}
                 />
-                {!isValid.sem_ult && (
-                  <span style={{ color: "red" }}>Máximo hasta 8 letras</span>
+                {!isValid.semanio_sup_bec && (
+                  <span style={{ color: "red" }}>
+                    Máximo hasta 8 caracteres
+                  </span>
                 )}
               </FormGroup>
             </Col>
@@ -786,7 +847,9 @@ function RegComp() {
           <Row>
             <Col md={3}>
               <FormGroup>
-                <Label>Promedio semestral o anual de tu estudio:</Label>
+                <Label>
+                  Promedio semestral o anual de tu estudio<b>(REVISAR)</b>:
+                </Label>
                 <Table>
                   <thead>
                     <tr>
@@ -1021,13 +1084,15 @@ function RegComp() {
               <FormGroup>
                 <Label>¿Por qué decidio estudiar esa carrera?:</Label>
                 <Input
-                  name="sem_ult"
+                  name="xq_sup_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.sem_ult}
+                  value={data.xq_sup_bec}
                 />
-                {!isValid.sem_ult && (
-                  <span style={{ color: "red" }}>Máximo hasta 8 letras</span>
+                {!isValid.xq_sup_bec && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 30 letras y espacios
+                  </span>
                 )}
               </FormGroup>
             </Col>
@@ -1038,13 +1103,15 @@ function RegComp() {
                   el momento?:
                 </Label>
                 <Input
-                  name="sem_ult"
+                  name="quien_sup_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.sem_ult}
+                  value={data.quien_sup_bec}
                 />
-                {!isValid.sem_ult && (
-                  <span style={{ color: "red" }}>Máximo hasta 8 letras</span>
+                {!isValid.quien_sup_bec && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 30 letras y espacios
+                  </span>
                 )}
               </FormGroup>
             </Col>
@@ -1056,12 +1123,12 @@ function RegComp() {
                   ¿Cuántos semestres o años de estudio es la carrera?:
                 </Label>
                 <Input
-                  name="sem_ult"
+                  name="dura_sup_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.sem_ult}
+                  value={data.dura_sup_bec}
                 />
-                {!isValid.sem_ult && (
+                {!isValid.dura_sup_bec && (
                   <span style={{ color: "red" }}>Máximo hasta 8 letras</span>
                 )}
               </FormGroup>
@@ -1070,27 +1137,32 @@ function RegComp() {
               <FormGroup>
                 <Label>Turno de Estudio:</Label>
                 <Input
-                  name="sem_ult"
-                  type="text"
+                  name="turn_sup_bec"
+                  type="select"
                   onChange={handleChange}
-                  value={data.sem_ult}
-                />
-                {!isValid.sem_ult && (
-                  <span style={{ color: "red" }}>Máximo hasta 8 letras</span>
-                )}
+                  value={data.turn_sup_bec}
+                >
+                  <option value="">Seleccionar</option>{" "}
+                  {/* Opción por defecto */}
+                  <option value="Mañana">Mañana</option>
+                  <option value="Tarde">Tarde</option>
+                  <option value="Tarde">Noche</option>
+                </Input>
               </FormGroup>
             </Col>
             <Col md={4}>
               <FormGroup>
                 <Label>Distancia de casa a la Institución de estudio:</Label>
                 <Input
-                  name="sem_ult"
+                  name="dist_sup_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.sem_ult}
+                  value={data.dist_sup_bec}
                 />
-                {!isValid.sem_ult && (
-                  <span style={{ color: "red" }}>Máximo hasta 8 letras</span>
+                {!isValid.dist_sup_bec && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 30 caracteres y espacios
+                  </span>
                 )}
               </FormGroup>
             </Col>
@@ -1102,13 +1174,15 @@ function RegComp() {
                   ¿Por qué medio se traslada a la Institucion donde estudia?:
                 </Label>
                 <Input
-                  name="sem_ult"
+                  name="transp_sup_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.sem_ult}
+                  value={data.transp_sup_bec}
                 />
-                {!isValid.sem_ult && (
-                  <span style={{ color: "red" }}>Máximo hasta 8 letras</span>
+                {!isValid.transp_sup_bec && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 20 letras y espacios
+                  </span>
                 )}
               </FormGroup>
             </Col>
@@ -1119,13 +1193,13 @@ function RegComp() {
                   paga mensulamente?:
                 </Label>
                 <Input
-                  name="sem_ult"
-                  type="text"
+                  name="pago_alq_bec"
+                  type="number"
                   onChange={handleChange}
-                  value={data.sem_ult}
+                  value={data.pago_alq_bec}
                 />
-                {!isValid.sem_ult && (
-                  <span style={{ color: "red" }}>Máximo hasta 8 letras</span>
+                {!isValid.pago_alq_bec && (
+                  <span style={{ color: "red" }}>Formato inválido</span>
                 )}
               </FormGroup>
             </Col>
@@ -1133,13 +1207,15 @@ function RegComp() {
               <FormGroup>
                 <Label>¿Otras actividades fuera del estudio?:</Label>
                 <Input
-                  name="sem_ult"
+                  name="otrasact_sup_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.sem_ult}
+                  value={data.otrasact_sup_bec}
                 />
-                {!isValid.sem_ult && (
-                  <span style={{ color: "red" }}>Máximo hasta 8 letras</span>
+                {!isValid.otrasact_sup_bec && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 30 letras y espacios
+                  </span>
                 )}
               </FormGroup>
             </Col>
@@ -1151,14 +1227,14 @@ function RegComp() {
               <FormGroup>
                 <Label>Apellidos y Nombre(s) del Padre:</Label>
                 <Input
-                  name="nom_pad"
+                  name="nom_pad_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.nom_pad}
+                  value={data.nom_pad_bec}
                 />
-                {!isValid.nom_pad && (
+                {!isValid.nom_pad_bec && (
                   <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 30 letras y espacios
+                    El texto debe tener como máximo 50 letras y espacios
                   </span>
                 )}
               </FormGroup>
@@ -1167,12 +1243,12 @@ function RegComp() {
               <FormGroup>
                 <Label>Edad:</Label>
                 <Input
-                  name="ci_pad"
-                  type="text"
+                  name="edad_pad_bec"
+                  type="number"
                   onChange={handleChange}
-                  value={data.ci_pad}
+                  value={data.edad_pad_bec}
                 />
-                {!isValid.ci_pad && (
+                {!isValid.edad_pad_bec && (
                   <span style={{ color: "red" }}>Deben ser solo números</span>
                 )}
               </FormGroup>
@@ -1181,12 +1257,12 @@ function RegComp() {
               <FormGroup>
                 <Label>N° de Celular:</Label>
                 <Input
-                  name="tel_pad"
-                  type="text"
+                  name="tel_pad_bec"
+                  type="number"
                   onChange={handleChange}
-                  value={data.tel_pad}
+                  value={data.tel_pad_bec}
                 />
-                {!isValid.tel_pad && (
+                {!isValid.tel_pad_bec && (
                   <span style={{ color: "red" }}>Número celular no válido</span>
                 )}
               </FormGroup>
@@ -1195,12 +1271,12 @@ function RegComp() {
               <FormGroup>
                 <Label>Profesión:</Label>
                 <Input
-                  name="ocu_pad"
+                  name="ocu_pad_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.ocu_pad}
+                  value={data.ocu_pad_bec}
                 />
-                {!isValid.ocu_pad && (
+                {!isValid.ocu_pad_bec && (
                   <span style={{ color: "red" }}>
                     El texto debe tener como máximo 30 letras y espacios
                   </span>
@@ -1211,12 +1287,12 @@ function RegComp() {
               <FormGroup>
                 <Label>Institución de Trabajo:</Label>
                 <Input
-                  name="ciu_pad"
+                  name="ins_pad_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.ciu_pad}
+                  value={data.ins_pad_bec}
                 />
-                {!isValid.ciu_pad && (
+                {!isValid.ins_pad_bec && (
                   <span style={{ color: "red" }}>
                     El texto debe tener como máximo 30 letras y espacios
                   </span>
@@ -1229,12 +1305,12 @@ function RegComp() {
               <FormGroup>
                 <Label>Actividad/es que realiza:</Label>
                 <Input
-                  name="prov_pad"
+                  name="act_pad_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.prov_pad}
+                  value={data.act_pad_bec}
                 />
-                {!isValid.prov_pad && (
+                {!isValid.act_pad_bec && (
                   <span style={{ color: "red" }}>
                     El texto debe tener como máximo 30 letras y espacios
                   </span>
@@ -1245,15 +1321,13 @@ function RegComp() {
               <FormGroup>
                 <Label>¿Cuántas horas al día trabaja?:</Label>
                 <Input
-                  name="loc_pad"
-                  type="text"
+                  name="hor_pad_bec"
+                  type="number"
                   onChange={handleChange}
-                  value={data.loc_pad}
+                  value={data.hor_pad_bec}
                 />
-                {!isValid.loc_pad && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 30 letras y espacios
-                  </span>
+                {!isValid.hor_pad_bec && (
+                  <span style={{ color: "red" }}>Formato no válido</span>
                 )}
               </FormGroup>
             </Col>
@@ -1264,15 +1338,13 @@ function RegComp() {
                   familia?:
                 </Label>
                 <Input
-                  name="prov_pad"
-                  type="text"
+                  name="ing_pad_bec"
+                  type="number"
                   onChange={handleChange}
-                  value={data.prov_pad}
+                  value={data.ing_pad_bec}
                 />
-                {!isValid.prov_pad && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 30 letras y espacios
-                  </span>
+                {!isValid.ing_pad_bec && (
+                  <span style={{ color: "red" }}>Formato no válido</span>
                 )}
               </FormGroup>
             </Col>
@@ -1282,14 +1354,14 @@ function RegComp() {
               <FormGroup>
                 <Label>Apellidos y Nombre(s) de la Madre:</Label>
                 <Input
-                  name="nom_pad"
+                  name="nom_mad_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.nom_pad}
+                  value={data.nom_mad_bec}
                 />
-                {!isValid.nom_pad && (
+                {!isValid.nom_mad_bec && (
                   <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 30 letras y espacios
+                    El texto debe tener como máximo 50 letras y espacios
                   </span>
                 )}
               </FormGroup>
@@ -1298,12 +1370,12 @@ function RegComp() {
               <FormGroup>
                 <Label>Edad:</Label>
                 <Input
-                  name="ci_pad"
-                  type="text"
+                  name="edad_mad_bec"
+                  type="number"
                   onChange={handleChange}
-                  value={data.ci_pad}
+                  value={data.edad_mad_bec}
                 />
-                {!isValid.ci_pad && (
+                {!isValid.edad_mad_bec && (
                   <span style={{ color: "red" }}>Deben ser solo números</span>
                 )}
               </FormGroup>
@@ -1312,12 +1384,12 @@ function RegComp() {
               <FormGroup>
                 <Label>N° de Celular:</Label>
                 <Input
-                  name="tel_pad"
-                  type="text"
+                  name="tel_mad_bec"
+                  type="number"
                   onChange={handleChange}
-                  value={data.tel_pad}
+                  value={data.tel_mad_bec}
                 />
-                {!isValid.tel_pad && (
+                {!isValid.tel_mad_bec && (
                   <span style={{ color: "red" }}>Número celular no válido</span>
                 )}
               </FormGroup>
@@ -1326,12 +1398,12 @@ function RegComp() {
               <FormGroup>
                 <Label>Profesión:</Label>
                 <Input
-                  name="ocu_pad"
+                  name="ocu_mad_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.ocu_pad}
+                  value={data.ocu_mad_bec}
                 />
-                {!isValid.ocu_pad && (
+                {!isValid.ocu_mad_bec && (
                   <span style={{ color: "red" }}>
                     El texto debe tener como máximo 30 letras y espacios
                   </span>
@@ -1342,12 +1414,12 @@ function RegComp() {
               <FormGroup>
                 <Label>Institución de Trabajo:</Label>
                 <Input
-                  name="ciu_pad"
+                  name="ins_mad_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.ciu_pad}
+                  value={data.ins_mad_bec}
                 />
-                {!isValid.ciu_pad && (
+                {!isValid.ins_mad_bec && (
                   <span style={{ color: "red" }}>
                     El texto debe tener como máximo 30 letras y espacios
                   </span>
@@ -1360,12 +1432,12 @@ function RegComp() {
               <FormGroup>
                 <Label>Actividad/es que realiza:</Label>
                 <Input
-                  name="prov_pad"
+                  name="act_mad_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.prov_pad}
+                  value={data.act_mad_bec}
                 />
-                {!isValid.prov_pad && (
+                {!isValid.act_mad_bec && (
                   <span style={{ color: "red" }}>
                     El texto debe tener como máximo 30 letras y espacios
                   </span>
@@ -1376,15 +1448,13 @@ function RegComp() {
               <FormGroup>
                 <Label>¿Cuántas horas al día trabaja?:</Label>
                 <Input
-                  name="loc_pad"
-                  type="text"
+                  name="hor_mad_bec"
+                  type="number"
                   onChange={handleChange}
-                  value={data.loc_pad}
+                  value={data.hor_mad_bec}
                 />
-                {!isValid.loc_pad && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 30 letras y espacios
-                  </span>
+                {!isValid.hor_mad_bec && (
+                  <span style={{ color: "red" }}>Formato no válido</span>
                 )}
               </FormGroup>
             </Col>
@@ -1395,15 +1465,13 @@ function RegComp() {
                   familia?:
                 </Label>
                 <Input
-                  name="prov_pad"
+                  name="ing_mad_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.prov_pad}
+                  value={data.ing_mad_bec}
                 />
-                {!isValid.prov_pad && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 30 letras y espacios
-                  </span>
+                {!isValid.ing_mad_bec && (
+                  <span style={{ color: "red" }}>Formato no válido</span>
                 )}
               </FormGroup>
             </Col>
@@ -1413,12 +1481,12 @@ function RegComp() {
               <FormGroup>
                 <Label>¿Dónde viven actualmente sus padres?:</Label>
                 <Input
-                  name="loc_pad"
+                  name="vive_padres_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.loc_pad}
+                  value={data.vive_padres_bec}
                 />
-                {!isValid.loc_pad && (
+                {!isValid.vive_padres_bec && (
                   <span style={{ color: "red" }}>
                     El texto debe tener como máximo 30 letras y espacios
                   </span>
@@ -1429,12 +1497,12 @@ function RegComp() {
               <FormGroup>
                 <Label>¿Con quién/es vive actualmente usted?:</Label>
                 <Input
-                  name="prov_pad"
+                  name="cvive_padres_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.prov_pad}
+                  value={data.cvive_padres_bec}
                 />
-                {!isValid.prov_pad && (
+                {!isValid.cvive_padres_bec && (
                   <span style={{ color: "red" }}>
                     El texto debe tener como máximo 30 letras y espacios
                   </span>
@@ -1450,12 +1518,12 @@ function RegComp() {
                   condiciones vive usted y por qué?:
                 </Label>
                 <Input
-                  name="loc_pad"
+                  name="solo_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.loc_pad}
+                  value={data.solo_bec}
                 />
-                {!isValid.loc_pad && (
+                {!isValid.solo_bec && (
                   <span style={{ color: "red" }}>
                     El texto debe tener como máximo 30 letras y espacios
                   </span>
@@ -1466,16 +1534,16 @@ function RegComp() {
               <FormGroup>
                 <Label>¿Su familia tiene casa propia?:</Label>
                 <Input
-                  name="loc_pad"
-                  type="text"
+                  name="fam_casa_bec"
+                  type="select"
                   onChange={handleChange}
-                  value={data.loc_pad}
-                />
-                {!isValid.loc_pad && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 30 letras y espacios
-                  </span>
-                )}
+                  value={data.fam_casa_bec}
+                >
+                  <option value="">Seleccionar</option>{" "}
+                  {/* Opción por defecto */}
+                  <option value="Si">Si</option>
+                  <option value="No">No</option>
+                </Input>
               </FormGroup>
             </Col>
           </Row>
@@ -1487,12 +1555,12 @@ function RegComp() {
                   o casa en alquiler?:
                 </Label>
                 <Input
-                  name="prov_pad"
+                  name="fam_alq_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.prov_pad}
+                  value={data.fam_alq_bec}
                 />
-                {!isValid.prov_pad && (
+                {!isValid.fam_alq_bec && (
                   <span style={{ color: "red" }}>
                     El texto debe tener como máximo 30 letras y espacios
                   </span>
@@ -1503,12 +1571,12 @@ function RegComp() {
               <FormGroup>
                 <Label>¿Cuánto paga mensualmente por el cuarto o casa?:</Label>
                 <Input
-                  name="loc_pad"
+                  name="casa_alq_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.loc_pad}
+                  value={data.casa_alq_bec}
                 />
-                {!isValid.loc_pad && (
+                {!isValid.casa_alq_bec && (
                   <span style={{ color: "red" }}>
                     El texto debe tener como máximo 30 letras y espacios
                   </span>
@@ -1524,28 +1592,28 @@ function RegComp() {
                   Quakera para la Educación en Bolivia?:
                 </Label>
                 <Input
-                  name="prov_pad"
-                  type="text"
+                  name="ayu_bec"
+                  type="select"
                   onChange={handleChange}
-                  value={data.prov_pad}
-                />
-                {!isValid.prov_pad && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 30 letras y espacios
-                  </span>
-                )}
+                  value={data.ayu_bec}
+                >
+                  <option value="">Seleccionar</option>{" "}
+                  {/* Opción por defecto */}
+                  <option value="Si">Si</option>
+                  <option value="No">No</option>
+                </Input>
               </FormGroup>
             </Col>
             <Col md={6}>
               <FormGroup>
                 <Label>¿Quién fue o quiénes fueron?:</Label>
                 <Input
-                  name="loc_pad"
+                  name="quie_ayu_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.loc_pad}
+                  value={data.quie_ayu_bec}
                 />
-                {!isValid.loc_pad && (
+                {!isValid.quie_ayu_bec && (
                   <span style={{ color: "red" }}>
                     El texto debe tener como máximo 30 letras y espacios
                   </span>
@@ -1554,182 +1622,281 @@ function RegComp() {
             </Col>
           </Row>
           <Row>
-            <Col md={4}>
+            <Col md={2}>
               <FormGroup>
                 <Label>Nº Total de Hermanos/as:</Label>
                 <Input
-                  name="prov_pad"
-                  type="text"
+                  name="num_her_bec"
+                  type="number"
                   onChange={handleChange}
-                  value={data.prov_pad}
+                  value={data.num_her_bec}
                 />
-                {!isValid.prov_pad && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 30 letras y espacios
-                  </span>
+                {!isValid.num_her_bec && (
+                  <span style={{ color: "red" }}>Formato no válido</span>
                 )}
               </FormGroup>
             </Col>
-            <Col md={4}>
+            <Col md={2}>
               <FormGroup>
                 <Label>Nº Mujeres: :</Label>
                 <Input
-                  name="prov_pad"
-                  type="text"
+                  name="muj_her_bec"
+                  type="number"
                   onChange={handleChange}
-                  value={data.prov_pad}
+                  value={data.muj_her_bec}
                 />
-                {!isValid.prov_pad && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 30 letras y espacios
-                  </span>
+                {!isValid.muj_her_bec && (
+                  <span style={{ color: "red" }}>Formato no válido</span>
                 )}
               </FormGroup>
             </Col>
-            <Col md={4}>
+            <Col md={2}>
               <FormGroup>
                 <Label>Nº Varones:</Label>
                 <Input
-                  name="loc_pad"
-                  type="text"
+                  name="var_her_bec"
+                  type="number"
                   onChange={handleChange}
-                  value={data.loc_pad}
+                  value={data.var_her_bec}
                 />
-                {!isValid.loc_pad && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 30 letras y espacios
-                  </span>
-                )}
-              </FormGroup>
-            </Col>
-          </Row>
-          <Row>
-            <Col md={6}>
-              <FormGroup>
-                <Label>Apellidos y Nombre(s) de los hermanos::</Label>
-                <Input
-                  name="prov_pad"
-                  type="text"
-                  onChange={handleChange}
-                  value={data.prov_pad}
-                />
-                {!isValid.prov_pad && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 30 letras y espacios
-                  </span>
+                {!isValid.var_her_bec && (
+                  <span style={{ color: "red" }}>Formato no válido</span>
                 )}
               </FormGroup>
             </Col>
             <Col md={6}>
               <FormGroup>
-                <Label>Actividad que realiza (especificar):</Label>
-                <Input
-                  name="loc_pad"
-                  type="text"
-                  onChange={handleChange}
-                  value={data.loc_pad}
-                />
-                {!isValid.loc_pad && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 30 letras y espacios
-                  </span>
-                )}
-              </FormGroup>
-            </Col>
-          </Row>
-          <Row>
-            <Col md={6}>
-              <FormGroup>
-                <Input
-                  name="prov_pad"
-                  type="text"
-                  onChange={handleChange}
-                  value={data.prov_pad}
-                />
-                {!isValid.prov_pad && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 30 letras y espacios
-                  </span>
-                )}
-              </FormGroup>
-            </Col>
-            <Col md={6}>
-              <FormGroup>
-                <Input
-                  name="loc_pad"
-                  type="text"
-                  onChange={handleChange}
-                  value={data.loc_pad}
-                />
-                {!isValid.loc_pad && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 30 letras y espacios
-                  </span>
-                )}
-              </FormGroup>
-            </Col>
-          </Row>
-          <Row>
-            <Col md={6}>
-              <FormGroup>
-                <Input
-                  name="prov_pad"
-                  type="text"
-                  onChange={handleChange}
-                  value={data.prov_pad}
-                />
-                {!isValid.prov_pad && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 30 letras y espacios
-                  </span>
-                )}
-              </FormGroup>
-            </Col>
-            <Col md={6}>
-              <FormGroup>
-                <Input
-                  name="loc_pad"
-                  type="text"
-                  onChange={handleChange}
-                  value={data.loc_pad}
-                />
-                {!isValid.loc_pad && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 30 letras y espacios
-                  </span>
-                )}
-              </FormGroup>
-            </Col>
-          </Row>
-          <Row>
-            <Col md={6}>
-              <FormGroup>
-                <Input
-                  name="prov_pad"
-                  type="text"
-                  onChange={handleChange}
-                  value={data.prov_pad}
-                />
-                {!isValid.prov_pad && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 30 letras y espacios
-                  </span>
-                )}
-              </FormGroup>
-            </Col>
-            <Col md={6}>
-              <FormGroup>
-                <Input
-                  name="loc_pad"
-                  type="text"
-                  onChange={handleChange}
-                  value={data.loc_pad}
-                />
-                {!isValid.loc_pad && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 30 letras y espacios
-                  </span>
-                )}
+                <Label>
+                  Promedio semestral o anual de tu estudio<b>(REVISAR)</b>:
+                </Label>
+                <Table>
+                  <thead>
+                    <tr>
+                      <th>Semestre</th>
+                      <th>Promedio</th>
+                      <th>Año</th>
+                      <th>Promedio</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <Input
+                          name="sem_ult"
+                          type="text"
+                          onChange={handleChange}
+                          value={data.sem_ult}
+                        />
+                        {!isValid.sem_ult && (
+                          <span style={{ color: "red" }}>
+                            Máximo hasta 8 letras
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <Input
+                          name="sem_ult"
+                          type="text"
+                          onChange={handleChange}
+                          value={data.sem_ult}
+                        />
+                        {!isValid.sem_ult && (
+                          <span style={{ color: "red" }}>
+                            Máximo hasta 8 letras
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <Input
+                          name="sem_ult"
+                          type="text"
+                          onChange={handleChange}
+                          value={data.sem_ult}
+                        />
+                        {!isValid.sem_ult && (
+                          <span style={{ color: "red" }}>
+                            Máximo hasta 8 letras
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <Input
+                          name="sem_ult"
+                          type="text"
+                          onChange={handleChange}
+                          value={data.sem_ult}
+                        />
+                        {!isValid.sem_ult && (
+                          <span style={{ color: "red" }}>
+                            Máximo hasta 8 letras
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <Input
+                          name="sem_ult"
+                          type="text"
+                          onChange={handleChange}
+                          value={data.sem_ult}
+                        />
+                        {!isValid.sem_ult && (
+                          <span style={{ color: "red" }}>
+                            Máximo hasta 8 letras
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <Input
+                          name="sem_ult"
+                          type="text"
+                          onChange={handleChange}
+                          value={data.sem_ult}
+                        />
+                        {!isValid.sem_ult && (
+                          <span style={{ color: "red" }}>
+                            Máximo hasta 8 letras
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <Input
+                          name="sem_ult"
+                          type="text"
+                          onChange={handleChange}
+                          value={data.sem_ult}
+                        />
+                        {!isValid.sem_ult && (
+                          <span style={{ color: "red" }}>
+                            Máximo hasta 8 letras
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <Input
+                          name="sem_ult"
+                          type="text"
+                          onChange={handleChange}
+                          value={data.sem_ult}
+                        />
+                        {!isValid.sem_ult && (
+                          <span style={{ color: "red" }}>
+                            Máximo hasta 8 letras
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <Input
+                          name="sem_ult"
+                          type="text"
+                          onChange={handleChange}
+                          value={data.sem_ult}
+                        />
+                        {!isValid.sem_ult && (
+                          <span style={{ color: "red" }}>
+                            Máximo hasta 8 letras
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <Input
+                          name="sem_ult"
+                          type="text"
+                          onChange={handleChange}
+                          value={data.sem_ult}
+                        />
+                        {!isValid.sem_ult && (
+                          <span style={{ color: "red" }}>
+                            Máximo hasta 8 letras
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <Input
+                          name="sem_ult"
+                          type="text"
+                          onChange={handleChange}
+                          value={data.sem_ult}
+                        />
+                        {!isValid.sem_ult && (
+                          <span style={{ color: "red" }}>
+                            Máximo hasta 8 letras
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <Input
+                          name="sem_ult"
+                          type="text"
+                          onChange={handleChange}
+                          value={data.sem_ult}
+                        />
+                        {!isValid.sem_ult && (
+                          <span style={{ color: "red" }}>
+                            Máximo hasta 8 letras
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <Input
+                          name="sem_ult"
+                          type="text"
+                          onChange={handleChange}
+                          value={data.sem_ult}
+                        />
+                        {!isValid.sem_ult && (
+                          <span style={{ color: "red" }}>
+                            Máximo hasta 8 letras
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <Input
+                          name="sem_ult"
+                          type="text"
+                          onChange={handleChange}
+                          value={data.sem_ult}
+                        />
+                        {!isValid.sem_ult && (
+                          <span style={{ color: "red" }}>
+                            Máximo hasta 8 letras
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <Input
+                          name="sem_ult"
+                          type="text"
+                          onChange={handleChange}
+                          value={data.sem_ult}
+                        />
+                        {!isValid.sem_ult && (
+                          <span style={{ color: "red" }}>
+                            Máximo hasta 8 letras
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <Input
+                          name="sem_ult"
+                          type="text"
+                          onChange={handleChange}
+                          value={data.sem_ult}
+                        />
+                        {!isValid.sem_ult && (
+                          <span style={{ color: "red" }}>
+                            Máximo hasta 8 letras
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  </tbody>
+                </Table>
               </FormGroup>
             </Col>
           </Row>
@@ -1807,35 +1974,46 @@ function RegComp() {
               !isValid.prom_sec_bec ||
               !isValid.trab_col_bec ||
               ///3. Proceso de Formación en Educación Superior
-              !isValid.sem_ult ||
-              !isValid.reg_bec ||
-              !isValid.ciudad ||
-              !isValid.direccion ||
-              !isValid.anio ||
-              !isValid.nom_pad ||
-              !isValid.ci_pad ||
-              !isValid.tel_pad ||
-              !isValid.ciu_pad ||
-              !isValid.prov_pad ||
-              !isValid.loc_pad ||
-              !isValid.ocu_pad ||
-              !isValid.nom_mad ||
-              !isValid.ci_mad ||
-              !isValid.tel_mad ||
-              !isValid.ciu_mad ||
-              !isValid.prov_mad ||
-              !isValid.loc_mad ||
-              !isValid.ocu_mad ||
-              !isValid.bec_sino ||
-              !isValid.tipo_bec ||
-              !isValid.lug_bec ||
-              !isValid.preg_cinco ||
-              !isValid.preg_seis ||
-              !isValid.preg_siete ||
-              !isValid.preg_ocho ||
-              !isValid.preg_nueve ||
-              !isValid.preg_diez ||
-              !isValid.lugfec_post
+              !isValid.inst_sup_bec ||
+              !isValid.dir_sup_bec ||
+              !isValid.pag_sup_bec ||
+              !isValid.anio_sup_bec ||
+              !isValid.matri_sup_bec ||
+              !isValid.carr_sup_bec ||
+              !isValid.semanio_sup_bec ||
+              !isValid.xq_sup_bec ||
+              !isValid.quien_sup_bec ||
+              !isValid.dura_sup_bec ||
+              !isValid.dist_sup_bec ||
+              !isValid.transp_sup_bec ||
+              !isValid.pago_alq_bec ||
+              !isValid.otrasact_sup_bec ||
+              ///4. Datos de la Familia
+              !isValid.nom_pad_bec ||
+              !isValid.edad_pad_bec ||
+              !isValid.tel_pad_bec ||
+              !isValid.ocu_pad_bec ||
+              !isValid.ins_pad_bec ||
+              !isValid.act_pad_bec ||
+              !isValid.hor_pad_bec ||
+              !isValid.ing_pad_bec ||
+              !isValid.nom_mad_bec ||
+              !isValid.edad_mad_bec ||
+              !isValid.tel_mad_bec ||
+              !isValid.ocu_mad_bec ||
+              !isValid.ins_mad_bec ||
+              !isValid.act_mad_bec ||
+              !isValid.hor_mad_bec ||
+              !isValid.ing_mad_bec ||
+              !isValid.vive_padres_bec ||
+              !isValid.cvive_padres_bec ||
+              !isValid.solo_bec ||
+              !isValid.fam_alq_bec ||
+              !isValid.casa_alq_bec ||
+              !isValid.quie_ayu_bec ||
+              !isValid.num_her_bec ||
+              !isValid.muj_her_bec ||
+              !isValid.var_her_bec
             }
           >
             Modificar
