@@ -3,7 +3,7 @@ import { Button } from "reactstrap";
 import ListUser from "./Pages/Admin/Crud";
 import Administrador from "./Pages/Admin/dashboard";
 import ListUserAdm from "./Pages/Admin/Crud-Adm";
-import ListUserPat from "./Pages/Admin/Crud-Pat";
+import ListUserGrad from "./Pages/Admin/Crud-Grad";
 import ListUserPost from "./Pages/Admin/Crud-Post";
 import Informe2 from "./Pages/Admin/informe2";
 import CargaDocA from "./Pages/Admin/CargaDocA";
@@ -94,8 +94,8 @@ function App() {
               element={<Protected Component={ListUserAdm} />}
             />
             <Route
-              path="usuarios-pat"
-              element={<Protected Component={ListUserPat} />}
+              path="usuarios-grad"
+              element={<Protected Component={ListUserGrad} />}
             />
             <Route
               path="postulantes"

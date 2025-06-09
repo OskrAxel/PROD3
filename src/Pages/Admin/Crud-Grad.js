@@ -19,7 +19,7 @@ import axios from "axios";
 import "../Bec/bec.scss";
 import Swal from "sweetalert2";
 
-function ListUserPat() {
+function ListUserGrad() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [modalInsertar, setModalInsertar] = useState(false);
@@ -405,7 +405,7 @@ function ListUserPat() {
     <div id="main_content">
       <div className="tra">
         <div className="tra title-form">
-          <h2 className>Listado Patrocinadores</h2>
+          <h2 className>Listado Becarios Graduados</h2>
         </div>
         <div className="frm">
           <Button
@@ -824,4 +824,4 @@ function ListUserPat() {
   );
 }
 
-export default ListUserPat;
+export default ListUserGrad;

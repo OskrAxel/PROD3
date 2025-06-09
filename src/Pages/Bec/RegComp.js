@@ -24,6 +24,7 @@ function RegComp() {
     nombre: "",
     apellido: "",
     id_bec: "",
+    anio_ing_bqef: "",
     ci_bec: "",
     exp_ci_bec: "",
     fec_nac_bec: "",
@@ -105,6 +106,7 @@ function RegComp() {
       regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,20}$/,
       isValid: true,
     },
+    anio_ing_bqef: { regex: /^\d{4,4}$/, isValid: true },
     ci_bec: { regex: /^\d{8,12}$/, isValid: true },
     exp_ci_bec: {
       regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,20}$/,
@@ -325,6 +327,7 @@ function RegComp() {
     ///1. Información Datos Personales
     nombre: true,
     apellido: true,
+    anio_ing_bqef: true,
     ci_bec: true,
     exp_ci_bec: true,
     edad_bec: true,
@@ -421,6 +424,7 @@ function RegComp() {
     var f = new FormData();
     f.append("nombre", data.nombre);
     f.append("apellido", data.apellido);
+    f.append("anio_ing_bqef", data.anio_ing_bqef);
     f.append("ci_bec", data.ci_bec);
     f.append("exp_ci_bec", data.exp_ci_bec);
     f.append("fec_nac_bec", data.fec_nac_bec);
@@ -711,7 +715,7 @@ function RegComp() {
                 )}
               </FormGroup>
             </Col>
-            <Col md={8}>
+            <Col md={6}>
               <FormGroup>
                 <Label>Dirección Actual:</Label>
                 <Input
@@ -724,6 +728,21 @@ function RegComp() {
                   <span style={{ color: "red" }}>
                     El texto debe tener como máximo 50 letras y espacios
                   </span>
+                )}
+              </FormGroup>
+            </Col>
+            <Col md={2}>
+              <FormGroup>
+                <Label>Año Ingreso BQEF:</Label>
+                <Input
+                  disabled
+                  name="anio_ing_bqef"
+                  type="number"
+                  onChange={handleChange}
+                  value={data.anio_ing_bqef}
+                />
+                {!isValid.anio_ing_bqef && (
+                  <span style={{ color: "red" }}>Formato no válido</span>
                 )}
               </FormGroup>
             </Col>
@@ -2147,6 +2166,7 @@ function RegComp() {
               ///1. Información Datos Personales
               !isValid.nombre ||
               !isValid.apellido ||
+              !isValid.anio_ing_bqef ||
               !isValid.ci_bec ||
               !isValid.exp_ci_bec ||
               !isValid.edad_bec ||

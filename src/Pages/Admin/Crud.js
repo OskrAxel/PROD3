@@ -34,21 +34,78 @@ function ListUser() {
   const [modalOpen, setModalOpen] = useState(false);
   const [usuarioSeleccionado, setUsuarioSeleccionado] = useState({
     id: "",
-    id_bec: "",
-    estado: "",
     nombre: "",
     apellido: "",
-    email: "",
+    id_bec: "",
     anio_ing_bqef: "",
-    contrasena_lit: "",
+    ci_bec: "",
+    exp_ci_bec: "",
+    fec_nac_bec: "",
+    edad_bec: "",
+    nacio_bec: "",
+    serv_mil_bec: "",
     celular: "",
-    carr_sup_bec: "",
-    inst_sup_bec: "",
-    ciu_sup_bec: "",
+    email: "",
     dir_bec: "",
-    nom_pad_bec: "",
-    nom_mad_bec: "",
+    estado: "",
+    contrasena_lit: "",
+    inst_bec: "",
+    tip_inst_bec: "",
+    anio_grad_bec: "",
+    prom_sec_bec: "",
+    trab_col_bec: "",
+    inst_sup_bec: "",
+    dir_sup_bec: "",
+    ciu_sup_bec: "",
+    tip_sup_bec: "",
+    pag_sup_bec: "",
     anio_sup_bec: "",
+    matri_sup_bec: "",
+    carr_sup_bec: "",
+    semanio_sup_bec: "",
+    xq_sup_bec: "",
+    quien_sup_bec: "",
+    dura_sup_bec: "",
+    turn_sup_bec: "",
+    dist_sup_bec: "",
+    transp_sup_bec: "",
+    pago_alq_bec: "",
+    otrasact_sup_bec: "",
+    nom_pad_bec: "",
+    edad_pad_bec: "",
+    tel_pad_bec: "",
+    ocu_pad_bec: "",
+    ins_pad_bec: "",
+    act_pad_bec: "",
+    hor_pad_bec: "",
+    ing_pad_bec: "",
+    nom_mad_bec: "",
+    edad_mad_bec: "",
+    tel_mad_bec: "",
+    ocu_mad_bec: "",
+    ins_mad_bec: "",
+    act_mad_bec: "",
+    hor_mad_bec: "",
+    ing_mad_bec: "",
+    vive_padres_bec: "",
+    cvive_padres_bec: "",
+    solo_bec: "",
+    fam_casa_bec: "",
+    fam_alq_bec: "",
+    casa_alq_bec: "",
+    ayu_bec: "",
+    quie_ayu_bec: "",
+    num_her_bec: "",
+    muj_her_bec: "",
+    var_her_bec: "",
+    igle_nac_bec: "",
+    jmen_bec: "",
+    cdep_bec: "",
+    dat_pas_bec: "",
+    cel_pas_bec: "",
+    cong_fam_bec: "",
+    dsd_cong_bec: "",
+    part_igle_bec: "",
     dias_a1: "",
     dias_b1: "",
     dias_c1: "",
@@ -185,7 +242,7 @@ function ListUser() {
       setData(res.data);
       setTablaUsuarios(res.data);
     } catch (error) {
-      console.error(error);
+      console.error(error.data);
       setError("Error al cargar los datos");
     } finally {
       setLoading(false);
@@ -700,6 +757,7 @@ function ListUser() {
     const url = URL.createObjectURL(pdfBlob);
     window.open(url, "_blank");
   };
+
   // Determina la fuente de la imagen
   const imageUrl = usuarioSeleccionado.foto
     ? `data:image/png;base64,${usuarioSeleccionado.foto}` // Si hay datos en usuarioSeleccionado.foto, úsalos como Base64
@@ -715,62 +773,6 @@ function ListUser() {
     }
     const minY = 45;
     return Math.max(currentY, minY);
-  }
-
-  // Función para agregar preguntas y respuestas en formato texto simple
-  function addQuestionsAndAnswers(doc, startY, questions) {
-    const lineHeight = 8; // altura de cada línea
-    const maxWidth = 180; // ancho máximo en mm para ajustar el texto (ajusta si es necesario)
-    let currentY = startY;
-
-    questions.forEach((item) => {
-      // Asegúrate de que los textos sean cadenas
-      const questionText = String(item.pregunta || "");
-      const answerText = String(item.respuesta || "");
-
-      // Split question y answer en varias líneas si son muy largos
-      const questionLines = doc.splitTextToSize(questionText, maxWidth);
-      const answerLines = doc.splitTextToSize(answerText, maxWidth);
-
-      // Calcula altura total que ocuparán esas líneas
-      const totalQuestionHeight = questionLines.length * lineHeight;
-      const totalAnswerHeight = answerLines.length * lineHeight;
-
-      // Verifica si hay espacio en la página, si no, añade página
-      if (
-        currentY + totalQuestionHeight + totalAnswerHeight + 4 >
-        doc.internal.pageSize.getHeight() - 10
-      ) {
-        doc.addPage();
-        currentY = 20;
-      }
-
-      // Escribir la pregunta en negrita (puedes poner en bold solo la palabra "Pregunta:" si quieres)
-      doc.setFontSize(10);
-      doc.setFont("Helvetica", "bold");
-      questionLines.forEach((line, index) => {
-        if (index === 0) {
-          // Primera línea en negrita
-          doc.text(line, 10, currentY);
-        } else {
-          // Líneas siguientes en normal o en el mismo estilo
-          doc.setFont("Helvetica", "bold");
-          doc.text(line, 10, currentY);
-        }
-        currentY += lineHeight;
-      });
-
-      // Escribir la respuesta en normal
-      doc.setFontSize(10);
-      doc.setFont("Helvetica", "normal");
-      answerLines.forEach((line) => {
-        doc.text(line, 10, currentY);
-        currentY += lineHeight;
-      });
-
-      // Añadir un espacio después de cada par
-      currentY += 4;
-    });
   }
 
   // ==========================
@@ -912,21 +914,73 @@ function ListUser() {
 
     // Datos de ejemplo - ajusta según tus datos
     const {
-      id_bec,
-      estado,
       nombre,
       apellido,
-      email,
-      anio_ing_bqef,
-      contrasena_lit,
+      ci_bec,
+      exp_ci_bec,
+      fec_nac_bec,
+      edad_bec,
+      nacio_bec,
+      serv_mil_bec,
       celular,
-      carr_sup_bec,
-      inst_sup_bec,
-      ciu_sup_bec,
+      email,
       dir_bec,
-      nom_pad_bec,
-      nom_mad_bec,
+      inst_bec,
+      tip_inst_bec,
+      anio_grad_bec,
+      prom_sec_bec,
+      trab_col_bec,
+      inst_sup_bec,
+      dir_sup_bec,
+      tip_sup_bec,
+      pag_sup_bec,
       anio_sup_bec,
+      matri_sup_bec,
+      carr_sup_bec,
+      semanio_sup_bec,
+      xq_sup_bec,
+      quien_sup_bec,
+      dura_sup_bec,
+      turn_sup_bec,
+      dist_sup_bec,
+      transp_sup_bec,
+      pago_alq_bec,
+      otrasact_sup_bec,
+      nom_pad_bec,
+      edad_pad_bec,
+      tel_pad_bec,
+      ocu_pad_bec,
+      ins_pad_bec,
+      act_pad_bec,
+      hor_pad_bec,
+      ing_pad_bec,
+      nom_mad_bec,
+      edad_mad_bec,
+      tel_mad_bec,
+      ocu_mad_bec,
+      ins_mad_bec,
+      act_mad_bec,
+      hor_mad_bec,
+      ing_mad_bec,
+      vive_padres_bec,
+      cvive_padres_bec,
+      solo_bec,
+      fam_casa_bec,
+      fam_alq_bec,
+      casa_alq_bec,
+      ayu_bec,
+      quie_ayu_bec,
+      num_her_bec,
+      muj_her_bec,
+      var_her_bec,
+      igle_nac_bec,
+      jmen_bec,
+      cdep_bec,
+      dat_pas_bec,
+      cel_pas_bec,
+      cong_fam_bec,
+      dsd_cong_bec,
+      part_igle_bec,
     } = usuario;
 
     const datosPersonales = [
@@ -936,166 +990,369 @@ function ListUser() {
         info3: "Nombre(s):",
         info4: `${nombre}`,
       },
-      { campo: "CI:", valor: "", info3: "", info4: "" },
+      { campo: "CI:", valor: ci_bec, info3: "Espedido:", info4: exp_ci_bec },
+      {
+        campo: "Fecha Nacimiento:",
+        valor: fec_nac_bec,
+        info3: "Edad:",
+        info4: edad_bec,
+      },
+      {
+        campo: "Nacionalidad:",
+        valor: nacio_bec,
+        info3: "Año Serv. Militar:",
+        info4: serv_mil_bec,
+      },
+      { campo: "Celular:", valor: celular, info3: "Email:", info4: email },
+      { campo: "Dirección:", valor: dir_bec, info3: "", info4: "" },
     ];
 
     const datosCentroEstudios = [
       {
-        campo: "N° Registro Estudiante:",
-        valor: "",
-        info3: "Centro de Estudio:",
-        info4: inst_sup_bec,
+        campo: "Institución Educativa:",
+        valor: inst_bec,
+        info3: "Tipo Institución:",
+        info4: tip_inst_bec,
       },
       {
-        campo: "Facultad:",
-        valor: "",
-        info3: "Carrera:",
-        info4: carr_sup_bec,
+        campo: "¿En qué año te graduaste del colegio?:",
+        valor: anio_grad_bec,
+        info3:
+          "¿Cuál es el promedio de calificaciones que obtuviste en 6to. de secudaria?:",
+        info4: prom_sec_bec,
       },
       {
-        campo: "Tipo de centro:",
-        valor: "",
-        info3: "Tipo de carrera:",
-        info4: "",
-      },
-      {
-        campo: "Departamento:",
-        valor: ciu_sup_bec,
-        info3: "Provincia:",
-        info4: "",
-      },
-      {
-        campo: "Localidad:",
-        valor: "",
-        info3: "Dirección (Zona/Calle/N°):",
-        info4: dir_bec,
-      },
-      {
-        campo: "Semestres de la carrera:",
-        valor: "",
-        info3: "Semestre ingreso:",
-        info4: "",
-      },
-      {
-        campo: "Último semestre vencido:",
-        valor: "",
+        campo: "Despues de graduarte de colegio, ¿qué actividades realizaste?:",
+        valor: trab_col_bec,
         info3: "",
         info4: "",
       },
     ];
 
-    const datosPadres = [
+    const datosEstudioSuperior = [
       {
-        campo: "Apellido(s) y nombre(s) del padre:",
+        campo: "Institución Educación Superior:",
+        valor: inst_sup_bec,
+        info3: "Dirección:",
+        info4: dir_sup_bec,
+      },
+      {
+        campo: "Tipo Institución:",
+        valor: tip_sup_bec,
+        info3: "Mensualidad:",
+        info4: pag_sup_bec,
+      },
+      {
+        campo: "Año Ingreso a la Institución:",
+        valor: anio_sup_bec,
+        info3: "N° Matrícula:",
+        info4: matri_sup_bec,
+      },
+      {
+        campo: "Carrera:",
+        valor: carr_sup_bec,
+        info3: "Semestre/Año que cursa",
+        info4: semanio_sup_bec,
+      },
+      {
+        campo: "¿Por qué decidio estudiar esa carrera?:",
+        valor: xq_sup_bec,
+        info3:
+          "¿Quién/es o cómo han sido cubierto sus gastos de estudio hasta el momento?:",
+        info4: quien_sup_bec,
+      },
+      {
+        campo: "¿Cuántos semestres o años de estudio es la carrera?:",
+        valor: dura_sup_bec,
+        info3: "Turno de Estudio:",
+        info4: turn_sup_bec,
+      },
+      {
+        campo: "Distancia de casa a la Institución de estudio:",
+        valor: dist_sup_bec,
+        info3: "¿Por qué medio se traslada a la Institucion donde estudia?:",
+        info4: transp_sup_bec,
+      },
+      {
+        campo:
+          "Si tiene un cuarto alquilado a causa de su estudio, ¿cuánto paga mensulamente?:",
+        valor: pago_alq_bec,
+        info3: "¿Qué otras actividades realizas fuera de tu estudio?(detallar)",
+        info4: otrasact_sup_bec,
+      },
+    ];
+
+    const datosFamilia = [
+      {
+        campo: "Apellido(s) y Nombre(s) del Padre:",
         valor: nom_pad_bec,
-        info3: "CI:",
-        info4: "",
+        info3: "Edad:",
+        info4: edad_pad_bec,
       },
       {
-        campo: "Teléfono/Celular:",
-        valor: "",
-        info3: "Ciudad proced.:",
-        info4: "",
+        campo: "Celular:",
+        valor: tel_pad_bec,
+        info3: "Profesión:",
+        info4: ocu_pad_bec,
       },
       {
-        campo: "Provincia:",
-        valor: "",
-        info3: "Localidad:",
-        info4: "",
+        campo: "institución de Trabajo:",
+        valor: ins_pad_bec,
+        info3: "Actividad/es que realiza:",
+        info4: act_pad_bec,
       },
       {
-        campo: "Ocupación actual(explique brevemente):",
-        valor: "",
-        info3: "",
-        info4: "",
+        campo: "¿Cuántas horas al día trabaja?:",
+        valor: hor_pad_bec,
+        info3:
+          "¿Con cuánto de ingreso económico mensual sostiene a la familia?:",
+        info4: ing_pad_bec,
       },
       {
-        campo: "Apellido(s) y nombre(s) de la madre:",
+        campo: "Apellido(s) y Nombre(s) del Madre:",
         valor: nom_mad_bec,
-        info3: "CI:",
+        info3: "Edad:",
+        info4: edad_mad_bec,
+      },
+      {
+        campo: "Celular:",
+        valor: tel_mad_bec,
+        info3: "Profesión:",
+        info4: ocu_mad_bec,
+      },
+      {
+        campo: "institución de Trabajo:",
+        valor: ins_mad_bec,
+        info3: "Actividad/es que realiza:",
+        info4: act_mad_bec,
+      },
+      {
+        campo: "¿Cuántas horas al día trabaja?:",
+        valor: hor_mad_bec,
+        info3:
+          "¿Con cuánto de ingreso económico mensual sostiene a la familia?:",
+        info4: ing_mad_bec,
+      },
+      {
+        campo: "¿Dónde viven actualmente sus padres?:",
+        valor: vive_padres_bec,
+        info3: "¿Con quién/es vive actualmente usted?:",
+        info4: cvive_padres_bec,
+      },
+      {
+        campo:
+          "Y si vive solo/a, lejos de su familia describa, ¿en qué condiciones vive usted y por qué?:",
+        valor: solo_bec,
+        info3: "¿Su familia tiene casa propia?:",
+        info4: fam_casa_bec,
+      },
+      {
+        campo:
+          "Si la respuesta es NO:¿Su familia y usted viven en un cuarto o casa en alquiler?:",
+        valor: fam_alq_bec,
+        info3: "¿Cuánto paga mensualmente por el cuarto o casa?:",
+        info4: casa_alq_bec,
+      },
+      {
+        campo:
+          "¿Alguien de su familia recibió la ayuda de la Fundación Quakera para la Educación en Bolivia?:",
+        valor: ayu_bec,
+        info3: "¿Quién fue o quiénes fueron?:",
+        info4: quie_ayu_bec,
+      },
+      {
+        campo: "Nº Total de Hermanos/as:",
+        valor: num_her_bec,
+        info3: "Nº Mujeres:",
+        info4: muj_her_bec,
+      },
+      {
+        campo: "Nº Varones:",
+        valor: var_her_bec,
+        info3: "",
         info4: "",
       },
       {
-        campo: "Teléfono/Celular:",
-        valor: "",
-        info3: "Ciudad proced.:",
-        info4: "",
+        campo: "Apellidos y Nombre(s) de los hermanos:",
+        valor: "1. ",
+        info3: "Actividad que realiza (especificar):",
+        info4: "1. ",
       },
       {
-        campo: "Provincia:",
-        valor: "",
-        info3: "Localidad:",
-        info4: "",
+        campo: "",
+        valor: "2. ",
+        info3: "",
+        info4: "2. ",
       },
       {
-        campo: "Ocupación actual(explique brevemente):",
-        valor: "",
+        campo: "",
+        valor: "3. ",
+        info3: "",
+        info4: "3. ",
+      },
+      {
+        campo: "",
+        valor: "4. ",
+        info3: "",
+        info4: "4. ",
+      },
+    ];
+    const datosCongre = [
+      {
+        campo: "Iglesia Nacional:",
+        valor: igle_nac_bec,
+        info3: "Junta Mensual:",
+        info4: jmen_bec,
+      },
+      {
+        campo: "Congregación Dependiente:",
+        valor: cdep_bec,
+        info3: "Apellidos y nombre(s) del Pastor:",
+        info4: dat_pas_bec,
+      },
+      {
+        campo: "Celular:",
+        valor: cel_pas_bec,
+        info3: "Apellidos y nombre(s) del Pastor:",
+        info4: dat_pas_bec,
+      },
+      {
+        campo: "¿Con quiénes de su familia se congrega?:",
+        valor: cong_fam_bec,
+        info3: "¿Desde cuándo se congrega y por qué?:",
+        info4: dsd_cong_bec,
+      },
+      {
+        campo: "Describa su participación actual en la Iglesia:",
+        valor: part_igle_bec,
         info3: "",
         info4: "",
       },
     ];
-
-    const datosBeca = [
-      {
-        campo: "Si/No:",
-        valor: "",
-        info3: "Tipo de beca:",
-        info4: "",
-      },
-      { campo: "Lugar:", valor: "", info3: "", info4: "" },
-    ];
-
     // ==============================
     // Agregar secciones en orden
     // ==============================
-    addSection(" 1.- Datos Personales", datosPersonales);
-    addSection(" 2.- Datos Centro de Estudios", datosCentroEstudios);
-    addSection(" 3.- Datos Padres", datosPadres);
-    addSection(" 4.- Obtuvo Alguna Beca Anteriormente", datosBeca);
+    addSection(" I. INFORMACION DE DATOS PERSONALES:", datosPersonales);
+    addSection(" II. FORMACION PRIMARIA Y SECUNDARIA", datosCentroEstudios);
+    addSection(
+      " III. PROCESO DE FORMACION EN EDUCACION SUPERIOR",
+      datosEstudioSuperior
+    );
+    addSection(" IV. DATOS DE LA FAMILIA", datosFamilia);
+    addSection(" V. DATOS DE SU CONGREGACION", datosCongre);
 
     // Puedes seguir agregando más secciones aquí
 
-    // --- Aquí agregamos las preguntas y respuestas ---
-    const startY = ensureSpace(doc, 20); // calcular donde empezar después de la última sección
-    const preguntasRespuestas = [
-      {
-        pregunta:
-          "5.- ¿Por qué solicita usted la Beca a la Fundación Quakera para la Educación en Bolivia? (Detallar)",
-        respuesta: "R: " + "",
-      },
-      {
-        pregunta: "6.- ¿Quién cubre sus gastos de estudio, actualmente?",
-        respuesta: "R: " + "",
-      },
-      {
-        pregunta:
-          "7.- ¿Cuáles son tus gastos específicos que tú no puedes cubrir en tu estudio?",
-        respuesta: "R: " + "",
-      },
-      {
-        pregunta:
-          "8.- ¿Cuál es tu presupuesto mensual de gastos en tu estudio? Detallar los gastos",
-        respuesta: "R: " + "",
-      },
-      {
-        pregunta:
-          "9.- ¿Cuáles serían sus obligaciones en caso de ser aceptado como Becario/a de esta Institución?",
-        respuesta: "R: " + "",
-      },
-      {
-        pregunta:
-          "10.-  En Bolivian Quaker Education BQE-Bo, sostenido mediante sus valores, creemos que todos podemos apoyar al prójimo para ayudar a otros que también necesitan vivir bien. Se usted recibe ayuda de esta Institución. ¿Qué piensas hacer cuando ya seas profesional y estés trabajando para ayudar a otros necesitados, a cambio de la ayuda que podías recibir de BQE-Bo?",
-        respuesta: "R: " + "",
-      },
-      {
-        pregunta: "Lugar y fecha de postulación:",
-        respuesta: "" + ", " + "",
-      },
-      // Agrega más preguntas si quieres
-    ];
+    const pageHeight = doc.internal.pageSize.getHeight();
+    // ==============================
+    // Posición inicial para contenido
+    // ==============================
+    const marginLeft = 10;
+    const availableHeight = pageHeight - 20; // margen inferior para pie de página
 
-    addQuestionsAndAnswers(doc, startY, preguntasRespuestas);
+    // Función auxiliar para validar materias
+    const isValidMateria = (materia) => {
+      return (
+        materia &&
+        typeof materia === "string" &&
+        materia.toLowerCase() !== "null"
+      );
+    };
 
+    // Función para construir la lista de horarios
+    const construirHorario = (usuario) => {
+      const horarios = [];
+      const dias = [
+        { dia: usuario.dias_a1, hora: usuario.hor_a1, mat: usuario.mat_a1 },
+        { dia: usuario.dias_b1, hora: usuario.hor_b1, mat: usuario.mat_b1 },
+        { dia: usuario.dias_c1, hora: usuario.hor_c1, mat: usuario.mat_c1 },
+        { dia: usuario.dias_d1, hora: usuario.hor_d1, mat: usuario.mat_d1 },
+        { dia: usuario.dias_e1, hora: usuario.hor_e1, mat: usuario.mat_e1 },
+        { dia: usuario.dias_f1, hora: usuario.hor_f1, mat: usuario.mat_f1 },
+        { dia: usuario.dias_g1, hora: usuario.hor_g1, mat: usuario.mat_g1 },
+        // Añade más si tienes más días
+      ];
+
+      dias.forEach(({ dia, hora, mat }) => {
+        if (isValidMateria(mat)) {
+          horarios.push({ dia, hora, materia: mat });
+        }
+      });
+      return horarios;
+    };
+
+    // Función para agregar una sección con título y tabla
+    const agregarSeccionHorario = (usuario) => {
+      // Estimación simple de altura: ajusta si es necesario
+      const estimatedHeight =
+        20 +
+        (usuario.horario_semestre ? 8 : 0) +
+        (construirHorario(usuario).length > 0
+          ? 10 + construirHorario(usuario).length * 8
+          : 0);
+
+      // Ver si hay espacio en la página actual, si no, agregar página
+      if (currentY + estimatedHeight > availableHeight) {
+        doc.addPage();
+        currentY = 20; // reiniciar posición en nueva página
+      }
+
+      // Título del horario
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(12);
+      doc.text(
+        `Horario de ${usuario.nombre} ${usuario.apellido}`,
+        marginLeft,
+        currentY
+      );
+      currentY += 6;
+
+      // Semestre/Año si existe
+      if (usuario.horario_semestre) {
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "normal");
+        doc.text(
+          `Semestre/Año: ${usuario.horario_semestre}`,
+          marginLeft,
+          currentY
+        );
+        currentY += 6;
+      }
+
+      // Construir datos del horario
+      const horarioData = construirHorario(usuario);
+
+      if (horarioData.length > 0) {
+        // Definir columnas
+        const columns = [
+          { header: "Día", dataKey: "dia" },
+          { header: "Hora", dataKey: "hora" },
+          { header: "Materia", dataKey: "materia" },
+        ];
+
+        // Dibujar la tabla
+        doc.autoTable(columns, horarioData, {
+          startY: currentY,
+          margin: { left: marginLeft, right: 10 },
+          styles: { fontSize: 9 },
+          headStyles: { fillColor: [10, 49, 67] },
+          didDrawPage: () => {
+            // Aquí puedes agregar encabezados o pies si quieres
+          },
+        });
+
+        // Actualizar currentY después de la tabla
+        currentY = doc.autoTable.previous.finalY + 10;
+      } else {
+        // Si no hay horarios, dejar espacio
+        currentY += 10;
+      }
+    };
+
+    // ==============================
+    // Aquí llamamos a la función para cada usuario
+    // ==============================
+    agregarSeccionHorario(usuario);
     // ==============================
     // Número de páginas
     // ==============================

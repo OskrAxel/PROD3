@@ -23,7 +23,7 @@ const SidebarAdm = () => {
     {
       path: "usuarios",
       name: "Becarios",
-      icon: <FaIcons.FaUserGraduate />,
+      icon: <FaIcons.FaUsers />,
     },
     {
       path: "postulantes",
@@ -33,12 +33,12 @@ const SidebarAdm = () => {
     {
       path: "usuarios-adm",
       name: "Personal",
-      icon: <FaIcons.FaUsers />,
+      icon: <FaIcons.FaUserTie />,
     },
     {
-      path: "usuarios-pat",
-      name: "Patrocinador",
-      icon: <FaIcons.FaBuilding />,
+      path: "usuarios-grad",
+      name: "Graduados",
+      icon: <FaIcons.FaUserGraduate />,
     },
     {
       path: "informe2",
@@ -53,7 +53,7 @@ const SidebarAdm = () => {
     {
       path: "gestion",
       name: "Gestión Usuarios",
-      icon: <FaIcons.FaUniversalAccess />,
+      icon: <FaIcons.FaUserTag />,
     },
   ];
   return (
