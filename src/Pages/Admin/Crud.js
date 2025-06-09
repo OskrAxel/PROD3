@@ -21,6 +21,7 @@ import axios from "axios";
 import "../Bec/bec.scss";
 import jsPDF from "jspdf";
 import logos from "../../components/img/base/111.png";
+import logos2 from "../../Pages/Admin/documentos/convocatoria/logo.jpeg";
 import DefaultProfileImage from "../../components/img/base/Default.png"; // <-- Importa la imagen
 import Swal from "sweetalert2";
 
@@ -34,18 +35,20 @@ function ListUser() {
   const [usuarioSeleccionado, setUsuarioSeleccionado] = useState({
     id: "",
     id_bec: "",
+    estado: "",
     nombre: "",
     apellido: "",
     email: "",
+    anio_ing_bqef: "",
     contrasena_lit: "",
     celular: "",
-    carrera: "",
-    institucion: "",
-    ciudad: "",
-    direccion: "",
-    nom_pad: "",
-    nom_mad: "",
-    anio: "",
+    carr_sup_bec: "",
+    inst_sup_bec: "",
+    ciu_sup_bec: "",
+    dir_bec: "",
+    nom_pad_bec: "",
+    nom_mad_bec: "",
+    anio_sup_bec: "",
     dias_a1: "",
     dias_b1: "",
     dias_c1: "",
@@ -92,6 +95,7 @@ function ListUser() {
     nombre: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
     apellido: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
     id_bec: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
+    anio_ing_bqef: { regex: /^\d{4,4}$/, isValid: true },
     email: {
       regex:
         /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/,
@@ -109,6 +113,7 @@ function ListUser() {
     nombre: true,
     apellido: true,
     id_bec: true,
+    anio_ing_bqef: true,
     email: false,
     celular: true,
     contrasena_lit: true,
@@ -117,8 +122,14 @@ function ListUser() {
     const { name, value } = e.target;
     setUsuarioSeleccionado((prevState) => ({ ...prevState, [name]: value }));
 
-    const isValidValue = validation[name].regex.test(value);
-    setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
+    if (validation[name]) {
+      const isValidValue = validation[name].regex.test(value);
+      setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
+    } else {
+      // Puedes decidir qué hacer si validation[name] no existe
+      // Por ejemplo, marcar como válido o inválido, o simplemente ignorar
+      setIsValid((prevState) => ({ ...prevState, [name]: true }));
+    }
   };
 
   const abrirCerrarModalInsertar = () => {
@@ -169,7 +180,8 @@ function ListUser() {
     setError("");
     try {
       const res = await axios.get(baseUrl);
-      console.log("Datos recibidos:", res.data);
+      // console.log("Datos recibidos:", res.data);
+      // console.log(res.data);
       setData(res.data);
       setTablaUsuarios(res.data);
     } catch (error) {
@@ -187,6 +199,8 @@ function ListUser() {
     fd.append("nombre", usuarioSeleccionado.nombre);
     fd.append("apellido", usuarioSeleccionado.apellido);
     fd.append("id_bec", usuarioSeleccionado.id_bec);
+    fd.append("anio_ing_bqef", usuarioSeleccionado.anio_ing_bqef);
+    fd.append("estado", usuarioSeleccionado.estado);
     fd.append("email", usuarioSeleccionado.email);
     fd.append("contrasena_lit", usuarioSeleccionado.contrasena_lit);
     fd.append("celular", usuarioSeleccionado.celular);
@@ -397,7 +411,7 @@ function ListUser() {
     doc.setFont("helvetica", "bold");
 
     // Definir el texto "Usuario: "
-    const usuarioText = "Usuario: Personal Administrativo";
+    const usuarioText = "Usuario: Administrador Sistema";
 
     // Calcular el ancho del texto
     const usuarioWidth = doc.getTextWidth(usuarioText);
@@ -413,14 +427,14 @@ function ListUser() {
       .map((iteb) => ({
         nom_b: `${iteb.nombre} ${iteb.apellido}`,
         email: iteb.email,
-        institucion: iteb.institucion,
-        carrera: iteb.carrera,
-        anio: iteb.anio,
+        inst_sup_bec: iteb.inst_sup_bec,
+        carr_sup_bec: iteb.carr_sup_bec,
+        anio_sup_bec: iteb.anio_sup_bec,
         celular: iteb.celular,
-        ciudad: iteb.ciudad,
-        direccion: iteb.direccion,
-        nom_pad: iteb.nom_pad,
-        nom_mad: iteb.nom_mad,
+        ciu_sup_bec: iteb.ciu_sup_bec,
+        dir_bec: iteb.dir_bec,
+        nom_pad_bec: iteb.nom_pad_bec,
+        nom_mad_bec: iteb.nom_mad_bec,
       }))
       .sort((a, b) => a.nom_b.localeCompare(b.nom_b)) // Ordenar por nombre en orden alfabético ascendente
       .map((iteb, nb) => ({
@@ -433,14 +447,14 @@ function ListUser() {
       { header: "N°", dataKey: "it" },
       { header: "Nombre Becario", dataKey: "nom_b" },
       { header: "Correo", dataKey: "email" },
-      { header: "Institución", dataKey: "institucion" },
-      { header: "Carrera", dataKey: "carrera" },
-      { header: "Año", dataKey: "anio" },
+      { header: "Institución", dataKey: "inst_sup_bec" },
+      { header: "Carrera", dataKey: "carr_sup_bec" },
+      { header: "Año", dataKey: "anio_sup_bec" },
       { header: "Telf/Cel", dataKey: "celular" },
-      { header: "Ciudad", dataKey: "ciudad" },
-      { header: "Dirección", dataKey: "direccion" },
-      { header: "Nombre Padre", dataKey: "nom_pad" },
-      { header: "Nombre Madre", dataKey: "nom_mad" },
+      { header: "Ciudad", dataKey: "ciu_sup_bec" },
+      { header: "Dirección", dataKey: "dir_bec" },
+      { header: "Nombre Padre", dataKey: "nom_pad_bec" },
+      { header: "Nombre Madre", dataKey: "nom_mad_bec" },
     ];
 
     // Restablecer la fuente a normal
@@ -517,7 +531,7 @@ function ListUser() {
     doc.setFont("helvetica", "bold");
 
     // Definir el texto "Usuario: "
-    const usuarioText = "Usuario: Personal Administrativo";
+    const usuarioText = "Usuario: Administrador Sistema";
 
     // Calcular el ancho del texto
     const usuarioWidth = doc.getTextWidth(usuarioText);
@@ -690,6 +704,422 @@ function ListUser() {
   const imageUrl = usuarioSeleccionado.foto
     ? `data:image/png;base64,${usuarioSeleccionado.foto}` // Si hay datos en usuarioSeleccionado.foto, úsalos como Base64
     : DefaultProfileImage; // Si no, usa la imagen por defecto importada
+
+  // Función auxiliar para verificar y asegurar espacio en la página
+  function ensureSpace(doc, requiredSpace) {
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const currentY = doc.autoTable.previous ? doc.autoTable.previous.finalY : 0;
+    if (currentY + requiredSpace > pageHeight - 10) {
+      doc.addPage();
+      return 20;
+    }
+    const minY = 45;
+    return Math.max(currentY, minY);
+  }
+
+  // Función para agregar preguntas y respuestas en formato texto simple
+  function addQuestionsAndAnswers(doc, startY, questions) {
+    const lineHeight = 8; // altura de cada línea
+    const maxWidth = 180; // ancho máximo en mm para ajustar el texto (ajusta si es necesario)
+    let currentY = startY;
+
+    questions.forEach((item) => {
+      // Asegúrate de que los textos sean cadenas
+      const questionText = String(item.pregunta || "");
+      const answerText = String(item.respuesta || "");
+
+      // Split question y answer en varias líneas si son muy largos
+      const questionLines = doc.splitTextToSize(questionText, maxWidth);
+      const answerLines = doc.splitTextToSize(answerText, maxWidth);
+
+      // Calcula altura total que ocuparán esas líneas
+      const totalQuestionHeight = questionLines.length * lineHeight;
+      const totalAnswerHeight = answerLines.length * lineHeight;
+
+      // Verifica si hay espacio en la página, si no, añade página
+      if (
+        currentY + totalQuestionHeight + totalAnswerHeight + 4 >
+        doc.internal.pageSize.getHeight() - 10
+      ) {
+        doc.addPage();
+        currentY = 20;
+      }
+
+      // Escribir la pregunta en negrita (puedes poner en bold solo la palabra "Pregunta:" si quieres)
+      doc.setFontSize(10);
+      doc.setFont("Helvetica", "bold");
+      questionLines.forEach((line, index) => {
+        if (index === 0) {
+          // Primera línea en negrita
+          doc.text(line, 10, currentY);
+        } else {
+          // Líneas siguientes en normal o en el mismo estilo
+          doc.setFont("Helvetica", "bold");
+          doc.text(line, 10, currentY);
+        }
+        currentY += lineHeight;
+      });
+
+      // Escribir la respuesta en normal
+      doc.setFontSize(10);
+      doc.setFont("Helvetica", "normal");
+      answerLines.forEach((line) => {
+        doc.text(line, 10, currentY);
+        currentY += lineHeight;
+      });
+
+      // Añadir un espacio después de cada par
+      currentY += 4;
+    });
+  }
+
+  // ==========================
+  // Función para generar el PDF
+  // ==========================
+  const generatePDFPerfil = (usuario) => {
+    // Usa los datos del usuario directamente, por ejemplo:
+    // console.log("Generando PDF con usuario:", usuario);
+    const doc = new jsPDF("portrait");
+    const pageWidth = doc.internal.pageSize.getWidth();
+
+    // ==============================
+    // 1. CABECERA: Título, fecha e imágenes
+    // ==============================
+    const logoWidth = 30;
+    const logoHeight = 30;
+    const marginTop = 10;
+
+    // Imagen izquierda
+    if (logos2) {
+      doc.addImage(logos2, "JPEG", 10, marginTop + 5, logoWidth, logoHeight);
+    }
+    // Puedes agregar otra imagen a la derecha si quieres
+    const margin2Top = 35;
+    // Define las coordenadas y dimensiones
+    const x = pageWidth - logoWidth - 10;
+    const y = margin2Top;
+    // Opcional: margen en píxeles para el borde negro
+    const borderMargin = 2; // ajusta este valor para el grosor del borde
+    // Define el grosor del borde si quieres
+    // La línea por defecto suele ser de 0.2 mm, pero puedes ajustarla
+    doc.setLineWidth(0.5); // opcional, ajusta según tu preferencia
+
+    // Configura el color del borde a negro
+    doc.setDrawColor(0, 0, 0);
+
+    // Dibuja solo el borde (sin relleno)
+    doc.rect(
+      x - borderMargin,
+      y - borderMargin,
+      logoWidth + 2 * borderMargin,
+      logoHeight + 2 * borderMargin
+    );
+
+    // Agrega la imagen encima del borde
+    doc.addImage(imageUrl, "PNG", x, y, logoWidth, logoHeight);
+
+    // --- Título centrado "Fundación Cuáquera para la Educación en Bolivia" ---
+    const mainTitle = "Fundación Cuáquera para la Educación en Bolivia"; // Tu título principal
+    const titleFontSize = 12;
+    doc.setFontSize(titleFontSize);
+    const titleWidth = doc.getTextWidth(mainTitle);
+    const titleX = (pageWidth - titleWidth) / 2;
+    const titleY = marginTop + logoHeight / 2 + 4;
+
+    // Dibujar el título principal
+    doc.text(mainTitle, titleX, titleY);
+
+    // Línea debajo del título principal
+    doc.setLineWidth(0.5);
+    doc.line(titleX, titleY + 1, titleX + titleWidth, titleY + 1);
+
+    // --- Añadir el título "Programa de Becas 2013" con línea subrayada debajo ---
+    const subTitle1 = "Programa de Becas 2013";
+    const subTitle1Size = 12;
+    doc.setFontSize(subTitle1Size);
+    const subTitle1Width = doc.getTextWidth(subTitle1);
+    const subTitle1X = (pageWidth - subTitle1Width) / 2;
+    const subTitle1Y = titleY + 7; // Espacio debajo del título principal, ajusta si es necesario
+
+    // Dibujar el título "Programa de Becas 2013"
+    doc.text(subTitle1, subTitle1X, subTitle1Y);
+
+    // Línea subrayada debajo del "Programa de Becas 2013"
+    doc.setLineWidth(0.5);
+    doc.line(
+      subTitle1X,
+      subTitle1Y + 1,
+      subTitle1X + subTitle1Width,
+      subTitle1Y + 1
+    );
+
+    // --- Añadir el segundo título "Formulario de Solicitud de Beca" sin subrayado ---
+    const subTitle2 = "Formulario de Solicitud de Beca";
+    const subTitle2Size = 12;
+    doc.setFontSize(subTitle2Size);
+    const subTitle2Width = doc.getTextWidth(subTitle2);
+    const subTitle2X = (pageWidth - subTitle2Width) / 2;
+    const subTitle2Y = subTitle1Y + 15; // Espacio debajo del primer subtítulo
+
+    // Dibujar "Formulario de Solicitud de Beca"
+    doc.text(subTitle2, subTitle2X, subTitle2Y);
+
+    // --- Posicionar la fecha en la esquina superior izquierda ---
+    const fecha = new Date();
+    const dia = fecha.getDate().toString().padStart(2, "0");
+    const mes = (fecha.getMonth() + 1).toString().padStart(2, "0");
+    const año = fecha.getFullYear();
+    const fechaTexto = `Fecha: ${dia}/${mes}/${año}`;
+
+    // Posición en la esquina superior izquierda
+    const fechaX = marginTop;
+    const fechaY = marginTop + 4; // Ajusta si quieres más espacio
+
+    // Dibujar la fecha
+    doc.setFontSize(9);
+    doc.text(fechaTexto, fechaX, fechaY);
+
+    // Control de posición vertical
+    let currentY = subTitle2Y + 15;
+
+    // ==============================
+    // Función para agregar sección con subtítulo y tabla
+    // ==============================
+    const addSection = (subtitle, data) => {
+      // Reiniciar autoTable para evitar errores o posiciones incorrectas
+      doc.autoTable.previous = null;
+
+      // Añadir subtítulo centrado
+      doc.setFontSize(10);
+      doc.setFont("Helvetica", "bold");
+      currentY = Math.max(ensureSpace(doc, 20), currentY);
+      doc.text(subtitle, 10, currentY);
+      currentY += 4;
+
+      // Añadir tabla
+      const startY = currentY;
+      doc.autoTable({
+        startY: startY,
+        head: [["Descripción", "Dato", "Descripción", "Dato"]],
+        body: data.map((row) => [row.campo, row.valor, row.info3, row.info4]),
+        styles: { fontSize: 10 },
+        headStyles: { fillColor: [10, 49, 67] },
+        margin: { left: 10, right: 10 },
+        // theme: "grid",
+      });
+      currentY = doc.autoTable.previous.finalY + 8;
+    };
+
+    // Datos de ejemplo - ajusta según tus datos
+    const {
+      id_bec,
+      estado,
+      nombre,
+      apellido,
+      email,
+      anio_ing_bqef,
+      contrasena_lit,
+      celular,
+      carr_sup_bec,
+      inst_sup_bec,
+      ciu_sup_bec,
+      dir_bec,
+      nom_pad_bec,
+      nom_mad_bec,
+      anio_sup_bec,
+    } = usuario;
+
+    const datosPersonales = [
+      {
+        campo: "Apellido(s):",
+        valor: `${apellido}`,
+        info3: "Nombre(s):",
+        info4: `${nombre}`,
+      },
+      { campo: "CI:", valor: "", info3: "", info4: "" },
+    ];
+
+    const datosCentroEstudios = [
+      {
+        campo: "N° Registro Estudiante:",
+        valor: "",
+        info3: "Centro de Estudio:",
+        info4: inst_sup_bec,
+      },
+      {
+        campo: "Facultad:",
+        valor: "",
+        info3: "Carrera:",
+        info4: carr_sup_bec,
+      },
+      {
+        campo: "Tipo de centro:",
+        valor: "",
+        info3: "Tipo de carrera:",
+        info4: "",
+      },
+      {
+        campo: "Departamento:",
+        valor: ciu_sup_bec,
+        info3: "Provincia:",
+        info4: "",
+      },
+      {
+        campo: "Localidad:",
+        valor: "",
+        info3: "Dirección (Zona/Calle/N°):",
+        info4: dir_bec,
+      },
+      {
+        campo: "Semestres de la carrera:",
+        valor: "",
+        info3: "Semestre ingreso:",
+        info4: "",
+      },
+      {
+        campo: "Último semestre vencido:",
+        valor: "",
+        info3: "",
+        info4: "",
+      },
+    ];
+
+    const datosPadres = [
+      {
+        campo: "Apellido(s) y nombre(s) del padre:",
+        valor: nom_pad_bec,
+        info3: "CI:",
+        info4: "",
+      },
+      {
+        campo: "Teléfono/Celular:",
+        valor: "",
+        info3: "Ciudad proced.:",
+        info4: "",
+      },
+      {
+        campo: "Provincia:",
+        valor: "",
+        info3: "Localidad:",
+        info4: "",
+      },
+      {
+        campo: "Ocupación actual(explique brevemente):",
+        valor: "",
+        info3: "",
+        info4: "",
+      },
+      {
+        campo: "Apellido(s) y nombre(s) de la madre:",
+        valor: nom_mad_bec,
+        info3: "CI:",
+        info4: "",
+      },
+      {
+        campo: "Teléfono/Celular:",
+        valor: "",
+        info3: "Ciudad proced.:",
+        info4: "",
+      },
+      {
+        campo: "Provincia:",
+        valor: "",
+        info3: "Localidad:",
+        info4: "",
+      },
+      {
+        campo: "Ocupación actual(explique brevemente):",
+        valor: "",
+        info3: "",
+        info4: "",
+      },
+    ];
+
+    const datosBeca = [
+      {
+        campo: "Si/No:",
+        valor: "",
+        info3: "Tipo de beca:",
+        info4: "",
+      },
+      { campo: "Lugar:", valor: "", info3: "", info4: "" },
+    ];
+
+    // ==============================
+    // Agregar secciones en orden
+    // ==============================
+    addSection(" 1.- Datos Personales", datosPersonales);
+    addSection(" 2.- Datos Centro de Estudios", datosCentroEstudios);
+    addSection(" 3.- Datos Padres", datosPadres);
+    addSection(" 4.- Obtuvo Alguna Beca Anteriormente", datosBeca);
+
+    // Puedes seguir agregando más secciones aquí
+
+    // --- Aquí agregamos las preguntas y respuestas ---
+    const startY = ensureSpace(doc, 20); // calcular donde empezar después de la última sección
+    const preguntasRespuestas = [
+      {
+        pregunta:
+          "5.- ¿Por qué solicita usted la Beca a la Fundación Quakera para la Educación en Bolivia? (Detallar)",
+        respuesta: "R: " + "",
+      },
+      {
+        pregunta: "6.- ¿Quién cubre sus gastos de estudio, actualmente?",
+        respuesta: "R: " + "",
+      },
+      {
+        pregunta:
+          "7.- ¿Cuáles son tus gastos específicos que tú no puedes cubrir en tu estudio?",
+        respuesta: "R: " + "",
+      },
+      {
+        pregunta:
+          "8.- ¿Cuál es tu presupuesto mensual de gastos en tu estudio? Detallar los gastos",
+        respuesta: "R: " + "",
+      },
+      {
+        pregunta:
+          "9.- ¿Cuáles serían sus obligaciones en caso de ser aceptado como Becario/a de esta Institución?",
+        respuesta: "R: " + "",
+      },
+      {
+        pregunta:
+          "10.-  En Bolivian Quaker Education BQE-Bo, sostenido mediante sus valores, creemos que todos podemos apoyar al prójimo para ayudar a otros que también necesitan vivir bien. Se usted recibe ayuda de esta Institución. ¿Qué piensas hacer cuando ya seas profesional y estés trabajando para ayudar a otros necesitados, a cambio de la ayuda que podías recibir de BQE-Bo?",
+        respuesta: "R: " + "",
+      },
+      {
+        pregunta: "Lugar y fecha de postulación:",
+        respuesta: "" + ", " + "",
+      },
+      // Agrega más preguntas si quieres
+    ];
+
+    addQuestionsAndAnswers(doc, startY, preguntasRespuestas);
+
+    // ==============================
+    // Número de páginas
+    // ==============================
+    const totalPages = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      doc.setFontSize(9);
+      doc.text(
+        `Página ${i} de ${totalPages}`,
+        10,
+        doc.internal.pageSize.getHeight() - 10
+      );
+    }
+
+    // Mostrar en ventana
+    const pdfBlob = doc.output("blob");
+    const url = URL.createObjectURL(pdfBlob);
+    window.open(url, "_blank");
+  };
+  /////
+  const handleVerClick = (usuario) => {
+    // console.log("Usuario para generar PDF:", usuario);
+    generatePDFPerfil(usuario);
+  };
   ////Carga
   if (loading) {
     return (
@@ -888,9 +1318,9 @@ function ListUser() {
                     <strong>Correo:</strong> {usuarioSeleccionado.email}
                     <br />
                     <strong>Institución:</strong>{" "}
-                    {usuarioSeleccionado.institucion}
+                    {usuarioSeleccionado.inst_sup_bec}
                     <br />
-                    <strong>Carrera:</strong> {usuarioSeleccionado.carrera}
+                    <strong>Carrera:</strong> {usuarioSeleccionado.carr_sup_bec}
                     <br />
                     <strong>Año:</strong> {usuarioSeleccionado.horario_anio}
                     <br />
@@ -900,15 +1330,15 @@ function ListUser() {
                     <strong>Teléfono/Celular:</strong>{" "}
                     {usuarioSeleccionado.celular}
                     <br />
-                    <strong>Ciudad:</strong> {usuarioSeleccionado.ciudad}
+                    <strong>Ciudad:</strong> {usuarioSeleccionado.ciu_sup_bec}
                     <br />
-                    <strong>Dirección:</strong> {usuarioSeleccionado.direccion}
+                    <strong>Dirección:</strong> {usuarioSeleccionado.dir_bec}
                     <br />
                     <strong>Nombre del Padre:</strong>{" "}
-                    {usuarioSeleccionado.nom_pad}
+                    {usuarioSeleccionado.nom_pad_bec}
                     <br />
                     <strong>Nombre de la Madre:</strong>{" "}
-                    {usuarioSeleccionado.nom_mad}
+                    {usuarioSeleccionado.nom_mad_bec}
                   </h5>
                 </Col>
               </Row>
@@ -1173,6 +1603,13 @@ function ListUser() {
           </ModalBody>
           <ModalFooter>
             <Button
+              color="success"
+              size="lg"
+              onClick={() => handleVerClick(usuarioSeleccionado)}
+            >
+              Ver Completo
+            </Button>
+            <Button
               color="danger"
               size="lg"
               onClick={() => abrirCerrarModalVerPerfil()}
@@ -1224,12 +1661,40 @@ function ListUser() {
                   name="id_bec"
                   value={usuarioSeleccionado.id_bec}
                   onChange={handleChange}
-                />{" "}
+                />
                 {!isValid.id_bec && (
                   <span style={{ color: "red" }}>
                     El texto debe tener como máximo 20 letras y espacios
                   </span>
                 )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Año Ingreso BQEF: </Label>
+                <Input
+                  type="number"
+                  className="form-control"
+                  name="anio_ing_bqef"
+                  value={usuarioSeleccionado.anio_ing_bqef}
+                  onChange={handleChange}
+                />
+                {!isValid.anio_ing_bqef && (
+                  <span style={{ color: "red" }}>Formato no válido</span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Estado Cuenta: </Label>
+                <Input
+                  type="select"
+                  className="form-control"
+                  name="estado"
+                  value={usuarioSeleccionado.estado}
+                  onChange={handleChange}
+                >
+                  <option value="">Seleccionar</option>{" "}
+                  {/* Opción por defecto */}
+                  <option value="activo">Activo</option>
+                  <option value="bloqueado">Bloqueado</option>
+                </Input>
               </FormGroup>
               <Label>Correo: </Label>
               <Input
@@ -1261,7 +1726,7 @@ function ListUser() {
               <FormGroup>
                 <Label>Celular: </Label>
                 <Input
-                  type="text"
+                  type="number"
                   className="form-control"
                   name="celular"
                   value={usuarioSeleccionado.celular}

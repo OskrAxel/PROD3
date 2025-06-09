@@ -335,6 +335,10 @@ function NavbarBec(args) {
   /////
   const [alertVisible, setAlertVisible] = useState(true);
   const onDismiss = () => setAlertVisible(false);
+  ///comunicado
+  const [alertVisible2, setAlertVisible2] = useState(true);
+  const onDismiss2 = () => setAlertVisible2(false);
+  ///
   const abrirCerrarModalProyec = () => {
     // Aquí va el código para abrir el modalProy
     setModalFecha(!modalFecha);
@@ -509,12 +513,12 @@ function NavbarBec(args) {
       </Alert>
       <Alert
         color="info"
-        isOpen={alertVisible}
-        toggle={() => setAlertVisible(false)}
+        isOpen={alertVisible2}
+        toggle={onDismiss2}
         style={{
           maxWidth: "80vw",
           position: "absolute",
-          top: "60%",
+          top: "70%",
           right: "0%",
           transform: "translate(-50%, -50%)",
           animation: "slideIn 1s forwards",

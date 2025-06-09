@@ -356,7 +356,7 @@ function ListUserPost() {
     doc.setFont("helvetica", "bold");
 
     // Definir el texto "Usuario: "
-    const usuarioText = "Usuario: Personal Administrativo";
+    const usuarioText = "Usuario: Administrador Sistema";
 
     // Calcular el ancho del texto
     const usuarioWidth = doc.getTextWidth(usuarioText);
@@ -1003,7 +1003,7 @@ function ListUserPost() {
                 <td>{Usuario.ci_bec_post}</td>
                 <td>
                   <Button
-                    color="success"
+                    color="primary"
                     onClick={() => seleccionarUsuario(Usuario, "Perfil")}
                   >
                     Ver Datos
@@ -1066,10 +1066,25 @@ function ListUserPost() {
                     <strong>Dirección Institución:</strong>{" "}
                     {usuarioSeleccionado.dirinst_post}
                     <br />
+                    <strong>Ciudad Institución:</strong>{" "}
+                    {usuarioSeleccionado.depainst_post}
+                    <br />
                     <strong>Carrera:</strong> {usuarioSeleccionado.carr_post}
                     <br />
                     <strong>Tipo Institución:</strong>{" "}
                     {usuarioSeleccionado.tipinst_post}
+                    <br />
+                    <strong>Nombre Padre:</strong>{" "}
+                    {usuarioSeleccionado.nom_pad_post}
+                    <br />
+                    <strong>Celular Padre:</strong>{" "}
+                    {usuarioSeleccionado.tel_pad_post}
+                    <br />
+                    <strong>Nombre Madre:</strong>{" "}
+                    {usuarioSeleccionado.nom_mad_post}
+                    <br />
+                    <strong>Celular Madre:</strong>{" "}
+                    {usuarioSeleccionado.tel_mad_post}
                   </h5>
                 </Col>
               </Row>

@@ -8,78 +8,91 @@ import {
   Label,
   Button,
   Table,
+  Alert,
+  Spinner,
 } from "reactstrap";
 import "./bec.scss";
 import axios from "axios";
 import Swal from "sweetalert2";
 
 function RegComp() {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [data, setData] = useState({
     ///1. Información Datos Personales
     id: "",
     nombre: "",
     apellido: "",
     id_bec: "",
-    ci_bec: "", ////bd
-    exp_ci_bec: "", ///bd
-    fec_nac_bec: "", ///bd
-    edad_bec: "", ///bd
-    nacio_bec: "", ///bd
-    serv_mil_bec: "", ///bd
+    ci_bec: "",
+    exp_ci_bec: "",
+    fec_nac_bec: "",
+    edad_bec: "",
+    nacio_bec: "",
+    serv_mil_bec: "",
     celular: "",
     email: "",
-    dir_bec: "", ///bd
+    dir_bec: "",
     ///2. Formación Primaria y Secundaria
-    inst_bec: "", ///bd
-    tip_inst_bec: "", ///bd
-    anio_grad_bec: "", ///bd
-    prom_sec_bec: "", ///bd
-    trab_col_bec: "", ///bd
+    inst_bec: "",
+    tip_inst_bec: "",
+    anio_grad_bec: "",
+    prom_sec_bec: "",
+    trab_col_bec: "",
     ///3. Proceso de Formación en Educación Superior
-    inst_sup_bec: "", ///bd
-    dir_sup_bec: "", ///bd
-    tip_sup_bec: "", ///bd
-    pag_sup_bec: "", ///bd
-    anio_sup_bec: "", ///bd
-    matri_sup_bec: "", ///bd
-    carr_sup_bec: "", ///bd
-    semanio_sup_bec: "", ///bd
-    xq_sup_bec: "", ///bd
-    quien_sup_bec: "", ///bd
-    dura_sup_bec: "", ///bd
-    turn_sup_bec: "", ///bd
-    dist_sup_bec: "", ///bd
-    transp_sup_bec: "", ///bd
-    pago_alq_bec: "", ///bd
-    otrasact_sup_bec: "", ///bd
+    inst_sup_bec: "",
+    dir_sup_bec: "",
+    tip_sup_bec: "",
+    pag_sup_bec: "",
+    anio_sup_bec: "",
+    matri_sup_bec: "",
+    carr_sup_bec: "",
+    semanio_sup_bec: "",
+    xq_sup_bec: "",
+    quien_sup_bec: "",
+    dura_sup_bec: "",
+    turn_sup_bec: "",
+    dist_sup_bec: "",
+    transp_sup_bec: "",
+    pago_alq_bec: "",
+    otrasact_sup_bec: "",
     ///4. Datos de la Familia
-    nom_pad_bec: "", ///
-    edad_pad_bec: "", ///
-    tel_pad_bec: "", ///
-    ocu_pad_bec: "", ///
-    ins_pad_bec: "", ///
-    act_pad_bec: "", ///
-    hor_pad_bec: "", ///
-    ing_pad_bec: "", ///
-    nom_mad_bec: "", ///
-    edad_mad_bec: "", ///
-    tel_mad_bec: "", ///
-    ocu_mad_bec: "", ///
-    ins_mad_bec: "", ///
-    act_mad_bec: "", ///
-    hor_mad_bec: "", ///
-    ing_mad_bec: "", ///
-    vive_padres_bec: "", ///
-    cvive_padres_bec: "", ///
-    solo_bec: "", ///
-    fam_casa_bec: "", ///
-    fam_alq_bec: "", ///
-    casa_alq_bec: "", ///
-    ayu_bec: "", ///
-    quie_ayu_bec: "", ///
-    num_her_bec: "", ///
-    muj_her_bec: "", ///
-    var_her_bec: "", ///
+    nom_pad_bec: "",
+    edad_pad_bec: "",
+    tel_pad_bec: "",
+    ocu_pad_bec: "",
+    ins_pad_bec: "",
+    act_pad_bec: "",
+    hor_pad_bec: "",
+    ing_pad_bec: "",
+    nom_mad_bec: "",
+    edad_mad_bec: "",
+    tel_mad_bec: "",
+    ocu_mad_bec: "",
+    ins_mad_bec: "",
+    act_mad_bec: "",
+    hor_mad_bec: "",
+    ing_mad_bec: "",
+    vive_padres_bec: "",
+    cvive_padres_bec: "",
+    solo_bec: "",
+    fam_casa_bec: "",
+    fam_alq_bec: "",
+    casa_alq_bec: "",
+    ayu_bec: "",
+    quie_ayu_bec: "",
+    num_her_bec: "",
+    muj_her_bec: "",
+    var_her_bec: "",
+    ///5. Datos de su congregación
+    igle_nac_bec: "",
+    jmen_bec: "",
+    cdep_bec: "",
+    dat_pas_bec: "",
+    cel_pas_bec: "",
+    cong_fam_bec: "",
+    dsd_cong_bec: "",
+    part_igle_bec: "",
   });
   // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
   const validation = {
@@ -277,6 +290,35 @@ function RegComp() {
       isValid: true,
     },
     ///5. Datos de su congregación
+    igle_nac_bec: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s/#,.&-]{1,50}$/,
+      isValid: true,
+    },
+    jmen_bec: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s/#,.&-]{1,50}$/,
+      isValid: true,
+    },
+    cdep_bec: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s/#,.&-]{1,50}$/,
+      isValid: true,
+    },
+    dat_pas_bec: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,50}$/,
+      isValid: true,
+    },
+    cel_pas_bec: { regex: /^\d{8,12}$/, isValid: true },
+    cong_fam_bec: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
+      isValid: true,
+    },
+    dsd_cong_bec: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{1,50}$/,
+      isValid: true,
+    },
+    part_igle_bec: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
+      isValid: true,
+    },
   };
 
   const [isValid, setIsValid] = useState({
@@ -337,6 +379,15 @@ function RegComp() {
     num_her_bec: true,
     muj_her_bec: true,
     var_her_bec: true,
+    ///5. Datos de su congregación
+    igle_nac_bec: true,
+    jmen_bec: true,
+    cdep_bec: true,
+    dat_pas_bec: true,
+    cel_pas_bec: true,
+    cong_fam_bec: true,
+    dsd_cong_bec: true,
+    part_igle_bec: true,
   });
 
   const handleChange = (e) => {
@@ -348,78 +399,110 @@ function RegComp() {
   };
   ///Mostrar Datos Becario
   const peticionGet = async () => {
-    await axios
-      .get(`https://bqef-bo.com/api/B/regB.php`, {
+    setLoading(true); // Inicia la carga antes de realizar la petición
+    setError("");
+    try {
+      const response = await axios.get(`https://bqef-bo.com/api/B/regB.php`, {
         params: {
           id: sessionStorage.getItem("iduser"),
         },
-      })
-      .then((response) => {
-        // console.log(response.data);
-        setData(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
       });
+      setData(response.data);
+    } catch (error) {
+      // Manejar error si es necesario
+      console.error(error);
+      setError("Error al cargar los datos");
+    } finally {
+      setLoading(false); // Finaliza la carga en ambos casos
+    }
   };
+  ////Modificar datos Becario
   const peticionPut = async () => {
     var f = new FormData();
     f.append("nombre", data.nombre);
     f.append("apellido", data.apellido);
-    f.append("email", data.email);
-    f.append("carrera", data.carrera);
-    f.append("celular", data.celular);
     f.append("ci_bec", data.ci_bec);
-    f.append("facultad", data.facultad);
-    f.append("tipo_inst", data.tipo_inst);
-    f.append("tipo_carr", data.tipo_carr);
-    f.append("carr_dep", data.carr_dep);
-    f.append("prov_bec", data.prov_bec);
-    f.append("sem_carr", data.sem_carr);
-    f.append("sem_ing", data.sem_ing);
-    f.append("sem_ult", data.sem_ult);
-    f.append("reg_bec", data.reg_bec);
-    f.append("institucion", data.institucion);
-    f.append("anio", data.anio);
-    f.append("ciudad", data.ciudad);
-    f.append("direccion", data.direccion);
-    f.append("nom_pad", data.nom_pad);
-    f.append("ci_pad", data.ci_pad);
-    f.append("tel_pad", data.tel_pad);
-    f.append("ciu_pad", data.ciu_pad);
-    f.append("prov_pad", data.prov_pad);
-    f.append("loc_pad", data.loc_pad);
-    f.append("ocu_pad", data.ocu_pad);
-    f.append("nom_mad", data.nom_mad);
-    f.append("ci_mad", data.ci_mad);
-    f.append("tel_mad", data.tel_mad);
-    f.append("ciu_mad", data.ciu_mad);
-    f.append("prov_mad", data.prov_mad);
-    f.append("loc_mad", data.loc_mad);
-    f.append("ocu_mad", data.ocu_mad);
-    f.append("bec_sino", data.bec_sino);
-    f.append("tipo_bec", data.tipo_bec);
-    f.append("lug_bec", data.lug_bec);
-    f.append("preg_cinco", data.preg_cinco);
-    f.append("preg_seis", data.preg_seis);
-    f.append("preg_siete", data.preg_siete);
-    f.append("preg_ocho", data.preg_ocho);
-    f.append("preg_nueve", data.preg_nueve);
-    f.append("preg_diez", data.preg_diez);
-    f.append("lugfec_post", data.lugfec_post);
+    f.append("exp_ci_bec", data.exp_ci_bec);
+    f.append("fec_nac_bec", data.fec_nac_bec);
+    f.append("edad_bec", data.edad_bec);
+    f.append("nacio_bec", data.nacio_bec);
+    f.append("serv_mil_bec", data.serv_mil_bec);
+    f.append("celular", data.celular);
+    f.append("email", data.email);
+    f.append("dir_bec", data.dir_bec);
+    f.append("inst_bec", data.inst_bec);
+    f.append("tip_inst_bec", data.tip_inst_bec);
+    f.append("anio_grad_bec", data.anio_grad_bec);
+    f.append("prom_sec_bec", data.prom_sec_bec);
+    f.append("trab_col_bec", data.trab_col_bec);
+    f.append("inst_sup_bec", data.inst_sup_bec);
+    f.append("dir_sup_bec", data.dir_sup_bec);
+    f.append("tip_sup_bec", data.tip_sup_bec);
+    f.append("pag_sup_bec", data.pag_sup_bec);
+    f.append("anio_sup_bec", data.anio_sup_bec);
+    f.append("matri_sup_bec", data.matri_sup_bec);
+    f.append("carr_sup_bec", data.carr_sup_bec);
+    f.append("semanio_sup_bec", data.semanio_sup_bec);
+    f.append("xq_sup_bec", data.xq_sup_bec);
+    f.append("quien_sup_bec", data.quien_sup_bec);
+    f.append("dura_sup_bec", data.dura_sup_bec);
+    f.append("turn_sup_bec", data.turn_sup_bec);
+    f.append("dist_sup_bec", data.dist_sup_bec);
+    f.append("transp_sup_bec", data.transp_sup_bec);
+    f.append("pago_alq_bec", data.pago_alq_bec);
+    f.append("otrasact_sup_bec", data.otrasact_sup_bec);
+    f.append("nom_pad_bec", data.nom_pad_bec);
+    f.append("edad_pad_bec", data.edad_pad_bec);
+    f.append("tel_pad_bec", data.tel_pad_bec);
+    f.append("ocu_pad_bec", data.ocu_pad_bec);
+    f.append("ins_pad_bec", data.ins_pad_bec);
+    f.append("act_pad_bec", data.act_pad_bec);
+    f.append("hor_pad_bec", data.hor_pad_bec);
+    f.append("ing_pad_bec", data.ing_pad_bec);
+    f.append("nom_mad_bec", data.nom_mad_bec);
+    f.append("edad_mad_bec", data.edad_mad_bec);
+    f.append("tel_mad_bec", data.tel_mad_bec);
+    f.append("ocu_mad_bec", data.ocu_mad_bec);
+    f.append("ins_mad_bec", data.ins_mad_bec);
+    f.append("act_mad_bec", data.act_mad_bec);
+    f.append("hor_mad_bec", data.hor_mad_bec);
+    f.append("ing_mad_bec", data.ing_mad_bec);
+    f.append("vive_padres_bec", data.vive_padres_bec);
+    f.append("cvive_padres_bec", data.cvive_padres_bec);
+    f.append("solo_bec", data.solo_bec);
+    f.append("fam_casa_bec", data.fam_casa_bec);
+    f.append("fam_alq_bec", data.fam_alq_bec);
+    f.append("casa_alq_bec", data.casa_alq_bec);
+    f.append("ayu_bec", data.ayu_bec);
+    f.append("quie_ayu_bec", data.quie_ayu_bec);
+    f.append("num_her_bec", data.num_her_bec);
+    f.append("muj_her_bec", data.muj_her_bec);
+    f.append("var_her_bec", data.var_her_bec);
+    f.append("igle_nac_bec", data.igle_nac_bec);
+    f.append("jmen_bec", data.jmen_bec);
+    f.append("cdep_bec", data.cdep_bec);
+    f.append("dat_pas_bec", data.dat_pas_bec);
+    f.append("cel_pas_bec", data.cel_pas_bec);
+    f.append("cong_fam_bec", data.cong_fam_bec);
+    f.append("dsd_cong_bec", data.dsd_cong_bec);
+    f.append("part_igle_bec", data.part_igle_bec);
+    f.append("part_igle_bec", data.part_igle_bec);
+    f.append("usu_modificacion", data.id_bec);
+    // Añade la señal de método PUT
     f.append("METHOD", "PUT");
     await axios
       .post(`https://bqef-bo.com/api/B/regB.php`, f, {
-        params: { id: data.id, idB: sessionStorage.getItem("iduser") },
+        params: { id_bec: data.id_bec },
       })
       .then((response) => {
-        setData(response.data);
-        // // ////console.log(response.data);;
-        mostrarAlertaU();
+        // console.log(response.data);
+        setData(response);
         peticionGet();
+        mostrarAlertaU();
       })
       .catch((error) => {
         console.log(error);
+        mostrarAlertaE();
       });
   };
   useEffect(() => {
@@ -435,6 +518,28 @@ function RegComp() {
       icon: "success",
     });
   };
+  const mostrarAlertaE = () => {
+    Swal.fire({
+      confirmButtonColor: "#2E8B57",
+      title: "Error!",
+      text: "Datos no modificados.",
+      timer: 5000,
+      icon: "danger",
+    });
+  };
+  ////Carga
+  if (loading) {
+    return (
+      <div className="text-center my-5">
+        <Spinner color="primary" />
+        Cargando...
+      </div>
+    );
+  }
+
+  if (error) {
+    return <Alert color="danger">{error}</Alert>;
+  }
   return (
     <div id="main_content">
       <div className="tra">
@@ -800,7 +905,7 @@ function RegComp() {
                 <Label>Nº de Matricula:</Label>
                 <Input
                   name="matri_sup_bec"
-                  type="number"
+                  type="text"
                   onChange={handleChange}
                   value={data.matri_sup_bec}
                 />
@@ -1146,7 +1251,7 @@ function RegComp() {
                   {/* Opción por defecto */}
                   <option value="Mañana">Mañana</option>
                   <option value="Tarde">Tarde</option>
-                  <option value="Tarde">Noche</option>
+                  <option value="Noche">Noche</option>
                 </Input>
               </FormGroup>
             </Col>
@@ -1905,14 +2010,14 @@ function RegComp() {
           <Row>
             <Col md={4}>
               <FormGroup>
-                <Label>Iglesia Nacional::</Label>
+                <Label>Iglesia Nacional:</Label>
                 <Input
-                  name="tipo_bec"
+                  name="igle_nac_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.tipo_bec}
+                  value={data.igle_nac_bec}
                 />
-                {!isValid.tipo_bec && (
+                {!isValid.igle_nac_bec && (
                   <span style={{ color: "red" }}>
                     El texto debe tener como máximo 30 letras y espacios
                   </span>
@@ -1923,12 +2028,12 @@ function RegComp() {
               <FormGroup>
                 <Label>Junta Mensual:</Label>
                 <Input
-                  name="tipo_bec"
+                  name="jmen_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.tipo_bec}
+                  value={data.jmen_bec}
                 />
-                {!isValid.tipo_bec && (
+                {!isValid.jmen_bec && (
                   <span style={{ color: "red" }}>
                     El texto debe tener como máximo 30 letras y espacios
                   </span>
@@ -1939,14 +2044,96 @@ function RegComp() {
               <FormGroup>
                 <Label>Congregación Dependiente::</Label>
                 <Input
-                  name="lug_bec"
+                  name="cdep_bec"
                   type="text"
                   onChange={handleChange}
-                  value={data.lug_bec}
+                  value={data.cdep_bec}
                 />
-                {!isValid.lug_bec && (
+                {!isValid.cdep_bec && (
                   <span style={{ color: "red" }}>
                     El texto debe tener como máximo 30 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+            </Col>
+          </Row>
+          <Row>
+            <Col md={6}>
+              <FormGroup>
+                <Label>Apellidos y nombre(s) del Pastor:</Label>
+                <Input
+                  name="dat_pas_bec"
+                  type="text"
+                  onChange={handleChange}
+                  value={data.dat_pas_bec}
+                />
+                {!isValid.dat_pas_bec && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 30 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+            </Col>
+            <Col md={2}>
+              <FormGroup>
+                <Label>Nº de Celular:</Label>
+                <Input
+                  name="cel_pas_bec"
+                  type="number"
+                  onChange={handleChange}
+                  value={data.cel_pas_bec}
+                />
+                {!isValid.cel_pas_bec && (
+                  <span style={{ color: "red" }}>Número celular no válido</span>
+                )}
+              </FormGroup>
+            </Col>
+            <Col md={4}>
+              <FormGroup>
+                <Label>¿Con quiénes de su familia se congrega?:</Label>
+                <Input
+                  name="cong_fam_bec"
+                  type="text"
+                  onChange={handleChange}
+                  value={data.cong_fam_bec}
+                />
+                {!isValid.cong_fam_bec && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 30 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+            </Col>
+          </Row>
+          <Row>
+            <Col md={6}>
+              <FormGroup>
+                <Label>¿Desde cuándo se congrega y por qué?:</Label>
+                <Input
+                  name="dsd_cong_bec"
+                  type="text"
+                  onChange={handleChange}
+                  value={data.dsd_cong_bec}
+                />
+                {!isValid.dsd_cong_bec && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 50 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+            </Col>
+            <Col md={6}>
+              <FormGroup>
+                <Label>Describa su participación actual en la Iglesia:</Label>
+                <Input
+                  name="part_igle_bec"
+                  type="text"
+                  onChange={handleChange}
+                  value={data.part_igle_bec}
+                />
+                {!isValid.part_igle_bec && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 50 letras y espacios
                   </span>
                 )}
               </FormGroup>
@@ -2013,7 +2200,16 @@ function RegComp() {
               !isValid.quie_ayu_bec ||
               !isValid.num_her_bec ||
               !isValid.muj_her_bec ||
-              !isValid.var_her_bec
+              !isValid.var_her_bec ||
+              ///5. Datos de su congregación
+              !isValid.igle_nac_bec ||
+              !isValid.jmen_bec ||
+              !isValid.cdep_bec ||
+              !isValid.dat_pas_bec ||
+              !isValid.cel_pas_bec ||
+              !isValid.cong_fam_bec ||
+              !isValid.dsd_cong_bec ||
+              !isValid.part_igle_bec
             }
           >
             Modificar

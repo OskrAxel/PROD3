@@ -108,7 +108,7 @@ function ListUserPat() {
     setError("");
     try {
       const res = await axios.get(baseUrl);
-      console.log("Datos recibidos:", res.data);
+      // console.log("Datos recibidos:", res.data);
       setData(res.data);
       setTablaUsuarios(res.data);
     } catch (error) {
