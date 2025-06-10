@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../Bec/bec.scss";
 import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 import html2canvas from "html2canvas";
 import logos from "../../components/img/base/111.png";
 import {
@@ -53,10 +52,12 @@ const Administrador = () => {
         var respuesta = response.data;
         var auxAnio = [],
           auxAnioB = [];
-        respuesta.map((elemento) => {
+
+        respuesta.forEach((elemento) => {
           auxAnio.push(elemento.anio_sup_bec);
           auxAnioB.push(elemento.Inscritos);
         });
+
         setAnio(auxAnio);
         setAnioB(auxAnioB);
         const incrementos = calcularIncremento(auxAnioB);
@@ -100,14 +101,16 @@ const Administrador = () => {
     await axios
       .get(`https://bqef-bo.com/api/A/ciuCB.php`)
       .then((response) => {
-        //console.log(response.data);;
+        //console.log(response.data);
         var respuesta = response.data;
         var auxCiu = [],
           auxReg = [];
-        respuesta.map((elemento) => {
+
+        respuesta.forEach((elemento) => {
           auxCiu.push(elemento.ciu_sup_bec);
           auxReg.push(elemento.region);
         });
+
         setCiudad(auxCiu);
         setRegion(auxReg);
       })
@@ -404,7 +407,7 @@ const Administrador = () => {
 
   useEffect(() => {
     setDataS(dataNG.filter((iteb) => iteb.id_bec === selectedUser));
-  }, [selectedUser]);
+  }, [selectedUser, dataNG]);
 
   useEffect(() => {
     // Filtrar datos para el usuario seleccionado

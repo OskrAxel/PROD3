@@ -155,8 +155,8 @@ function ListUserGrad() {
     await axios
       .post(UrlUpd, f, { params: { id_pat: usuarioSeleccionado.id_pat } })
       .then((response) => {
-        var dataNueva = data;
-        dataNueva.map((Usuario) => {
+        var dataNueva = [...data]; // Clonar el array si quieres mantener inmutabilidad
+        dataNueva.forEach((Usuario) => {
           if (Usuario.id_pat === usuarioSeleccionado.id_pat) {
             Usuario.nombre = usuarioSeleccionado.nombre;
             Usuario.pais = usuarioSeleccionado.pais;

@@ -286,8 +286,8 @@ function ListUser() {
     await axios
       .post(UrlUpd, f, { params: { id_bec: usuarioSeleccionado.id_bec } })
       .then((response) => {
-        var dataNueva = data;
-        dataNueva.map((Usuario) => {
+        var dataNueva = [...data]; // Clonar el array si quieres mantener inmutabilidad
+        dataNueva.forEach((Usuario) => {
           if (Usuario.id_bec === usuarioSeleccionado.id_bec) {
             Usuario.nombre = usuarioSeleccionado.nombre;
             Usuario.apellido = usuarioSeleccionado.apellido;

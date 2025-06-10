@@ -11,6 +11,8 @@ import {
   Label,
   Input,
   Row,
+  Alert,
+  Spinner,
 } from "reactstrap";
 import * as FaIcons from "react-icons/fa";
 import axios from "axios";
@@ -19,6 +21,8 @@ import jsPDF from "jspdf";
 import logos from "../../components/img/base/111.png";
 
 const CargaDocA = () => {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const abrirCerrarModalInsertar = () => {
     setModalInsertar(!modalInsertar);
   };
@@ -79,10 +83,20 @@ const CargaDocA = () => {
   const baseUrl = "https://bqef-bo.com/api/P/comCP.php";
   const [lista, setLista] = useState([]);
   async function getComunicado() {
-    const res = await axios.get(baseUrl);
-    setLista(res.data);
-    // console.log(res.data);
-    setTablaUsuarios(res.data);
+    setLoading(true);
+    setError(""); // Limpiar errores anteriores
+    try {
+      const res = await axios.get(baseUrl);
+      setLista(res.data);
+      // console.log(res.data);
+      setTablaUsuarios(res.data);
+    } catch (error) {
+      // Manejar errores de la solicitud
+      setError("Error al cargar los datos");
+      console.error(error); // Opcional: para depuración
+    } finally {
+      setLoading(false);
+    }
   }
   ////Agregar comunicado
   const [comunicado, setComunicado] = useState(null);
@@ -130,6 +144,28 @@ const CargaDocA = () => {
   const abrirCerrarModalEliminar = () => {
     setModalEliminar(!modalEliminar);
   };
+
+  //////Filtrar columnas
+  const [sortField, setSortField] = useState(null);
+  const [order, setOrder] = useState("asc");
+
+  const handleSortingChange = (accessor) => {
+    const sortOrder =
+      accessor === sortField && order === "asc" ? "desc" : "asc";
+    setSortField(accessor);
+    setOrder(sortOrder);
+  };
+
+  const sortedData = lista.sort((a, b) => {
+    if (a[sortField] < b[sortField]) {
+      return order === "asc" ? -1 : 1;
+    }
+    if (a[sortField] > b[sortField]) {
+      return order === "asc" ? 1 : -1;
+    }
+    return 0;
+  });
+
   ////PDF
   const handleDescargarPdf = async () => {
     var link = document.createElement("a");
@@ -306,6 +342,19 @@ const CargaDocA = () => {
     const url = URL.createObjectURL(pdfBlob);
     window.open(url, "_blank");
   };
+  ////Carga
+  if (loading) {
+    return (
+      <div className="text-center my-5">
+        <Spinner color="primary" />
+        Cargando...
+      </div>
+    );
+  }
+
+  if (error) {
+    return <Alert color="danger">{error}</Alert>;
+  }
   return (
     <div id="main_content">
       <div className="tra">
@@ -340,17 +389,50 @@ const CargaDocA = () => {
         </div>
 
         <Table className="frm" responsive="sm" id="tabl">
-          <thead>
-            <tr className="text-center tra title-form">
-              <th>#</th>
-              <th>Nombre documento</th>
-              <th>ID Usuario</th>
-              <th>Detalle</th>
+          <thead id="stahead">
+            <tr className="text-center">
+              <th>N°</th>
+              <th>
+                <span onClick={() => handleSortingChange("nom_doc")}>
+                  Nombre documento
+                  {sortField === "nom_doc" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "nom_doc" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("id_per")}>
+                  ID Usuario
+                  {sortField === "id_per" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "id_per" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("detalle")}>
+                  Detalle
+                  {sortField === "detalle" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "detalle" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
               <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
-            {lista.map((item) => (
+            {sortedData.map((item, n2) => (
               <tr className="text-center" key={item.id_com}>
                 <td>{cont++}</td>
                 <td>{item.nom_doc}</td>

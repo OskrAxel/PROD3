@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   Card,
   CardBody,
@@ -175,8 +175,8 @@ function Informe2() {
   };
 
   const filtrar = (terminoBusqueda) => {
-    var resultadosBusqueda = tablaUsuarios.filter((elemento) => {
-      if (
+    const resultadosBusqueda = tablaUsuarios.filter(
+      (elemento) =>
         elemento.nom_doc
           .toString()
           .toLowerCase()
@@ -185,10 +185,7 @@ function Informe2() {
           .toString()
           .toLowerCase()
           .includes(terminoBusqueda.toLowerCase())
-      ) {
-        return elemento;
-      }
-    });
+    );
     setData(resultadosBusqueda);
   };
   ////ALERTAS
@@ -210,10 +207,14 @@ function Informe2() {
       icon: "success",
     });
   };
-  //////Filtrar columnas
+  // Estado para ordenamiento
   const [sortField, setSortField] = useState(null);
   const [order, setOrder] = useState("asc");
 
+  // Estado para filtro por nombre de documento
+  const [filterNomDoc, setFilterNomDoc] = useState("");
+
+  // Función para manejar ordenamiento
   const handleSortingChange = (accessor) => {
     const sortOrder =
       accessor === sortField && order === "asc" ? "desc" : "asc";
@@ -221,17 +222,38 @@ function Informe2() {
     setOrder(sortOrder);
   };
 
-  const sortedData = data.sort((a, b) => {
-    if (a[sortField] < b[sortField]) {
-      return order === "asc" ? -1 : 1;
-    }
-    if (a[sortField] > b[sortField]) {
-      return order === "asc" ? 1 : -1;
-    }
-    return 0;
-  });
+  // Datos filtrados y ordenados para vista
+  const filteredAndSortedData = useMemo(() => {
+    // Filtrar por nom_doc
+    const filteredData = data.filter((item) => {
+      return !filterNomDoc || item.nom_doc === filterNomDoc;
+    });
+
+    // Ordenar
+    if (!sortField) return filteredData;
+
+    const dataCopy = [...filteredData];
+    dataCopy.sort((a, b) => {
+      if (a[sortField] < b[sortField]) {
+        return order === "asc" ? -1 : 1;
+      }
+      if (a[sortField] > b[sortField]) {
+        return order === "asc" ? 1 : -1;
+      }
+      return 0;
+    });
+    return dataCopy;
+  }, [data, filterNomDoc, sortField, order]);
+
+  // Datos solo filtrados por nom_doc para PDF
+  const dataForPDF = useMemo(() => {
+    return data.filter((item) => {
+      return !filterNomDoc || item.nom_doc === filterNomDoc;
+    });
+  }, [data, filterNomDoc]);
+
   ///GENERAR PDF INFORME
-  const generatePDF = () => {
+  const generatePDF = (datos) => {
     // Crear un nuevo documento PDF en orientación horizontal (landscape)
     const doc = new jsPDF("portrait");
 
@@ -286,19 +308,16 @@ function Informe2() {
     // Escribir el texto "Usuario:" en la posición calculada
     doc.text(usuarioText, usuarioX, 35);
 
-    // Definir los datos de la tabla
-    const userData = data
-      .map((iteb) => ({
-        nom_d: iteb.nom_doc,
-        nom_u: iteb.nom_usu,
-        id_bec: iteb.id_bec,
-        f_cargado: iteb.f_cargado,
+    // Preparar datos para la tabla
+    const userData = datos
+      .map((item, index) => ({
+        it: index + 1,
+        nom_d: item.nom_doc,
+        nom_u: item.nom_usu,
+        id_bec: item.id_bec,
+        f_cargado: item.f_cargado,
       }))
-      .sort((a, b) => a.nom_d.localeCompare(b.nom_d)) // Ordenar por nombre en orden alfabético ascendente
-      .map((iteb, nb) => ({
-        it: nb + 1, // Asignar el índice de forma ascendente después de ordenar
-        ...iteb, // Desestructurar el resto de las propiedades
-      }));
+      .sort((a, b) => a.nom_d.localeCompare(b.nom_d));
 
     // Definir las columnas de la tabla
     const columns = [
@@ -367,7 +386,11 @@ function Informe2() {
             <FaIcons.FaPlus /> Añadir
           </Button>
           &nbsp;&nbsp;
-          <Button color="primary" size="lg" onClick={generatePDF}>
+          <Button
+            color="success"
+            size="lg"
+            onClick={() => generatePDF(dataForPDF)}
+          >
             <FaIcons.FaFileDownload /> Reporte
           </Button>
         </div>
@@ -383,54 +406,81 @@ function Informe2() {
             <FaIcons.FaSearch /> Buscar
           </Button>
         </div>
-
+        <div className="frm">
+          {/* Selector para filtrar por nom_doc */}
+          <label>Filtrar por Documento:</label>
+          <select
+            value={filterNomDoc}
+            onChange={(e) => setFilterNomDoc(e.target.value)}
+            style={{ marginRight: "10px" }}
+          >
+            <option value="">Todos</option>
+            {[...new Set(data.map((item) => item.nom_doc))].map((doc, idx) => (
+              <option key={idx} value={doc}>
+                {doc}
+              </option>
+            ))}
+          </select>
+          {/* Si quieres otro filtro, agregalo aquí */}
+        </div>
         <Table className="frm" responsive="sm" id="tabl">
           <thead id="stahead">
-            <tr className="text-center">
+            <tr>
+              {/* Encabezado con ordenamiento */}
               <th>N°</th>
-              <th>
-                <span onClick={() => handleSortingChange("nom_doc")}>
-                  Nombre documento
-                  {sortField === "nom_doc" && order === "asc" ? (
+              <th
+                onClick={() => handleSortingChange("nom_doc")}
+                style={{ cursor: "pointer" }}
+              >
+                Nombre documento{" "}
+                {sortField === "nom_doc" ? (
+                  order === "asc" ? (
                     <FaIcons.FaSortUp />
-                  ) : sortField === "nom_doc" && order === "desc" ? (
-                    <FaIcons.FaSortDown />
                   ) : (
-                    <FaIcons.FaSort />
-                  )}
-                </span>
+                    <FaIcons.FaSortDown />
+                  )
+                ) : (
+                  <FaIcons.FaSort />
+                )}
               </th>
-              <th>
-                <span onClick={() => handleSortingChange("nom_usu")}>
-                  Usuario
-                  {sortField === "nom_usu" && order === "asc" ? (
+              <th
+                onClick={() => handleSortingChange("nom_usu")}
+                style={{ cursor: "pointer" }}
+              >
+                Usuario{" "}
+                {sortField === "nom_usu" ? (
+                  order === "asc" ? (
                     <FaIcons.FaSortUp />
-                  ) : sortField === "nom_usu" && order === "desc" ? (
-                    <FaIcons.FaSortDown />
                   ) : (
-                    <FaIcons.FaSort />
-                  )}
-                </span>
+                    <FaIcons.FaSortDown />
+                  )
+                ) : (
+                  <FaIcons.FaSort />
+                )}
               </th>
-              <th>
-                <span onClick={() => handleSortingChange("f_cargado")}>
-                  Fecha Cargado
-                  {sortField === "f_cargado" && order === "asc" ? (
+              <th
+                onClick={() => handleSortingChange("f_cargado")}
+                style={{ cursor: "pointer" }}
+              >
+                Fecha Cargado{" "}
+                {sortField === "f_cargado" ? (
+                  order === "asc" ? (
                     <FaIcons.FaSortUp />
-                  ) : sortField === "f_cargado" && order === "desc" ? (
-                    <FaIcons.FaSortDown />
                   ) : (
-                    <FaIcons.FaSort />
-                  )}
-                </span>
+                    <FaIcons.FaSortDown />
+                  )
+                ) : (
+                  <FaIcons.FaSort />
+                )}
               </th>
               <th>Acciones</th>
+              {/* Agrega otros encabezados si quieres */}
             </tr>
           </thead>
           <tbody>
-            {sortedData.map((item, n2) => (
-              <tr className="text-center" key={item.id_doc}>
-                <td>{n2 + 1}</td>
+            {filteredAndSortedData.map((item, index) => (
+              <tr key={item.id}>
+                <td>{index + 1}</td>
                 <td>{item.nom_doc}</td>
                 <td>{item.nom_usu}</td>
                 <td>{item.f_cargado}</td>
