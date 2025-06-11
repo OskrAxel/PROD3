@@ -297,20 +297,6 @@ function ListUserPost() {
     return 0;
   });
 
-  // // Función para obtener datos del usuario por ID
-  // const fetchUserData = async (id) => {
-  //   try {
-  //     const response = await fetch(`${baseUrl}/usuarios/${id}`);
-  //     if (!response.ok) {
-  //       throw new Error(`Error HTTP: ${response.status}`);
-  //     }
-  //     const data = await response.json();
-  //     return data; // si la API devuelve un solo objeto
-  //   } catch (error) {
-  //     console.error("Error al obtener los datos del usuario:", error);
-  //     return null;
-  //   }
-  // };
   ///GENERAR PDF INFORME
   const generatePDF = () => {
     // Crear un nuevo documento PDF en orientación horizontal (landscape)

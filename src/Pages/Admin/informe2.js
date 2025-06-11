@@ -387,7 +387,7 @@ function Informe2() {
           </Button>
           &nbsp;&nbsp;
           <Button
-            color="success"
+            color="primary"
             size="lg"
             onClick={() => generatePDF(dataForPDF)}
           >
@@ -408,7 +408,7 @@ function Informe2() {
         </div>
         <div className="frm">
           {/* Selector para filtrar por nom_doc */}
-          <label>Filtrar por Documento:</label>
+          <label>Filtrar por Documento:</label>&nbsp;&nbsp;
           <select
             value={filterNomDoc}
             onChange={(e) => setFilterNomDoc(e.target.value)}

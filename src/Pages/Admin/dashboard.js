@@ -92,46 +92,6 @@ const Administrador = () => {
     }
     return estimado;
   };
-
-  ////Listar region becarios
-  const [ciudad, setCiudad] = useState([]);
-  const [region, setRegion] = useState([]);
-
-  const peticionGetbecC = async () => {
-    await axios
-      .get(`https://bqef-bo.com/api/A/ciuCB.php`)
-      .then((response) => {
-        //console.log(response.data);
-        var respuesta = response.data;
-        var auxCiu = [],
-          auxReg = [];
-
-        respuesta.forEach((elemento) => {
-          auxCiu.push(elemento.ciu_sup_bec);
-          auxReg.push(elemento.region);
-        });
-
-        setCiudad(auxCiu);
-        setRegion(auxReg);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-  ////Listar becarios
-  const [dataB, setDataB] = useState([]);
-
-  const peticionGetB = async () => {
-    await axios
-      .get(`https://bqef-bo.com/api/A/dashBE.php`)
-      .then((response) => {
-        //console.log(response.data);;
-        setDataB(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
   ////GET PERSONAL
   const [dataP, setDataP] = useState([]);
   const peticionGetP = async () => {
@@ -148,6 +108,40 @@ const Administrador = () => {
   const [dataF, setDataF] = useState([]);
   const [dataFI, setDataFI] = useState([]);
   const [dataL, setDataL] = useState([]);
+
+  ///API GENERAL
+  const [dataRes, setDataRes] = useState([]);
+  const [anios, setAnios] = useState([]);
+  const [aniosB, setAniosB] = useState([]);
+  const [ciudad, setCiudad] = useState([]);
+  const [region, setRegion] = useState([]);
+  const [pruLoData, setPruLoData] = useState([]);
+
+  async function peticionResumenDatos() {
+    try {
+      const res = await axios.get("https://bqef-bo.com/api/A/apiDash.php");
+      // console.log("Datos recibidos:", res.data);
+      setDataRes(res.data);
+      // Extraer años y conteos
+      if (res.data.anios && Array.isArray(res.data.anios)) {
+        setAnios(res.data.anios.map((item) => item.anio_sup_bec));
+        setAniosB(res.data.anios.map((item) => parseInt(item.conteo, 10)));
+      }
+      // Extraer ciudades y conteos
+      if (res.data.ciudades && Array.isArray(res.data.ciudades)) {
+        setCiudad(res.data.ciudades.map((item) => item.ciu_sup_bec));
+        setRegion(res.data.ciudades.map((item) => parseInt(item.conteo, 10)));
+      }
+      // Extraer datos pru_lo
+      if (res.data.pru_lo && Array.isArray(res.data.pru_lo)) {
+        setPruLoData(res.data.pru_lo);
+      }
+    } catch (error) {
+      console.error("Error al obtener los datos:", error);
+    }
+  }
+
+  ////
 
   ///Mostrar fecha cargado informe
   useEffect(() => {
@@ -180,6 +174,8 @@ const Administrador = () => {
     peticionGetFI();
     peticionGetF();
     peticionGetLog();
+    // Llamar a la función
+    peticionResumenDatos();
   }, []);
 
   ////Listar informes entregados
@@ -197,8 +193,6 @@ const Administrador = () => {
   };
   useEffect(() => {
     peticionGet1bec();
-    peticionGetbecC();
-    peticionGetB();
     peticionGetP();
     peticionGetI();
   }, []);
@@ -214,7 +208,7 @@ const Administrador = () => {
     Legend
   );
   const data = {
-    labels: anio,
+    labels: anios,
     datasets: [
       {
         label: "Inscritos",
@@ -223,7 +217,7 @@ const Administrador = () => {
         borderWidth: 3,
         hoverBackgroundColor: "rgba(49, 51, 124, 0.8)",
         hoverBorderColor: "rgba(49, 51, 124)",
-        data: anioB,
+        data: aniosB,
       },
     ],
   };
@@ -833,11 +827,14 @@ const Administrador = () => {
                   Becarios
                 </CardSubtitle>
                 <CardText>
-                  {dataB.map((item) => (
-                    <b key={item.id} style={{ color: "rgb(33 33 185)" }}>
-                      {item.CBec}
+                  {Object.keys(dataRes).length > 0 &&
+                  dataRes.total_usuarios !== undefined ? (
+                    <b style={{ color: "rgb(33 33 185)" }}>
+                      {dataRes.total_usuarios}
                     </b>
-                  ))}
+                  ) : (
+                    <span>No hay datos disponibles</span>
+                  )}
                 </CardText>
                 <Button
                   className="btn-success"
@@ -877,11 +874,14 @@ const Administrador = () => {
                   Personal
                 </CardSubtitle>
                 <CardText>
-                  {dataP.map((item) => (
-                    <b key={item.id} style={{ color: "rgb(33 33 185)" }}>
-                      {item.CPer}
+                  {Object.keys(dataRes).length > 0 &&
+                  dataRes.total_personal !== undefined ? (
+                    <b style={{ color: "rgb(33 33 185)" }}>
+                      {dataRes.total_personal}
                     </b>
-                  ))}
+                  ) : (
+                    <span>No hay datos disponibles</span>
+                  )}
                 </CardText>
                 <Link
                   to="/Administrador/usuarios-adm"
@@ -920,11 +920,14 @@ const Administrador = () => {
                   Entregados
                 </CardSubtitle>
                 <CardText>
-                  {dataI.map((item) => (
-                    <b key={item.id_doc} style={{ color: "rgb(33 33 185)" }}>
-                      {item.CInf}
+                  {Object.keys(dataRes).length > 0 &&
+                  dataRes.total_informes !== undefined ? (
+                    <b style={{ color: "rgb(33 33 185)" }}>
+                      {dataRes.total_informes}
                     </b>
-                  ))}
+                  ) : (
+                    <span>No hay datos disponibles</span>
+                  )}
                 </CardText>
                 <Button
                   className="btn-success"
@@ -963,11 +966,15 @@ const Administrador = () => {
                   Informes
                 </CardSubtitle>
                 <CardText>
-                  {dataF.map((item) => (
-                    <b key={item.id_fech} style={{ color: "rgb(33 33 185)" }}>
-                      {item.fech_lit}
+                  {Object.keys(dataRes).length > 0 &&
+                  dataRes.ultimo_fecha_ent &&
+                  dataRes.ultimo_fecha_ent.fech_lit ? (
+                    <b style={{ color: "rgb(33 33 185)" }}>
+                      {dataRes.ultimo_fecha_ent.fech_lit}
                     </b>
-                  ))}
+                  ) : (
+                    <span>No hay datos disponibles</span>
+                  )}
                 </CardText>
                 <Button disabled className="btn-success">
                   Ver
@@ -1034,14 +1041,22 @@ const Administrador = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {dataL.map((usr, nu) => (
-                      <tr className="text-center" key={usr.id_l}>
-                        <td>{nu + 1}</td>
-                        <td>{usr.usr_mod}</td>
-                        <td>{usr.detalle}</td>
-                        <td>{usr.fechaA}</td>
+                    {pruLoData.length > 0 ? (
+                      pruLoData.map((usr, nu) => (
+                        <tr className="text-center" key={usr.id_l}>
+                          <td>{nu + 1}</td>
+                          <td>{usr.usr_mod}</td>
+                          <td>{usr.detalle}</td>
+                          <td>{usr.fechaA}</td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan="4" className="text-center">
+                          No hay actividades recientes
+                        </td>
                       </tr>
-                    ))}
+                    )}
                   </tbody>
                 </Table>
               </div>

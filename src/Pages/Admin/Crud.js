@@ -20,6 +20,7 @@ import * as FaIcons from "react-icons/fa";
 import axios from "axios";
 import "../Bec/bec.scss";
 import jsPDF from "jspdf";
+import "jspdf-autotable";
 import logos from "../../components/img/base/111.png";
 import logos2 from "../../Pages/Admin/documentos/convocatoria/logo.jpeg";
 import DefaultProfileImage from "../../components/img/base/Default.png"; // <-- Importa la imagen
@@ -413,15 +414,24 @@ function ListUser() {
     setOrder(sortOrder);
   };
 
-  const sortedData = data.sort((a, b) => {
-    if (a[sortField] < b[sortField]) {
-      return order === "asc" ? -1 : 1;
-    }
-    if (a[sortField] > b[sortField]) {
-      return order === "asc" ? 1 : -1;
-    }
-    return 0;
-  });
+  // const sortedData = data.sort((a, b) => {
+  //   if (a[sortField] < b[sortField]) {
+  //     return order === "asc" ? -1 : 1;
+  //   }
+  //   if (a[sortField] > b[sortField]) {
+  //     return order === "asc" ? 1 : -1;
+  //   }
+  //   return 0;
+  // });
+  const sortedData = React.useMemo(() => {
+    if (!sortField) return data;
+    const sorted = [...data].sort((a, b) => {
+      if (a[sortField] < b[sortField]) return order === "asc" ? -1 : 1;
+      if (a[sortField] > b[sortField]) return order === "asc" ? 1 : -1;
+      return 0;
+    });
+    return sorted;
+  }, [data, sortField, order]);
 
   ///GENERAR PDF INFORME
   const generatePDF = () => {
