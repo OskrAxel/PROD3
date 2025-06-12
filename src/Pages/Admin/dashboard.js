@@ -39,78 +39,79 @@ import * as FaIcons from "react-icons/fa";
 import { Link } from "react-router-dom";
 
 const Administrador = () => {
-  ////GET BECARIOS AÑOS
-  const [anio, setAnio] = useState([]);
-  const [anioB, setAnioB] = useState([]);
-  const [incrementos, setIncrementos] = useState([]);
-  const [estimado, setEstimado] = useState([]);
-  ///Listar años becarios
-  const peticionGet1bec = async () => {
-    await axios
-      .get(`https://bqef-bo.com/api/A/anioAB.php`)
-      .then((response) => {
-        var respuesta = response.data;
-        var auxAnio = [],
-          auxAnioB = [];
+  //GET BECARIOS AÑOS
+  // const [anio, setAnio] = useState([]);
+  // const [anioB, setAnioB] = useState([]);
+  // const [incrementos, setIncrementos] = useState([]);
+  // const [estimado, setEstimado] = useState([]);
+  // ///Listar años becarios
+  // const peticionGet1bec = async () => {
+  //   await axios
+  //     .get(`https://bqef-bo.com/api/A/anioAB.php`)
+  //     .then((response) => {
+  //       var respuesta = response.data;
+  //       var auxAnio = [],
+  //         auxAnioB = [];
 
-        respuesta.forEach((elemento) => {
-          auxAnio.push(elemento.anio_sup_bec);
-          auxAnioB.push(elemento.Inscritos);
-        });
+  //       respuesta.forEach((elemento) => {
+  //         auxAnio.push(elemento.anio_sup_bec);
+  //         auxAnioB.push(elemento.Inscritos);
+  //       });
 
-        setAnio(auxAnio);
-        setAnioB(auxAnioB);
-        const incrementos = calcularIncremento(auxAnioB);
-        setIncrementos(incrementos);
-        const estimado = calcularEstimado(auxAnioB, incrementos);
-        setEstimado(estimado); // Actualizar el estado con el estimado poblacional
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
+  //       setAnio(auxAnio);
+  //       setAnioB(auxAnioB);
+  //       const incrementos = calcularIncremento(auxAnioB);
+  //       setIncrementos(incrementos);
+  //       const estimado = calcularEstimado(auxAnioB, incrementos);
+  //       setEstimado(estimado); // Actualizar el estado con el estimado poblacional
+  //     })
+  //     .catch((error) => {
+  //       console.log(error);
+  //     });
+  // };
 
-  const calcularIncremento = (anioB) => {
-    const incrementos = [];
-    for (let i = 1; i < anioB.length; i++) {
-      const incremento = ((anioB[i] - anioB[i - 1]) / anioB[i - 1]) * 100;
-      incrementos.push(incremento);
-    }
-    return incrementos;
-  };
+  // const calcularIncremento = (anioB) => {
+  //   const incrementos = [];
+  //   for (let i = 1; i < anioB.length; i++) {
+  //     const incremento = ((anioB[i] - anioB[i - 1]) / anioB[i - 1]) * 100;
+  //     incrementos.push(incremento);
+  //   }
+  //   return incrementos;
+  // };
 
-  const calcularEstimado = (anioB, incrementos) => {
-    const estimado = [];
-    const promedioIncremento =
-      incrementos.reduce((a, b) => a + b, 0) / incrementos.length;
-    let ultimoValor = anioB[anioB.length - 1];
-    for (let i = 0; i < 30; i++) {
-      // Predecir los próximos 5 años
-      const estimadoValor = ultimoValor * (1 + promedioIncremento / 100);
-      estimado.push(estimadoValor);
-      ultimoValor = estimadoValor; // Actualizar el último valor para la próxima iteración
-    }
-    return estimado;
-  };
-  ////GET PERSONAL
-  const [dataP, setDataP] = useState([]);
-  const peticionGetP = async () => {
-    await axios
-      .get(`https://bqef-bo.com/api/A/dashPER.php`)
-      .then((response) => {
-        //console.log(response.data);;
-        setDataP(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-  const [dataF, setDataF] = useState([]);
-  const [dataFI, setDataFI] = useState([]);
-  const [dataL, setDataL] = useState([]);
+  // const calcularEstimado = (anioB, incrementos) => {
+  //   const estimado = [];
+  //   const promedioIncremento =
+  //     incrementos.reduce((a, b) => a + b, 0) / incrementos.length;
+  //   let ultimoValor = anioB[anioB.length - 1];
+  //   for (let i = 0; i < 30; i++) {
+  //     // Predecir los próximos 5 años
+  //     const estimadoValor = ultimoValor * (1 + promedioIncremento / 100);
+  //     estimado.push(estimadoValor);
+  //     ultimoValor = estimadoValor; // Actualizar el último valor para la próxima iteración
+  //   }
+  //   return estimado;
+  // };
+  // //GET PERSONAL
+  // const [dataP, setDataP] = useState([]);
+  // const peticionGetP = async () => {
+  //   await axios
+  //     .get(`https://bqef-bo.com/api/A/dashPER.php`)
+  //     .then((response) => {
+  //       //console.log(response.data);;
+  //       setDataP(response.data);
+  //     })
+  //     .catch((error) => {
+  //       console.log(error);
+  //     });
+  // };
+  // const [dataF, setDataF] = useState([]);
+  // const [dataFI, setDataFI] = useState([]);
+  // const [dataL, setDataL] = useState([]);
 
   ///API GENERAL
   const [dataRes, setDataRes] = useState([]);
+  const [dataRes2, setDataRes2] = useState([]);
   const [anios, setAnios] = useState([]);
   const [aniosB, setAniosB] = useState([]);
   const [ciudad, setCiudad] = useState([]);
@@ -120,8 +121,17 @@ const Administrador = () => {
   async function peticionResumenDatos() {
     try {
       const res = await axios.get("https://bqef-bo.com/api/A/apiDash.php");
-      // console.log("Datos recibidos:", res.data);
+      console.log("Datos recibidos:", res.data);
       setDataRes(res.data);
+      // Guardar solo la lista para la tabla
+      if (
+        res.data.informes_responsables &&
+        Array.isArray(res.data.informes_responsables)
+      ) {
+        setDataRes2(res.data.informes_responsables);
+      } else {
+        setDataRes2([]); // En caso de que no exista o no sea array
+      }
       // Extraer años y conteos
       if (res.data.anios && Array.isArray(res.data.anios)) {
         setAnios(res.data.anios.map((item) => item.anio_sup_bec));
@@ -141,61 +151,61 @@ const Administrador = () => {
     }
   }
 
-  ////
+  // ////
 
-  ///Mostrar fecha cargado informe
+  // ///Mostrar fecha cargado informe
   useEffect(() => {
-    const peticionGetFI = async () => {
-      try {
-        const response = await axios.get(`https://bqef-bo.com/api/A/fecEI.php`);
-        //console.log(response.data);; // Imprime la respuesta en la consola
-        setDataFI(response.data);
-      } catch (error) {
-        console.error("Error fetching data: ", error);
-      }
-    };
+    //   const peticionGetFI = async () => {
+    //     try {
+    //       const response = await axios.get(`https://bqef-bo.com/api/A/fecEI.php`);
+    //       //console.log(response.data);; // Imprime la respuesta en la consola
+    //       setDataFI(response.data);
+    //     } catch (error) {
+    //       console.error("Error fetching data: ", error);
+    //     }
+    //   };
 
-    ////Mostrar Fecha Entrega Informe
-    const peticionGetF = async () => {
-      try {
-        const response = await axios.get(`https://bqef-bo.com/api/A/fecEP.php`);
-        //console.log(response.data);; // Imprime la respuesta en la consola
-        setDataF(response.data);
-      } catch (error) {
-        console.error("Error fetching data: ", error);
-      }
-    };
-    ////Listar Logs de eventos
-    async function peticionGetLog() {
-      const res = await axios.get(`https://bqef-bo.com/api/A/logLM.php`);
-      setDataL(res.data);
-      // console.log(res.data);
-    }
-    peticionGetFI();
-    peticionGetF();
-    peticionGetLog();
+    //   ////Mostrar Fecha Entrega Informe
+    //   const peticionGetF = async () => {
+    //     try {
+    //       const response = await axios.get(`https://bqef-bo.com/api/A/fecEP.php`);
+    //       //console.log(response.data);; // Imprime la respuesta en la consola
+    //       setDataF(response.data);
+    //     } catch (error) {
+    //       console.error("Error fetching data: ", error);
+    //     }
+    //   };
+    //   ////Listar Logs de eventos
+    //   async function peticionGetLog() {
+    //     const res = await axios.get(`https://bqef-bo.com/api/A/logLM.php`);
+    //     setDataL(res.data);
+    //     // console.log(res.data);
+    //   }
+    // peticionGetFI();
+    // peticionGetF();
+    // peticionGetLog();
     // Llamar a la función
     peticionResumenDatos();
   }, []);
 
-  ////Listar informes entregados
-  const [dataI, setDataI] = useState([]);
-  const peticionGetI = async () => {
-    await axios
-      .get(`https://bqef-bo.com/api/A/dashINF.php`)
-      .then((response) => {
-        //console.log(response.data);;
-        setDataI(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-  useEffect(() => {
-    peticionGet1bec();
-    peticionGetP();
-    peticionGetI();
-  }, []);
+  // ////Listar informes entregados
+  // const [dataI, setDataI] = useState([]);
+  // const peticionGetI = async () => {
+  //   await axios
+  //     .get(`https://bqef-bo.com/api/A/dashINF.php`)
+  //     .then((response) => {
+  //       //console.log(response.data);;
+  //       setDataI(response.data);
+  //     })
+  //     .catch((error) => {
+  //       console.log(error);
+  //     });
+  // };
+  // useEffect(() => {
+  //   // peticionGet1bec();
+  //   // peticionGetP();
+  //   peticionGetI();
+  // }, []);
   ////GRAFICO BARRAS
   ChartJS.register(
     CategoryScale,
@@ -329,11 +339,11 @@ const Administrador = () => {
   /////proyección
   ChartJS.register(CategoryScale, LinearScale, LineElement, PointElement);
   const datosGrafico = {
-    labels: anio,
+    labels: anios,
     datasets: [
       {
         label: "Registros actuales",
-        data: anioB,
+        data: aniosB,
         borderColor: "rgb(49, 51, 124, 0.5)",
         backgroundColor: "rgb(49, 51, 124, 0.5)",
         pointBackgroundColor: "rgb(49, 51, 124, 0.8)",
@@ -346,7 +356,7 @@ const Administrador = () => {
       },
       {
         label: "Incremento poblacional para el siguiente año",
-        data: incrementos,
+        data: "incrementos",
         borderColor: "rgba(54, 162, 235, 1)",
         backgroundColor: "rgba(54, 162, 235, 0.2)",
         pointBackgroundColor: "rgba(54, 162, 235, 1)",
@@ -359,7 +369,7 @@ const Administrador = () => {
       },
       {
         label: "Estimado Poblacional",
-        data: estimado,
+        data: "estimado",
         backgroundColor: "rgba(255, 206, 86, 0.2)",
         borderColor: "rgba(255, 206, 86, 1)",
         borderWidth: 1,
@@ -385,71 +395,76 @@ const Administrador = () => {
   const chartRef = useRef(null); // Referencia para el gráfico
 
   useEffect(() => {
-    // Cargar datos desde un API o un archivo JSON
-    fetch("https://bqef-bo.com/api/A/dashNotB.php")
+    // Cargar datos desde un API
+    fetch("https://bqef-bo.com/api/A/cruB.php")
       .then((res) => res.json())
-      .then((data) => setDataNG(data));
+      .then((data) => {
+        console.log("Datos recibidos:", data);
+        setDataNG(data);
+      })
+      .catch((error) => {
+        console.error("Error al cargar los datos:", error);
+      });
   }, []);
+  // const [selectedUser, setSelectedUser] = useState("");
 
-  const [selectedUser, setSelectedUser] = useState("");
-
-  const handleSelectUser = (e) => {
-    setSelectedUser(e.target.value);
-  };
+  // const handleSelectUser = (e) => {
+  //   setSelectedUser(e.target.value);
+  // };
   // const [selectedUser, setSelectedUser] = useState("");
   const [dataS, setDataS] = useState([]);
 
-  useEffect(() => {
-    setDataS(dataNG.filter((iteb) => iteb.id_bec === selectedUser));
-  }, [selectedUser, dataNG]);
+  // useEffect(() => {
+  //   setDataS(dataNG.filter((iteb) => iteb.id_bec === selectedUser));
+  // }, [selectedUser, dataNG]);
 
-  useEffect(() => {
-    // Filtrar datos para el usuario seleccionado
-    const filteredData = dataNG.filter((iteb) => iteb.id_bec === selectedUser);
+  // useEffect(() => {
+  //   // Filtrar datos para el usuario seleccionado
+  //   const filteredData = dataNG.filter((iteb) => iteb.id_bec === selectedUser);
 
-    // Crear datos para el gráfico
-    const data = {
-      labels: filteredData.map((iteb) => iteb.anio), // Año en el eje X
-      datasets: [
-        {
-          label: "Notas Gestión", // Etiqueta del conjunto de datos
-          data: filteredData.map((iteb) => iteb.promedio_semestre), // Nota A1 en el eje Y
-          borderColor: "rgb(49, 51, 124)", // Color de la línea
-          backgroundColor: "rgba(217, 83, 79, 0.6)", //
-          borderWidth: 2, // Ancho de la línea
-        },
-      ],
-    };
+  //   // Crear datos para el gráfico
+  //   const data = {
+  //     labels: filteredData.map((iteb) => iteb.anio_sup_bec), // Año en el eje X
+  //     datasets: [
+  //       {
+  //         label: "Notas Gestión", // Etiqueta del conjunto de datos
+  //         data: filteredData.map((iteb) => iteb.promedio_semestre), // Nota A1 en el eje Y
+  //         borderColor: "rgb(49, 51, 124)", // Color de la línea
+  //         backgroundColor: "rgba(217, 83, 79, 0.6)", //
+  //         borderWidth: 2, // Ancho de la línea
+  //       },
+  //     ],
+  //   };
 
-    // Crear opciones para el gráfico
-    const options = {
-      scales: {
-        y: {
-          beginAtZero: true, // Comienza el eje Y en 0
-        },
-      },
-    };
+  //   // Crear opciones para el gráfico
+  //   const options = {
+  //     scales: {
+  //       y: {
+  //         beginAtZero: true, // Comienza el eje Y en 0
+  //       },
+  //     },
+  //   };
 
-    setDatosGrafico(data);
-    setOpcionesGrafico(options);
-  }, [selectedUser, dataNG]);
+  //   setDatosGrafico(data);
+  //   setOpcionesGrafico(options);
+  // }, [selectedUser, dataNG]);
   /////seleccionar usuario
-  const uniqueUsers = [];
+  // const uniqueUsers = [];
 
   // Utiliza un Set para rastrear los IDs de los usuarios ya agregados
-  const userIds = new Set();
+  // const userIds = new Set();
 
-  dataNG.forEach((iteb) => {
-    // Solo agrega el usuario si su ID no ha sido agregado antes
-    if (!userIds.has(iteb.id_bec)) {
-      uniqueUsers.push({
-        id_bec: iteb.id_bec,
-        nombre: iteb.nombre,
-        apellido: iteb.apellido,
-      });
-      userIds.add(iteb.id_bec); // Marca el ID como agregado
-    }
-  });
+  // dataNG.forEach((iteb) => {
+  //   // Solo agrega el usuario si su ID no ha sido agregado antes
+  //   if (!userIds.has(iteb.id_bec)) {
+  //     uniqueUsers.push({
+  //       id_bec: iteb.id_bec,
+  //       nombre: iteb.nombre,
+  //       apellido: iteb.apellido,
+  //     });
+  //     userIds.add(iteb.id_bec); // Marca el ID como agregado
+  //   }
+  // });
   ////Abrir modal proyeccion
   const [alertVisible, setAlertVisible] = useState(true);
   const onDismiss = () => setAlertVisible(false);
@@ -648,7 +663,7 @@ const Administrador = () => {
   ///GENERAR PDF INFORME
   const generatePDFI = () => {
     // Crear un nuevo documento PDF en orientación horizontal (landscape)
-    const doc = new jsPDF("landscape");
+    const doc = new jsPDF("portrait");
 
     // Agregar logo al documento PDF
     doc.addImage(logos, "PNG", 10, 10, 20, 10);
@@ -690,7 +705,7 @@ const Administrador = () => {
     doc.setFont("helvetica", "bold");
 
     // Definir el texto "Usuario: "
-    const usuarioText = "Usuario: Personal Administrativo";
+    const usuarioText = "Usuario: Administrador Sistema";
 
     // Calcular el ancho del texto
     const usuarioWidth = doc.getTextWidth(usuarioText);
@@ -704,40 +719,39 @@ const Administrador = () => {
     const userData = [];
 
     // Recorrer dataF y dataFI para llenar tableData
-    dataF.forEach((itemF) => {
-      const fechaActual = new Date(itemF.fecha);
 
-      dataFI.forEach((item, n1) => {
-        const fechaDocumento = new Date(item.f_cargado);
-        const fnull = new Date(0);
+    const fechaActual = new Date(dataRes.ultimo_fecha_ent.fecha);
 
-        let estado = "";
-        let analisis = ""; // Nueva variable para el análisis
+    dataRes2.forEach((item, n1) => {
+      const fechaDocumento = new Date(item.f_cargado);
+      const fnull = new Date(0);
 
-        if (fechaDocumento.toISOString() === fechaActual.toISOString()) {
-          estado = "ENTREGADO";
-          analisis = "Aprobado"; // Asignar texto correspondiente
-        } else if (fechaDocumento > fechaActual) {
-          estado = "RETRASO";
-          analisis = "Advertencia"; // Asignar texto correspondiente
-        } else if (fechaDocumento.toISOString() === fnull.toISOString()) {
-          estado = "PENDIENTE";
-          analisis = "Tomar en cuenta retiro"; // Asignar texto correspondiente
-        } else {
-          estado = "ENTREGADO";
-          analisis = "Aprobado"; // Asignar texto correspondiente
-        }
+      let estado = "";
+      let analisis = ""; // Nueva variable para el análisis
 
-        // Agregar los datos a la tabla
-        userData.push([
-          n1 + 1,
-          item.responsable,
-          item.nom_doc,
-          item.f_cargado,
-          estado,
-          analisis, // Agregar el análisis a la fila
-        ]);
-      });
+      if (fechaDocumento.toISOString() === fechaActual.toISOString()) {
+        estado = "ENTREGADO";
+        analisis = "Aprobado"; // Asignar texto correspondiente
+      } else if (fechaDocumento > fechaActual) {
+        estado = "RETRASO";
+        analisis = "Advertencia"; // Asignar texto correspondiente
+      } else if (fechaDocumento.toISOString() === fnull.toISOString()) {
+        estado = "PENDIENTE";
+        analisis = "Tomar en cuenta retiro"; // Asignar texto correspondiente
+      } else {
+        estado = "ENTREGADO";
+        analisis = "Aprobado"; // Asignar texto correspondiente
+      }
+
+      // Agregar los datos a la tabla
+      userData.push([
+        n1 + 1,
+        item.responsable,
+        item.nom_doc,
+        item.f_cargado,
+        estado,
+        analisis, // Agregar el análisis a la fila
+      ]);
     });
 
     // Definir los encabezados de la tabla
@@ -809,6 +823,33 @@ const Administrador = () => {
     const url = URL.createObjectURL(pdfBlob);
     window.open(url, "_blank");
   };
+  ///////
+  // Crear usuarios únicos
+  const uniqueUsers = React.useMemo(() => {
+    const seen = new Set();
+    return (dataRes.notas || []).filter((item) => {
+      if (item.id_bec && !seen.has(item.id_bec)) {
+        seen.add(item.id_bec);
+        return true;
+      }
+      return false;
+    });
+  }, [dataRes]);
+
+  // Estado para usuario seleccionado
+  const [selectedUser, setSelectedUser] = useState("");
+
+  // Función para manejar selección
+  const handleSelectUser = (e) => {
+    setSelectedUser(e.target.value);
+  };
+
+  // Filtrar notas según usuario seleccionado
+  const filteredNotas = React.useMemo(() => {
+    if (!selectedUser) return [];
+    return (dataRes.notas || []).filter((item) => item.id_bec === selectedUser);
+  }, [dataRes, selectedUser]);
+
   return (
     <div id="main_content">
       <div className="tra">
@@ -1140,52 +1181,53 @@ const Administrador = () => {
               </tr>
             </thead>
             <tbody>
-              {dataF.map((itemF) => (
-                <>
-                  <tr key={itemF.id_fech}></tr>
-                  {dataFI.map((item, n1) => {
-                    const fechaActual = new Date(itemF.fecha);
-                    const fechaDocumento = new Date(item.f_cargado);
-                    const fnull = new Date(0);
+              {dataRes2.length > 0 ? (
+                dataRes2.map((itemF, index) => {
+                  const fechaActual = new Date(dataRes.ultimo_fecha_ent.fecha); // o la fecha que uses
+                  const fechaDocumento = new Date(itemF.f_cargado);
+                  const fnull = new Date(0);
 
-                    let estado = "";
-                    let color = "";
+                  let estado = "";
+                  let color = "";
 
-                    if (
-                      fechaDocumento.toISOString() === fechaActual.toISOString()
-                    ) {
-                      estado = "ENTREGADO";
-                      color = "#2E8B57";
-                    } else if (fechaDocumento > fechaActual) {
-                      estado = "RETRASO";
-                      color = "#CD5C5C";
-                    } else if (
-                      fechaDocumento.toISOString() === fnull.toISOString()
-                    ) {
-                      estado = "PENDIENTE";
-                      color = "#db922e";
-                    } else {
-                      estado = "ENTREGADO";
-                      color = "#2E8B57";
-                    }
+                  if (
+                    fechaDocumento.toISOString() === fechaActual.toISOString()
+                  ) {
+                    estado = "ENTREGADO";
+                    color = "#2E8B57";
+                  } else if (fechaDocumento > fechaActual) {
+                    estado = "RETRASO";
+                    color = "#db922e";
+                  } else if (
+                    fechaDocumento.toISOString() === fnull.toISOString()
+                  ) {
+                    estado = "PENDIENTE";
+                    color = "#CD5C5C";
+                  } else {
+                    estado = "ENTREGADO";
+                    color = "#2E8B57";
+                  }
 
-                    return (
-                      <tr className="text-center" key={item.id_doc}>
-                        <td>{n1 + 1}</td>
-                        <td>{item.responsable}</td>
-                        <td>{item.nom_doc}</td>
-                        <td>{item.f_cargado}</td>
-                        <td
-                          align="center"
-                          style={{ color: "white", backgroundColor: color }}
-                        >
-                          {estado}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </>
-              ))}
+                  return (
+                    <tr className="text-center" key={itemF.id_fech}>
+                      <td>{index + 1}</td>
+                      <td>{itemF.responsable}</td>
+                      <td>{itemF.nom_doc}</td>
+                      <td>{itemF.f_cargado}</td>
+                      <td
+                        align="center"
+                        style={{ color: "white", backgroundColor: color }}
+                      >
+                        {estado}
+                      </td>
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr>
+                  <td colSpan="5">No hay datos para mostrar</td>
+                </tr>
+              )}
             </tbody>
           </Table>
         </ModalBody>
@@ -1215,19 +1257,21 @@ const Administrador = () => {
           </Button>
           <hr></hr>
           <Input
-            className="form-control"
             type="select"
+            className="form-control"
             onChange={handleSelectUser}
+            value={selectedUser}
           >
             <option value="">Seleccione becario</option>
             {uniqueUsers
-              .sort((a, b) => a.nombre.localeCompare(b.nombre)) // Ordena por nombre
-              .map((usuario, index) => (
-                <option key={usuario.id_bec} value={usuario.id_bec}>
-                  {index + 1}. {usuario.nombre} {usuario.apellido}
+              .sort((a, b) => (a.nombre ?? "").localeCompare(b.nombre ?? ""))
+              .map((user, index) => (
+                <option key={user.id_bec} value={user.id_bec}>
+                  {index + 1}. {user.nombre} {user.apellido}
                 </option>
               ))}
           </Input>
+          <hr></hr>
           <Table id="tabl">
             <thead id="stahead">
               <tr className="text-center">
@@ -1239,29 +1283,25 @@ const Administrador = () => {
                 <th>N. Evaluación</th>
               </tr>
             </thead>
+            {/* Tabla con datos filtrados */}
             <tbody>
-              {dataS.reduce((acc, iteb, nb) => {
-                // Verificar si el semestre no es vacío o null
-                if (iteb.semestre && iteb.semestre !== "null") {
-                  acc.push(
-                    <tr key={iteb.id_bec + nb} className="text-center">
-                      <td>{acc.length + 1}</td>{" "}
-                      {/* Contador que inicia desde 1 */}
-                      <td>
-                        {iteb.nombre} {iteb.apellido}
-                      </td>
-                      <td>{iteb.promedio_semestre}</td>
-                      <td>{iteb.anio}</td>
-                      <td>{iteb.semestre}</td>
-                      <td>{iteb.nota_eva}</td>
-                    </tr>
-                  );
-                }
-                return acc;
-              }, [])}
+              {filteredNotas
+                .filter((iteb) => iteb.semestre && iteb.semestre !== "null")
+                .map((iteb, index) => (
+                  <tr key={iteb.id_bec + index} className="text-center">
+                    <td>{index + 1}</td>
+                    <td>
+                      {iteb.nombre} {iteb.apellido}
+                    </td>
+                    <td>{iteb.promedio_semestre ?? "N/A"}</td>
+                    <td>{iteb.anio ?? "N/A"}</td>
+                    <td>{iteb.semestre ?? "N/A"}</td>
+                    <td>{iteb.nota_eva ?? "N/A"}</td>
+                  </tr>
+                ))}
             </tbody>
           </Table>
-          <Card body>
+          {/* <Card body>
             <CardTitle tag="h6">Estadísticas</CardTitle>
             <CardText
               className="text-center"
@@ -1274,7 +1314,7 @@ const Administrador = () => {
             <div style={{ width: "100%", height: "400px" }} ref={chartRef}>
               <Line data={datosGraficoN} options={opcionesGraficoN} />
             </div>
-          </Card>
+          </Card> */}
         </ModalBody>
       </Modal>
 
