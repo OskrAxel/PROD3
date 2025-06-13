@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import "../Bec/bec.scss";
-import jsPDF from "jspdf";
+import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
 import logos from "../../components/img/base/111.png";
 import {
@@ -38,77 +38,18 @@ import axios from "axios";
 import * as FaIcons from "react-icons/fa";
 import { Link } from "react-router-dom";
 
+// Colores definidos fuera del componente
+const coloresPorAnio = [
+  "rgba(255, 99, 132, 0.8)", // Rojo
+  "rgba(54, 162, 235, 0.8)", // Azul
+  "rgba(255, 206, 86, 0.8)", // Amarillo
+  "rgba(75, 192, 192, 0.8)", // Verde
+  "rgba(153, 102, 255, 0.8)", // Morado
+  "rgba(255, 159, 64, 0.8)", // Naranja
+  // Agrega más si es necesario
+];
+
 const Administrador = () => {
-  //GET BECARIOS AÑOS
-  // const [anio, setAnio] = useState([]);
-  // const [anioB, setAnioB] = useState([]);
-  // const [incrementos, setIncrementos] = useState([]);
-  // const [estimado, setEstimado] = useState([]);
-  // ///Listar años becarios
-  // const peticionGet1bec = async () => {
-  //   await axios
-  //     .get(`https://bqef-bo.com/api/A/anioAB.php`)
-  //     .then((response) => {
-  //       var respuesta = response.data;
-  //       var auxAnio = [],
-  //         auxAnioB = [];
-
-  //       respuesta.forEach((elemento) => {
-  //         auxAnio.push(elemento.anio_sup_bec);
-  //         auxAnioB.push(elemento.Inscritos);
-  //       });
-
-  //       setAnio(auxAnio);
-  //       setAnioB(auxAnioB);
-  //       const incrementos = calcularIncremento(auxAnioB);
-  //       setIncrementos(incrementos);
-  //       const estimado = calcularEstimado(auxAnioB, incrementos);
-  //       setEstimado(estimado); // Actualizar el estado con el estimado poblacional
-  //     })
-  //     .catch((error) => {
-  //       console.log(error);
-  //     });
-  // };
-
-  // const calcularIncremento = (anioB) => {
-  //   const incrementos = [];
-  //   for (let i = 1; i < anioB.length; i++) {
-  //     const incremento = ((anioB[i] - anioB[i - 1]) / anioB[i - 1]) * 100;
-  //     incrementos.push(incremento);
-  //   }
-  //   return incrementos;
-  // };
-
-  // const calcularEstimado = (anioB, incrementos) => {
-  //   const estimado = [];
-  //   const promedioIncremento =
-  //     incrementos.reduce((a, b) => a + b, 0) / incrementos.length;
-  //   let ultimoValor = anioB[anioB.length - 1];
-  //   for (let i = 0; i < 30; i++) {
-  //     // Predecir los próximos 5 años
-  //     const estimadoValor = ultimoValor * (1 + promedioIncremento / 100);
-  //     estimado.push(estimadoValor);
-  //     ultimoValor = estimadoValor; // Actualizar el último valor para la próxima iteración
-  //   }
-  //   return estimado;
-  // };
-  // //GET PERSONAL
-  // const [dataP, setDataP] = useState([]);
-  // const peticionGetP = async () => {
-  //   await axios
-  //     .get(`https://bqef-bo.com/api/A/dashPER.php`)
-  //     .then((response) => {
-  //       //console.log(response.data);;
-  //       setDataP(response.data);
-  //     })
-  //     .catch((error) => {
-  //       console.log(error);
-  //     });
-  // };
-  // const [dataF, setDataF] = useState([]);
-  // const [dataFI, setDataFI] = useState([]);
-  // const [dataL, setDataL] = useState([]);
-
   ///API GENERAL
   const [dataRes, setDataRes] = useState([]);
   const [dataRes2, setDataRes2] = useState([]);
@@ -150,62 +91,10 @@ const Administrador = () => {
       console.error("Error al obtener los datos:", error);
     }
   }
-
-  // ////
-
-  // ///Mostrar fecha cargado informe
+  /// Mostrar fecha cargado informe
   useEffect(() => {
-    //   const peticionGetFI = async () => {
-    //     try {
-    //       const response = await axios.get(`https://bqef-bo.com/api/A/fecEI.php`);
-    //       //console.log(response.data);; // Imprime la respuesta en la consola
-    //       setDataFI(response.data);
-    //     } catch (error) {
-    //       console.error("Error fetching data: ", error);
-    //     }
-    //   };
-
-    //   ////Mostrar Fecha Entrega Informe
-    //   const peticionGetF = async () => {
-    //     try {
-    //       const response = await axios.get(`https://bqef-bo.com/api/A/fecEP.php`);
-    //       //console.log(response.data);; // Imprime la respuesta en la consola
-    //       setDataF(response.data);
-    //     } catch (error) {
-    //       console.error("Error fetching data: ", error);
-    //     }
-    //   };
-    //   ////Listar Logs de eventos
-    //   async function peticionGetLog() {
-    //     const res = await axios.get(`https://bqef-bo.com/api/A/logLM.php`);
-    //     setDataL(res.data);
-    //     // console.log(res.data);
-    //   }
-    // peticionGetFI();
-    // peticionGetF();
-    // peticionGetLog();
-    // Llamar a la función
     peticionResumenDatos();
   }, []);
-
-  // ////Listar informes entregados
-  // const [dataI, setDataI] = useState([]);
-  // const peticionGetI = async () => {
-  //   await axios
-  //     .get(`https://bqef-bo.com/api/A/dashINF.php`)
-  //     .then((response) => {
-  //       //console.log(response.data);;
-  //       setDataI(response.data);
-  //     })
-  //     .catch((error) => {
-  //       console.log(error);
-  //     });
-  // };
-  // useEffect(() => {
-  //   // peticionGet1bec();
-  //   // peticionGetP();
-  //   peticionGetI();
-  // }, []);
   ////GRAFICO BARRAS
   ChartJS.register(
     CategoryScale,
@@ -308,6 +197,7 @@ const Administrador = () => {
       },
     },
   };
+
   /////dataFI
   const [modalVer, setModalVer] = useState(false);
   const abrirCerrarModalVer = () => {
@@ -388,83 +278,6 @@ const Administrador = () => {
       },
     },
   };
-  ////Listar Notas Gestión Becarios
-  const [dataNG, setDataNG] = useState([]);
-  const [datosGraficoN, setDatosGrafico] = useState({});
-  const [opcionesGraficoN, setOpcionesGrafico] = useState({});
-  const chartRef = useRef(null); // Referencia para el gráfico
-
-  useEffect(() => {
-    // Cargar datos desde un API
-    fetch("https://bqef-bo.com/api/A/cruB.php")
-      .then((res) => res.json())
-      .then((data) => {
-        console.log("Datos recibidos:", data);
-        setDataNG(data);
-      })
-      .catch((error) => {
-        console.error("Error al cargar los datos:", error);
-      });
-  }, []);
-  // const [selectedUser, setSelectedUser] = useState("");
-
-  // const handleSelectUser = (e) => {
-  //   setSelectedUser(e.target.value);
-  // };
-  // const [selectedUser, setSelectedUser] = useState("");
-  const [dataS, setDataS] = useState([]);
-
-  // useEffect(() => {
-  //   setDataS(dataNG.filter((iteb) => iteb.id_bec === selectedUser));
-  // }, [selectedUser, dataNG]);
-
-  // useEffect(() => {
-  //   // Filtrar datos para el usuario seleccionado
-  //   const filteredData = dataNG.filter((iteb) => iteb.id_bec === selectedUser);
-
-  //   // Crear datos para el gráfico
-  //   const data = {
-  //     labels: filteredData.map((iteb) => iteb.anio_sup_bec), // Año en el eje X
-  //     datasets: [
-  //       {
-  //         label: "Notas Gestión", // Etiqueta del conjunto de datos
-  //         data: filteredData.map((iteb) => iteb.promedio_semestre), // Nota A1 en el eje Y
-  //         borderColor: "rgb(49, 51, 124)", // Color de la línea
-  //         backgroundColor: "rgba(217, 83, 79, 0.6)", //
-  //         borderWidth: 2, // Ancho de la línea
-  //       },
-  //     ],
-  //   };
-
-  //   // Crear opciones para el gráfico
-  //   const options = {
-  //     scales: {
-  //       y: {
-  //         beginAtZero: true, // Comienza el eje Y en 0
-  //       },
-  //     },
-  //   };
-
-  //   setDatosGrafico(data);
-  //   setOpcionesGrafico(options);
-  // }, [selectedUser, dataNG]);
-  /////seleccionar usuario
-  // const uniqueUsers = [];
-
-  // Utiliza un Set para rastrear los IDs de los usuarios ya agregados
-  // const userIds = new Set();
-
-  // dataNG.forEach((iteb) => {
-  //   // Solo agrega el usuario si su ID no ha sido agregado antes
-  //   if (!userIds.has(iteb.id_bec)) {
-  //     uniqueUsers.push({
-  //       id_bec: iteb.id_bec,
-  //       nombre: iteb.nombre,
-  //       apellido: iteb.apellido,
-  //     });
-  //     userIds.add(iteb.id_bec); // Marca el ID como agregado
-  //   }
-  // });
   ////Abrir modal proyeccion
   const [alertVisible, setAlertVisible] = useState(true);
   const onDismiss = () => setAlertVisible(false);
@@ -483,183 +296,6 @@ const Administrador = () => {
       &times;
     </Button>
   );
-  ///GENERAR PDF ESTADO ACADEMICO
-  const generatePDF = async (userId) => {
-    console.log(`Generando PDF para el usuario ${userId}`);
-    const doc = new jsPDF();
-
-    // Agregar logo al documento PDF
-    doc.addImage(logos, "PNG", 10, 10, 20, 10);
-
-    // Establecer la fuente en negrita
-    doc.setFont("helvetica", "bold");
-
-    // Agregar título "FONDO DE EDUCACIÓN" al documento PDF
-    doc.setFontSize(12);
-    const title = "FONDO DE EDUCACION DE CUAQUEROS BOLIVIANOS";
-    const titleWidth = doc.getTextWidth(title);
-    const x = (doc.internal.pageSize.width - titleWidth) / 2; // Calcular posición X para centrar
-    const y = 20; // Posición Y del título
-
-    // Escribir el título
-    doc.text(title, x, y);
-
-    // Dibujar la línea subrayando el título
-    doc.line(x, y + 1, x + titleWidth, y + 1); // Dibuja la línea
-
-    // Restablecer la fuente a normal
-    doc.setFont("helvetica", "normal");
-
-    // Agregar subtítulo "Reporte" al documento PDF
-    doc.setFontSize(12);
-    const subtitle = "Reporte Acádemico: " + userId;
-    const subtitleWidth = doc.getTextWidth(subtitle);
-    const subtitleX = (doc.internal.pageSize.width - subtitleWidth) / 2; // Calcular posición X para centrar
-    doc.text(subtitle, subtitleX, 38);
-
-    // Agregar fecha al documento PDF
-    const fecha = new Date();
-    const dia = fecha.getDate();
-    const mes = fecha.getMonth() + 1;
-    const año = fecha.getFullYear();
-    doc.setFontSize(9);
-    doc.text(`Fecha: ${dia}/${mes}/${año}`, 10, 25);
-
-    // Establecer la fuente en negrita
-    doc.setFont("helvetica", "bold");
-    doc.text("Usuario: Administrador Sistema", 145, 30);
-
-    // Definir los datos de la tabla de notas
-    const userData = dataS
-      .filter(
-        (iteb) =>
-          iteb.semestre !== null &&
-          iteb.semestre !== "" &&
-          iteb.semestre !== "null"
-      ) // Filtrar registros donde semestre no es null ni vacío
-      .map((iteb, nb) => ({
-        it: nb + 1,
-        nom_b: `${iteb.nombre} ${iteb.apellido}`,
-        nota: parseFloat(iteb.promedio_semestre), // Convertir a número
-        gest: iteb.anio,
-        sem: iteb.semestre,
-        nota_e: iteb.nota_eva,
-      }));
-
-    // Filtrar notas que son números válidos
-    const validNotas = userData.filter((iteb) => !isNaN(iteb.nota));
-
-    // Calcular el promedio de calificaciones
-    const totalNotas = validNotas.reduce((acc, curr) => acc + curr.nota, 0);
-    const cantidadNotas = validNotas.length;
-    const promedio = cantidadNotas > 0 ? totalNotas / cantidadNotas : 0;
-
-    // // Mostrar el promedio en consola o en el documento PDF
-    // console.log(`El promedio de calificaciones es: ${promedio.toFixed(2)}`);
-
-    // Definir las columnas de la tabla de notas
-    const columns = [
-      { header: "N°", dataKey: "it" },
-      { header: "Nombre Becario", dataKey: "nom_b" },
-      { header: "N. Académica", dataKey: "nota" },
-      { header: "Gestión", dataKey: "gest" },
-      { header: "Semestre", dataKey: "sem" },
-      { header: "N. Evaluación", dataKey: "nota_e" },
-    ];
-
-    // Agregar la tabla de notas al documento PDF
-    doc.autoTable(columns, userData, {
-      startY: 40,
-      margin: { top: 20, bottom: 20 },
-      bodyStyles: { fontSize: 9 },
-      headStyles: { fontSize: 10, fillColor: [10, 49, 67] },
-    });
-
-    // Si deseas agregar el promedio a la tabla PDF
-    doc.text(
-      `Promedio de Calificaciones: ${promedio.toFixed(2)}`,
-      14,
-      doc.autoTable.previous.finalY + 5
-    );
-
-    // Obtener todos los informes del becario
-    const informesResponse = await fetch(
-      `https://bqef-bo.com/api/A/cruCInf.php`
-    );
-    const informesData = await informesResponse.json();
-
-    // Filtrar los informes para el usuario seleccionado
-    const informesUserData = informesData
-      .filter((inform) => inform.id_bec === userId)
-      .map((inform, index) => ({
-        it: index + 1,
-        nom_usu: inform.nom_usu,
-        nom_doc: inform.nom_doc,
-        f_cargado: inform.f_cargado,
-      }));
-    // Agregar subtítulo "Reporte" al documento PDF
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(12);
-    const subtitle2 = "Reporte Informes: " + userId;
-    const subtitleWidth2 = doc.getTextWidth(subtitle2);
-    const subtitleX2 = (doc.internal.pageSize.width - subtitleWidth2) / 2; // Calcular posición X para centrar
-    const startY2 = doc.autoTable.previous.finalY + 13;
-    doc.text(subtitle2, subtitleX2, startY2);
-    // Definir las columnas de la tabla de informes
-    const informesColumns = [
-      { header: "N°", dataKey: "it" },
-      { header: "Nombre becario", dataKey: "nom_usu" },
-      { header: "Nombre Documento", dataKey: "nom_doc" },
-      { header: "Fecha", dataKey: "f_cargado" },
-    ];
-
-    // Agregar la tabla de informes al documento PDF
-    doc.autoTable(informesColumns, informesUserData, {
-      startY: doc.autoTable.previous.finalY + 15, // Ajusta la posición Y según la tabla anterior
-      margin: { top: 20, bottom: 20 },
-      bodyStyles: { fontSize: 9 },
-      headStyles: { fontSize: 10, fillColor: [10, 49, 67] },
-    });
-
-    // Capturar el gráfico y agregarlo al PDF
-    html2canvas(chartRef.current).then((canvas) => {
-      const imgData = canvas.toDataURL("image/png");
-      const imgWidth = 180; // Ajusta el ancho del gráfico
-      const imgHeight = (canvas.height * imgWidth) / canvas.width; // Mantiene la proporción
-
-      // Calcular la posición X para centrar el gráfico
-      const xCenter = (doc.internal.pageSize.width - imgWidth) / 2;
-
-      // Agregar el gráfico al PDF, después de la tabla de informes
-      doc.addImage(
-        imgData,
-        "PNG",
-        xCenter,
-        doc.autoTable.previous.finalY + 10,
-        imgWidth,
-        imgHeight
-      );
-
-      // Agregar número de página al documento PDF
-      var totalPages = doc.internal.getNumberOfPages();
-      for (let i = 1; i <= totalPages; i++) {
-        doc.setPage(i);
-        doc.setFontSize(9);
-        doc.text(
-          `Página ${i} de ${totalPages}`,
-          10,
-          doc.internal.pageSize.height - 10
-        );
-      }
-
-      // Convertir el documento PDF a blob
-      const pdfBlob = doc.output("blob");
-
-      // Abrir el PDF en una nueva ventana
-      const url = URL.createObjectURL(pdfBlob);
-      window.open(url, "_blank");
-    });
-  };
   ///GENERAR PDF INFORME
   const generatePDFI = () => {
     // Crear un nuevo documento PDF en orientación horizontal (landscape)
@@ -823,9 +459,74 @@ const Administrador = () => {
     const url = URL.createObjectURL(pdfBlob);
     window.open(url, "_blank");
   };
-  ///////
+
+  // Función para generar y abrir en una ventana el PDF
+  const generatePDF = async () => {
+    if (!selectedUser) {
+      alert("Por favor, seleccione un usuario");
+      return;
+    }
+
+    const doc = new jsPDF();
+
+    // Añadir encabezado
+    doc.setFontSize(16);
+    doc.text("Reporte de Usuario", 10, 10);
+
+    // Buscar datos del usuario
+    const usuario = uniqueUsers.find((u) => u.id_bec === selectedUser);
+    if (!usuario) {
+      alert("Usuario no encontrado");
+      return;
+    }
+
+    // Añadir datos del usuario
+    let yPos = 20;
+    doc.setFontSize(12);
+    doc.text(`Nombre: ${usuario.nombre} ${usuario.apellido}`, 10, yPos);
+    yPos += 10;
+    // Aquí puedes agregar más datos que quieras mostrar
+    const usuarioNotas = filteredNotas.filter((n) => n.id_bec === selectedUser);
+    usuarioNotas.forEach((nota, index) => {
+      doc.text(
+        `${index + 1}. N. Académica: ${
+          nota.promedio_semestre ?? "N/A"
+        }, Gestión: ${nota.anio ?? "N/A"}, Semestre: ${
+          nota.semestre ?? "N/A"
+        }, N. Evaluación: ${nota.nota_eva ?? "N/A"}`,
+        10,
+        yPos
+      );
+      yPos += 10;
+    });
+
+    // Capturar gráfico y agregarlo al PDF
+    const chartElement = document.getElementById("chartContainer");
+    if (chartElement) {
+      const canvas = await html2canvas(chartElement);
+      const imgData = canvas.toDataURL("image/png");
+      const imgWidth = 180;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      doc.addPage();
+      doc.setFontSize(14);
+      doc.text("Gráfico de Notas", 10, 10);
+      doc.addImage(imgData, "PNG", 10, 20, imgWidth, imgHeight);
+    }
+
+    // Obtener el PDF como un Blob
+    const pdfArrayBuffer = await doc.output("arraybuffer");
+    const pdfBlob = new Blob([pdfArrayBuffer], { type: "application/pdf" });
+    const url = URL.createObjectURL(pdfBlob);
+
+    // Abrir en una nueva pestaña
+    window.open(url, "_blank");
+
+    // Opcional: liberar el URL después de un tiempo
+    // setTimeout(() => URL.revokeObjectURL(url), 10000);
+  };
+
   // Crear usuarios únicos
-  const uniqueUsers = React.useMemo(() => {
+  const uniqueUsers = useMemo(() => {
     const seen = new Set();
     return (dataRes.notas || []).filter((item) => {
       if (item.id_bec && !seen.has(item.id_bec)) {
@@ -850,6 +551,94 @@ const Administrador = () => {
     return (dataRes.notas || []).filter((item) => item.id_bec === selectedUser);
   }, [dataRes, selectedUser]);
 
+  const { labels, chartData, pointColors } = React.useMemo(() => {
+    if (!selectedUser || filteredNotas.length === 0) {
+      return { labels: [], chartData: [], pointColors: [] };
+    }
+
+    // Filtrar notas válidas
+    const notasValidas = filteredNotas.filter(
+      (nota) =>
+        nota.promedio_semestre !== null &&
+        nota.promedio_semestre !== undefined &&
+        !isNaN(nota.promedio_semestre)
+    );
+
+    // Agrupar por año
+    const agrupacionPorAnio = {};
+    notasValidas.forEach((nota) => {
+      const anio = nota.anio ?? "Sin año";
+      if (!agrupacionPorAnio[anio]) {
+        agrupacionPorAnio[anio] = [];
+      }
+      agrupacionPorAnio[anio].push(nota.promedio_semestre);
+    });
+
+    const sortedAnios = Object.keys(agrupacionPorAnio).sort();
+
+    const labelsArray = sortedAnios;
+
+    const dataArray = [];
+    const colorArray = [];
+
+    sortedAnios.forEach((anio, index) => {
+      const notas = agrupacionPorAnio[anio];
+      notas.forEach((nota) => {
+        dataArray.push(nota);
+        // Asignar color basado en el índice del año
+        const color = coloresPorAnio[index % coloresPorAnio.length];
+        colorArray.push(color);
+      });
+    });
+
+    return {
+      labels: labelsArray,
+      chartData: dataArray,
+      pointColors: colorArray,
+    };
+  }, [filteredNotas, selectedUser]);
+
+  // Configuración del gráfico
+  const opcionesNotas = {
+    responsive: true,
+    plugins: {
+      title: {
+        display: true,
+        text: "Notas del Becario por Año",
+        font: {
+          size: 24, // tamaño de fuente grande
+          weight: "bold", // opcional: hacer el título en negrita
+        },
+      },
+    },
+    scales: {
+      y: {
+        min: 0,
+        max: 100,
+        beginAtZero: true,
+      },
+    },
+  };
+
+  const datosNotas = {
+    labels: labels,
+    datasets: [
+      {
+        label: "Notas",
+        data: chartData,
+        borderColor: "rgba(49, 51, 124, 0.5)",
+        backgroundColor: "rgba(49, 51, 124, 0.2)",
+        fill: false,
+        pointBackgroundColor: pointColors,
+        pointBorderColor: "rgba(49, 51, 124, 0.5)",
+        pointBorderWidth: 1,
+        pointRadius: 8, // Aumenta el tamaño de los puntos
+        pointHoverRadius: 12, // Aumenta tamaño en hover
+        pointHoverBackgroundColor: "rgba(49, 51, 124, 0.4)",
+        pointHoverBorderColor: "rgba(49, 51, 124, 0.7)",
+      },
+    ],
+  };
   return (
     <div id="main_content">
       <div className="tra">
@@ -1248,11 +1037,7 @@ const Administrador = () => {
           Estado Académico Becarios
         </ModalHeader>
         <ModalBody>
-          <Button
-            color="primary"
-            size="lg"
-            onClick={() => generatePDF(selectedUser)}
-          >
+          <Button color="primary" size="lg" onClick={generatePDF}>
             <FaIcons.FaFileDownload /> Reporte
           </Button>
           <hr></hr>
@@ -1301,20 +1086,12 @@ const Administrador = () => {
                 ))}
             </tbody>
           </Table>
-          {/* <Card body>
-            <CardTitle tag="h6">Estadísticas</CardTitle>
-            <CardText
-              className="text-center"
-              style={{ color: "rgb(33 33 185)" }}
-            >
-              <b>
-                Becario: {selectedUser ? selectedUser : "Seleccione un becario"}
-              </b>
-            </CardText>
-            <div style={{ width: "100%", height: "400px" }} ref={chartRef}>
-              <Line data={datosGraficoN} options={opcionesGraficoN} />
+          <Card body>
+            {/* Gráfico de línea */}
+            <div id="chartContainer" style={{ width: "100%", height: "400px" }}>
+              <Line data={datosNotas} options={opcionesNotas} />
             </div>
-          </Card> */}
+          </Card>
         </ModalBody>
       </Modal>
 
