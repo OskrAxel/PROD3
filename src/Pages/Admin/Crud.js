@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Input,
   Modal,
@@ -15,16 +15,31 @@ import {
   Table,
   Alert,
   Spinner,
+  Card,
 } from "reactstrap";
+
+import { Line } from "react-chartjs-2";
 import * as FaIcons from "react-icons/fa";
 import axios from "axios";
 import "../Bec/bec.scss";
 import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
 import "jspdf-autotable";
 import logos from "../../components/img/base/111.png";
 import logos2 from "../../Pages/Admin/documentos/convocatoria/logo.jpeg";
 import DefaultProfileImage from "../../components/img/base/Default.png"; // <-- Importa la imagen
 import Swal from "sweetalert2";
+
+// Colores definidos fuera del componente
+const coloresPorAnio = [
+  "rgba(255, 99, 132, 0.8)", // Rojo
+  "rgba(54, 162, 235, 0.8)", // Azul
+  "rgba(255, 206, 86, 0.8)", // Amarillo
+  "rgba(75, 192, 192, 0.8)", // Verde
+  "rgba(153, 102, 255, 0.8)", // Morado
+  "rgba(255, 159, 64, 0.8)", // Naranja
+  // Agrega más si es necesario
+];
 
 function ListUser() {
   const [loading, setLoading] = useState(true);
@@ -198,7 +213,6 @@ function ListUser() {
     setModalEditar(!modalEditar);
   };
   ////modal
-
   const abrirCerrarModalVerPerfil = () => {
     setModalOpen(!modalOpen);
   };
@@ -206,6 +220,17 @@ function ListUser() {
   const abrirCerrarModalEliminar = () => {
     setModalEliminar(!modalEliminar);
   };
+  ////Modal REPORTE NOTAS
+  const [modalVerNot, setModalVerNot] = useState(false);
+  const abrirCerrarModalVerNot = () => {
+    setModalVerNot(!modalVerNot);
+  };
+  const toggle = () => setModalVerNot(!modalVerNot);
+  const closeBtn2 = (
+    <Button className="close" onClick={() => abrirCerrarModalVerNot()}>
+      &times;
+    </Button>
+  );
   ////Datos usuario Administrador
   const [dataAdm, setDataAdm] = useState({});
   const peticionGetAdm = async () => {
@@ -249,6 +274,24 @@ function ListUser() {
       setLoading(false);
     }
   }
+  // Estado
+  const [dataRes, setDataRes] = useState([]);
+
+  // Función para obtener datos
+  async function peticionResumenDatos() {
+    try {
+      const res = await axios.get("https://bqef-bo.com/api/A/apiDash.php");
+      console.log("Datos recibidos:", res.data);
+      setDataRes(res.data);
+    } catch (error) {
+      console.error("Error al obtener los datos:", error);
+    }
+  }
+
+  // Ejecutar al cargar
+  useEffect(() => {
+    peticionResumenDatos();
+  }, []);
 
   /////Crear Usuario becario
   async function peticionPost(e) {
@@ -413,16 +456,6 @@ function ListUser() {
     setSortField(accessor);
     setOrder(sortOrder);
   };
-
-  // const sortedData = data.sort((a, b) => {
-  //   if (a[sortField] < b[sortField]) {
-  //     return order === "asc" ? -1 : 1;
-  //   }
-  //   if (a[sortField] > b[sortField]) {
-  //     return order === "asc" ? 1 : -1;
-  //   }
-  //   return 0;
-  // });
   const sortedData = React.useMemo(() => {
     if (!sortField) return data;
     const sorted = [...data].sort((a, b) => {
@@ -432,7 +465,293 @@ function ListUser() {
     });
     return sorted;
   }, [data, sortField, order]);
+  ///
+  // Función para generar y abrir en una ventana el PDF
+  const generatePDFN = async () => {
+    if (!selectedUser) {
+      alert("Por favor, seleccione un usuario");
+      return;
+    }
 
+    const doc = new jsPDF("portrait");
+
+    // Agregar logo
+    if (logos) {
+      doc.addImage(logos, "PNG", 10, 10, 20, 10);
+    }
+
+    // Establecer la fuente en negrita
+    doc.setFont("helvetica", "bold");
+
+    // Agregar título "FONDO DE EDUCACIÓN" al documento PDF
+    doc.setFontSize(12);
+    const title = "FONDO DE EDUCACION DE CUAQUEROS BOLIVIANOS";
+    const titleWidth = doc.getTextWidth(title);
+    const x = (doc.internal.pageSize.width - titleWidth) / 2; // Calcular posición X para centrar
+    const y = 20; // Posición Y del título
+
+    // Escribir el título
+    doc.text(title, x, y);
+
+    // Dibujar la línea subrayando el título
+    doc.line(x, y + 1, x + titleWidth, y + 1); // Dibuja la línea
+
+    // Restablecer la fuente a normal
+    doc.setFont("helvetica", "normal");
+
+    // Agregar subtítulo "Reporte" al documento PDF
+    const subtitle = "Reporte Informes";
+    const subtitleWidth = doc.getTextWidth(subtitle);
+    const subtitleX = (doc.internal.pageSize.width - subtitleWidth) / 2; // Calcular posición X para centrar
+    doc.text(subtitle, subtitleX, 30);
+
+    // Fecha
+    const fecha = new Date();
+    const dia = fecha.getDate();
+    const mes = fecha.getMonth() + 1;
+    const año = fecha.getFullYear();
+    doc.setFontSize(9);
+    doc.text(`Fecha: ${dia}/${mes}/${año}`, 10, 25);
+
+    // Usuario
+    const usuario = uniqueUsers.find((u) => u.id_bec === selectedUser);
+    if (!usuario) {
+      alert("Usuario no encontrado");
+      return;
+    }
+    // Establecer la fuente en negrita
+    doc.setFont("helvetica", "bold");
+
+    // Definir el texto "Usuario: "
+    const usuarioText = "Usuario: Administrador Sistema";
+
+    // Calcular el ancho del texto
+    const usuarioWidth = doc.getTextWidth(usuarioText);
+
+    // Calcular la posición X para alinearlo a la derecha
+    const usuarioX = doc.internal.pageSize.width - usuarioWidth - 10; // 10 mm de margen desde el borde derecho
+
+    // Escribir el texto "Usuario:" en la posición calculada
+    doc.text(usuarioText, usuarioX, 35);
+
+    // Datos del usuario
+    let yPos = 40;
+
+    // Datos de notas en formato tabla
+    const usuarioNotas = filteredNotas.filter((n) => n.id_bec === selectedUser);
+    const tableColumns = [
+      { header: "N°", dataKey: "n" },
+      { header: "Nombre Becario", dataKey: "nombre" },
+      { header: "N. Académica", dataKey: "promedio_semestre" },
+      { header: "Gestión", dataKey: "anio" },
+      { header: "Semestre", dataKey: "semestre" },
+      { header: "N. Evaluación", dataKey: "nota_eva" },
+    ];
+
+    // Filtrar las notas para eliminar valores null o vacíos
+    const filasFiltradas = usuarioNotas.filter(
+      (n) =>
+        n.promedio_semestre != null &&
+        n.promedio_semestre !== "" &&
+        n.anio != null &&
+        n.anio !== "" &&
+        n.semestre != null &&
+        n.semestre !== "" &&
+        n.nota_eva != null &&
+        n.nota_eva !== ""
+    );
+
+    // Crear los datos de fila para la tabla
+    const tableRows = filasFiltradas.map((nota, index) => ({
+      n: index + 1,
+      nombre: nota.nombre + " " + nota.apellido,
+      promedio_semestre: nota.promedio_semestre,
+      anio: nota.anio,
+      semestre: nota.semestre,
+      nota_eva: nota.nota_eva,
+    }));
+
+    // Agregar la tabla en la posición actual
+    // Puedes ajustar el margin y altura si quieres más espacio
+    doc.autoTable({
+      startY: yPos,
+      head: [tableColumns.map((col) => col.header)],
+      body: tableRows.map((row) => Object.values(row)),
+      // theme: "grid",
+      styles: { fontSize: 10 },
+      headStyles: { fontSize: 9, fillColor: [10, 49, 67] },
+    });
+
+    // La posición después de la tabla
+    const finalY = doc.lastAutoTable.finalY + 10; // un poco de margen
+
+    // Capturar gráfico y agregarlo debajo de la tabla
+    const chartElement = document.getElementById("chartContainer");
+    if (chartElement) {
+      const canvas = await html2canvas(chartElement);
+      const imgData = canvas.toDataURL("image/png");
+      const imgWidth = 180;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      // Agregar título del gráfico
+      doc.setFontSize(14);
+      doc.setFont("helvetica", "bold");
+      doc.text("Gráfico de Notas", 10, finalY);
+      // Agregar imagen del gráfico debajo
+      doc.addImage(imgData, "PNG", 10, finalY + 5, imgWidth, imgHeight);
+    }
+
+    // Número de páginas
+    const totalPages = doc.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      doc.setFontSize(9);
+      doc.text(
+        `Página ${i} de ${totalPages}`,
+        10,
+        doc.internal.pageSize.getHeight() - 10
+      );
+    }
+
+    // Descargar o mostrar el PDF
+    const pdfArrayBuffer = await doc.output("arraybuffer");
+    const pdfBlob = new Blob([pdfArrayBuffer], { type: "application/pdf" });
+    const url = URL.createObjectURL(pdfBlob);
+    window.open(url, "_blank");
+  };
+
+  // Crear usuarios únicos
+  const uniqueUsers = useMemo(() => {
+    const seen = new Set();
+    return (dataRes.notas || []).filter((item) => {
+      if (item.id_bec && !seen.has(item.id_bec)) {
+        seen.add(item.id_bec);
+        return true;
+      }
+      return false;
+    });
+  }, [dataRes]);
+
+  // Estado para usuario seleccionado
+  const [selectedUser, setSelectedUser] = useState("");
+
+  // Función para manejar selección
+  const handleSelectUser = (e) => {
+    setSelectedUser(e.target.value);
+  };
+
+  // Filtrar notas según usuario seleccionado
+  const filteredNotas = React.useMemo(() => {
+    if (!selectedUser) return [];
+    return (dataRes.notas || []).filter((item) => item.id_bec === selectedUser);
+  }, [dataRes, selectedUser]);
+
+  const { labels, chartData, pointColors } = React.useMemo(() => {
+    if (!selectedUser || filteredNotas.length === 0) {
+      return { labels: [], chartData: [], pointColors: [] };
+    }
+
+    // Filtrar notas válidas
+    const notasValidas = filteredNotas.filter(
+      (nota) =>
+        nota.promedio_semestre !== null &&
+        nota.promedio_semestre !== undefined &&
+        !isNaN(nota.promedio_semestre)
+    );
+
+    // Agrupar por año y semestre
+    const agrupacionPorAnioSemestre = {};
+    notasValidas.forEach((nota) => {
+      const anio = nota.anio ?? "Sin año";
+      const semestre = nota.semestre ?? "N/A"; // o puedes usar "Semestre 1", "Semestre 2" si tienes esa info
+      const etiqueta = `${anio}(${semestre})`;
+      // const etiqueta = `${anio} - Semestre ${semestre}`;
+      if (!agrupacionPorAnioSemestre[etiqueta]) {
+        agrupacionPorAnioSemestre[etiqueta] = [];
+      }
+      agrupacionPorAnioSemestre[etiqueta].push(nota.promedio_semestre);
+    });
+
+    // Ordenar las etiquetas si quieres un orden lógico
+    const sortedEtiquetas = Object.keys(agrupacionPorAnioSemestre).sort(
+      (a, b) => {
+        // Puedes definir una lógica personalizada para ordenar, por ejemplo, por año
+        const [anioA, semA] = a.split(" - ");
+        const [anioB, semB] = b.split(" - ");
+        // Ordenar por año numérico
+        const anioNumA = parseInt(anioA) || 0;
+        const anioNumB = parseInt(anioB) || 0;
+        if (anioNumA !== anioNumB) {
+          return anioNumA - anioNumB;
+        }
+        // Si los años son iguales, ordenar por semestre
+        const semNumA = parseInt(semA) || 0;
+        const semNumB = parseInt(semB) || 0;
+        return semNumA - semNumB;
+      }
+    );
+
+    const labelsArray = sortedEtiquetas;
+
+    const dataArray = [];
+    const colorArray = [];
+
+    sortedEtiquetas.forEach((etiqueta, index) => {
+      const notas = agrupacionPorAnioSemestre[etiqueta];
+      notas.forEach((nota) => {
+        dataArray.push(nota);
+        const color = coloresPorAnio[index % coloresPorAnio.length];
+        colorArray.push(color);
+      });
+    });
+
+    return {
+      labels: labelsArray,
+      chartData: dataArray,
+      pointColors: colorArray,
+    };
+  }, [filteredNotas, selectedUser]);
+
+  // Configuración del gráfico
+  const opcionesNotas = {
+    responsive: true,
+    plugins: {
+      title: {
+        display: true,
+        text: "Tasa de crecimiento anual (%)",
+        font: {
+          size: 24, // tamaño de fuente grande
+          weight: "bold", // opcional: hacer el título en negrita
+        },
+      },
+    },
+    scales: {
+      y: {
+        min: 0,
+        max: 100,
+        beginAtZero: true,
+      },
+    },
+  };
+
+  const datosNotas = {
+    labels: labels,
+    datasets: [
+      {
+        label: "Notas",
+        data: chartData,
+        borderColor: "rgba(49, 51, 124, 0.5)",
+        backgroundColor: "rgba(49, 51, 124, 0.2)",
+        fill: false,
+        pointBackgroundColor: pointColors,
+        pointBorderColor: "rgba(49, 51, 124, 0.5)",
+        pointBorderWidth: 1,
+        pointRadius: 8, // Aumenta el tamaño de los puntos
+        pointHoverRadius: 12, // Aumenta tamaño en hover
+        pointHoverBackgroundColor: "rgba(49, 51, 124, 0.4)",
+        pointHoverBorderColor: "rgba(49, 51, 124, 0.7)",
+      },
+    ],
+  };
   ///GENERAR PDF INFORME
   const generatePDF = () => {
     // Crear un nuevo documento PDF en orientación horizontal (landscape)
@@ -1423,6 +1742,14 @@ function ListUser() {
           <Button color="secondary" size="lg" onClick={generateUserProfilePDF}>
             <FaIcons.FaFileDownload /> Horarios
           </Button>
+          &nbsp;&nbsp;
+          <Button
+            color="secondary"
+            size="lg"
+            onClick={() => abrirCerrarModalVerNot()}
+          >
+            <FaIcons.FaAddressBook /> Notas
+          </Button>
         </div>
 
         <div className="frm containerInput">
@@ -2161,6 +2488,72 @@ function ListUser() {
               No
             </Button>
           </ModalFooter>
+        </Modal>
+        {/* Modal VER REPORTE CUENTAS BECARIOS*/}
+        <Modal isOpen={modalVerNot} size="lg">
+          <ModalHeader className="header_mo" toggle={toggle} close={closeBtn2}>
+            Estado Académico Becarios
+          </ModalHeader>
+          <ModalBody>
+            <Button color="primary" size="lg" onClick={generatePDFN}>
+              <FaIcons.FaFileDownload /> Reporte
+            </Button>
+            <hr></hr>
+            <Input
+              type="select"
+              className="form-control"
+              onChange={handleSelectUser}
+              value={selectedUser}
+            >
+              <option value="">Seleccione becario</option>
+              {uniqueUsers
+                .sort((a, b) => (a.nombre ?? "").localeCompare(b.nombre ?? ""))
+                .map((user, index) => (
+                  <option key={user.id_bec} value={user.id_bec}>
+                    {index + 1}. {user.nombre} {user.apellido}
+                  </option>
+                ))}
+            </Input>
+            <hr></hr>
+            <Table id="tabl">
+              <thead id="stahead">
+                <tr className="text-center">
+                  <th>N°</th>
+                  <th>Nombre Becario</th>
+                  <th>N. Académica</th>
+                  <th>Gestión</th>
+                  <th>Semestre</th>
+                  <th>N. Evaluación</th>
+                </tr>
+              </thead>
+              {/* Tabla con datos filtrados */}
+              <tbody>
+                {filteredNotas
+                  .filter((iteb) => iteb.semestre && iteb.semestre !== "null")
+                  .map((iteb, index) => (
+                    <tr key={iteb.id_bec + index} className="text-center">
+                      <td>{index + 1}</td>
+                      <td>
+                        {iteb.nombre} {iteb.apellido}
+                      </td>
+                      <td>{iteb.promedio_semestre ?? "N/A"}</td>
+                      <td>{iteb.anio ?? "N/A"}</td>
+                      <td>{iteb.semestre ?? "N/A"}</td>
+                      <td>{iteb.nota_eva ?? "N/A"}</td>
+                    </tr>
+                  ))}
+              </tbody>
+            </Table>
+            <Card body>
+              {/* Gráfico de línea */}
+              <div
+                id="chartContainer"
+                style={{ width: "100%", height: "400px" }}
+              >
+                <Line data={datosNotas} options={opcionesNotas} />
+              </div>
+            </Card>
+          </ModalBody>
         </Modal>
       </div>
     </div>

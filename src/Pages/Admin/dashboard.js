@@ -25,14 +25,15 @@ import {
   Chart as ChartJS,
   CategoryScale,
   LinearScale,
+  LineElement,
   BarElement,
+  PointElement,
   Title,
   Tooltip,
   Legend,
   ArcElement,
-  LineElement,
-  PointElement,
 } from "chart.js";
+
 import { Bar, Doughnut, Line } from "react-chartjs-2";
 import axios from "axios";
 import * as FaIcons from "react-icons/fa";
@@ -48,9 +49,92 @@ const coloresPorAnio = [
   "rgba(255, 159, 64, 0.8)", // Naranja
   // Agrega más si es necesario
 ];
+const calcularTasaYPrediccion = (
+  anios,
+  aniosB,
+  setTasaPromedio,
+  setPrediccion,
+  setGraficoTasas,
+  setGraficoValores
+) => {
+  const tasas = [];
+
+  // Añadimos una tasa de 0 para el primer año
+  tasas.push(0);
+
+  // Calcula tasas año a año desde el segundo
+  for (let i = 1; i < aniosB.length; i++) {
+    const valorAnterior = aniosB[i - 1];
+    const valorActual = aniosB[i];
+    if (valorAnterior !== 0) {
+      const tasa = (valorActual - valorAnterior) / valorAnterior;
+      tasas.push(tasa);
+    } else {
+      tasas.push(0);
+    }
+  }
+
+  // Promedio de tasas excluyendo la primera si quieres
+  const tasasSinPrimero = tasas.slice(1);
+  const tasaProm =
+    tasasSinPrimero.reduce((acc, t) => acc + t, 0) / tasasSinPrimero.length;
+  setTasaPromedio(tasaProm);
+
+  // Predicción para el siguiente año
+  const ultimoValor = aniosB[aniosB.length - 1];
+  const predValor = ultimoValor * (1 + tasaProm);
+  setPrediccion(predValor);
+
+  // Datos para gráfico de tasas (porcentaje)
+  const tasasPorAño = anios.map((anio, index) => ({
+    anio,
+    tasa: tasas[index],
+  }));
+
+  // Datos para el gráfico de valores incluyendo predicción
+  const aniosConPrediccion = [
+    ...anios,
+    (parseInt(anios[anios.length - 1]) + 1).toString(),
+  ];
+  const valoresConPrediccion = [...aniosB, predValor];
+
+  // Configuración del gráfico de tasas
+  setGraficoTasas({
+    labels: anios, // Incluye el primer año
+    datasets: [
+      {
+        label: "Tasa de crecimiento (%)",
+        data: tasasPorAño.map((item) => (item.tasa * 100).toFixed(2)),
+        backgroundColor: "rgba(123, 125, 179, 0.7)",
+        borderColor: "rgba(49, 51, 124, 0.7)",
+        borderWidth: 3,
+        hoverBackgroundColor: "rgba(123, 125, 179, 0.7)",
+        hoverBorderColor: "rgba(49, 51, 124, 0.7)",
+        fill: false,
+      },
+    ],
+  });
+
+  // Configuración del gráfico de valores
+  setGraficoValores({
+    labels: aniosConPrediccion,
+    datasets: [
+      {
+        label: "Conteo de usuarios",
+        data: valoresConPrediccion,
+        backgroundColor: "rgba(185, 226, 194, 0.7)",
+        borderColor: "rgba(29, 116, 48, 0.7)",
+        borderWidth: 3,
+        hoverBackgroundColor: "rgba(185, 226, 194, 0.7)",
+        hoverBorderColor: "rgba(29, 116, 48, 0.7)",
+        fill: false,
+      },
+    ],
+  });
+};
 
 const Administrador = () => {
-  ///API GENERAL
+  // Estado
   const [dataRes, setDataRes] = useState([]);
   const [dataRes2, setDataRes2] = useState([]);
   const [anios, setAnios] = useState([]);
@@ -58,32 +142,46 @@ const Administrador = () => {
   const [ciudad, setCiudad] = useState([]);
   const [region, setRegion] = useState([]);
   const [pruLoData, setPruLoData] = useState([]);
+  /////
+  const [tasaPromedio, setTasaPromedio] = useState(null);
+  const [prediccion, setPrediccion] = useState(null);
+  const [graficoTasas, setGraficoTasas] = useState({});
+  const [graficoValores, setGraficoValores] = useState({});
 
+  // Función para obtener datos
   async function peticionResumenDatos() {
     try {
       const res = await axios.get("https://bqef-bo.com/api/A/apiDash.php");
       console.log("Datos recibidos:", res.data);
       setDataRes(res.data);
-      // Guardar solo la lista para la tabla
+
+      // Informes responsables
       if (
         res.data.informes_responsables &&
         Array.isArray(res.data.informes_responsables)
       ) {
         setDataRes2(res.data.informes_responsables);
       } else {
-        setDataRes2([]); // En caso de que no exista o no sea array
+        setDataRes2([]);
       }
-      // Extraer años y conteos
+
+      // Años y conteos
       if (res.data.anios && Array.isArray(res.data.anios)) {
-        setAnios(res.data.anios.map((item) => item.anio_sup_bec));
-        setAniosB(res.data.anios.map((item) => parseInt(item.conteo, 10)));
+        const aniosArray = res.data.anios.map((item) => item.anio_sup_bec);
+        const conteoArray = res.data.anios.map((item) =>
+          parseInt(item.conteo, 10)
+        );
+        setAnios(aniosArray);
+        setAniosB(conteoArray);
       }
-      // Extraer ciudades y conteos
+
+      // Ciudades y regiones
       if (res.data.ciudades && Array.isArray(res.data.ciudades)) {
         setCiudad(res.data.ciudades.map((item) => item.ciu_sup_bec));
         setRegion(res.data.ciudades.map((item) => parseInt(item.conteo, 10)));
       }
-      // Extraer datos pru_lo
+
+      // Datos pru_lo
       if (res.data.pru_lo && Array.isArray(res.data.pru_lo)) {
         setPruLoData(res.data.pru_lo);
       }
@@ -91,21 +189,65 @@ const Administrador = () => {
       console.error("Error al obtener los datos:", error);
     }
   }
-  /// Mostrar fecha cargado informe
+
+  // Ejecutar al cargar
   useEffect(() => {
     peticionResumenDatos();
   }, []);
+  useEffect(() => {
+    if (anios.length > 1 && aniosB.length === anios.length) {
+      calcularTasaYPrediccion(
+        anios,
+        aniosB,
+        setTasaPromedio,
+        setPrediccion,
+        setGraficoTasas,
+        setGraficoValores
+      );
+    }
+  }, [anios, aniosB]);
   ////GRAFICO BARRAS
   ChartJS.register(
     CategoryScale,
     LinearScale,
     BarElement,
+    PointElement,
     Title,
     Tooltip,
     ArcElement,
+    LineElement,
     Tooltip,
     Legend
   );
+  /////proyeccion opciones
+  // Define las opciones fuera del estado o en un lugar adecuado
+  const opcionesTasas = {
+    responsive: true,
+    plugins: {
+      title: {
+        display: true,
+        text: "Tasa de crecimiento anual (%)",
+        font: {
+          size: 24,
+          weight: "bold",
+        },
+      },
+    },
+  };
+  const opcionesValores = {
+    responsive: true,
+    plugins: {
+      title: {
+        display: true,
+        text: "Conteo de usuarios y predicción",
+        font: {
+          size: 24,
+          weight: "bold",
+        },
+      },
+    },
+  };
+  /////
   const data = {
     labels: anios,
     datasets: [
@@ -197,8 +339,7 @@ const Administrador = () => {
       },
     },
   };
-
-  /////dataFI
+  ///dataFI
   const [modalVer, setModalVer] = useState(false);
   const abrirCerrarModalVer = () => {
     setModalVer(!modalVer);
@@ -225,58 +366,6 @@ const Administrador = () => {
   const [modalProy, setModalProy] = useState(false);
   const abrirCerrarModalProy = () => {
     setModalProy(!modalProy);
-  };
-  /////proyección
-  ChartJS.register(CategoryScale, LinearScale, LineElement, PointElement);
-  const datosGrafico = {
-    labels: anios,
-    datasets: [
-      {
-        label: "Registros actuales",
-        data: aniosB,
-        borderColor: "rgb(49, 51, 124, 0.5)",
-        backgroundColor: "rgb(49, 51, 124, 0.5)",
-        pointBackgroundColor: "rgb(49, 51, 124, 0.8)",
-        pointBorderColor: "rgb(49, 51, 124, 0.5)",
-        pointBorderWidth: 1,
-        pointRadius: 3,
-        pointHoverRadius: 5,
-        pointHoverBackgroundColor: "rgb(49, 51, 124, 0.2)",
-        pointHoverBorderColor: "rgb(49, 51, 124, 0.5)",
-      },
-      {
-        label: "Incremento poblacional para el siguiente año",
-        data: "incrementos",
-        borderColor: "rgba(54, 162, 235, 1)",
-        backgroundColor: "rgba(54, 162, 235, 0.2)",
-        pointBackgroundColor: "rgba(54, 162, 235, 1)",
-        pointBorderColor: "rgba(54, 162, 235, 1)",
-        pointBorderWidth: 1,
-        pointRadius: 3,
-        pointHoverRadius: 5,
-        pointHoverBackgroundColor: "rgba(54, 162, 235, 1)",
-        pointHoverBorderColor: "rgba(54, 162, 235, 1)",
-      },
-      {
-        label: "Estimado Poblacional",
-        data: "estimado",
-        backgroundColor: "rgba(255, 206, 86, 0.2)",
-        borderColor: "rgba(255, 206, 86, 1)",
-        borderWidth: 1,
-      },
-    ],
-  };
-
-  const opcionesGrafico = {
-    title: {
-      display: true,
-      text: "Proyección de cantidad de registros para el siguiente año",
-    },
-    scales: {
-      y: {
-        beginAtZero: true,
-      },
-    },
   };
   ////Abrir modal proyeccion
   const [alertVisible, setAlertVisible] = useState(true);
@@ -467,62 +556,150 @@ const Administrador = () => {
       return;
     }
 
-    const doc = new jsPDF();
+    const doc = new jsPDF("portrait");
 
-    // Añadir encabezado
-    doc.setFontSize(16);
-    doc.text("Reporte de Usuario", 10, 10);
+    // Agregar logo
+    if (logos) {
+      doc.addImage(logos, "PNG", 10, 10, 20, 10);
+    }
 
-    // Buscar datos del usuario
+    // Establecer la fuente en negrita
+    doc.setFont("helvetica", "bold");
+
+    // Agregar título "FONDO DE EDUCACIÓN" al documento PDF
+    doc.setFontSize(12);
+    const title = "FONDO DE EDUCACION DE CUAQUEROS BOLIVIANOS";
+    const titleWidth = doc.getTextWidth(title);
+    const x = (doc.internal.pageSize.width - titleWidth) / 2; // Calcular posición X para centrar
+    const y = 20; // Posición Y del título
+
+    // Escribir el título
+    doc.text(title, x, y);
+
+    // Dibujar la línea subrayando el título
+    doc.line(x, y + 1, x + titleWidth, y + 1); // Dibuja la línea
+
+    // Restablecer la fuente a normal
+    doc.setFont("helvetica", "normal");
+
+    // Agregar subtítulo "Reporte" al documento PDF
+    const subtitle = "Reporte Informes";
+    const subtitleWidth = doc.getTextWidth(subtitle);
+    const subtitleX = (doc.internal.pageSize.width - subtitleWidth) / 2; // Calcular posición X para centrar
+    doc.text(subtitle, subtitleX, 30);
+
+    // Fecha
+    const fecha = new Date();
+    const dia = fecha.getDate();
+    const mes = fecha.getMonth() + 1;
+    const año = fecha.getFullYear();
+    doc.setFontSize(9);
+    doc.text(`Fecha: ${dia}/${mes}/${año}`, 10, 25);
+
+    // Usuario
     const usuario = uniqueUsers.find((u) => u.id_bec === selectedUser);
     if (!usuario) {
       alert("Usuario no encontrado");
       return;
     }
+    // Establecer la fuente en negrita
+    doc.setFont("helvetica", "bold");
 
-    // Añadir datos del usuario
-    let yPos = 20;
-    doc.setFontSize(12);
-    doc.text(`Nombre: ${usuario.nombre} ${usuario.apellido}`, 10, yPos);
-    yPos += 10;
-    // Aquí puedes agregar más datos que quieras mostrar
+    // Definir el texto "Usuario: "
+    const usuarioText = "Usuario: Administrador Sistema";
+
+    // Calcular el ancho del texto
+    const usuarioWidth = doc.getTextWidth(usuarioText);
+
+    // Calcular la posición X para alinearlo a la derecha
+    const usuarioX = doc.internal.pageSize.width - usuarioWidth - 10; // 10 mm de margen desde el borde derecho
+
+    // Escribir el texto "Usuario:" en la posición calculada
+    doc.text(usuarioText, usuarioX, 35);
+
+    // Datos del usuario
+    let yPos = 40;
+
+    // Datos de notas en formato tabla
     const usuarioNotas = filteredNotas.filter((n) => n.id_bec === selectedUser);
-    usuarioNotas.forEach((nota, index) => {
-      doc.text(
-        `${index + 1}. N. Académica: ${
-          nota.promedio_semestre ?? "N/A"
-        }, Gestión: ${nota.anio ?? "N/A"}, Semestre: ${
-          nota.semestre ?? "N/A"
-        }, N. Evaluación: ${nota.nota_eva ?? "N/A"}`,
-        10,
-        yPos
-      );
-      yPos += 10;
+    const tableColumns = [
+      { header: "N°", dataKey: "n" },
+      { header: "Nombre Becario", dataKey: "nombre" },
+      { header: "N. Académica", dataKey: "promedio_semestre" },
+      { header: "Gestión", dataKey: "anio" },
+      { header: "Semestre", dataKey: "semestre" },
+      { header: "N. Evaluación", dataKey: "nota_eva" },
+    ];
+
+    // Filtrar las notas para eliminar valores null o vacíos
+    const filasFiltradas = usuarioNotas.filter(
+      (n) =>
+        n.promedio_semestre != null &&
+        n.promedio_semestre !== "" &&
+        n.anio != null &&
+        n.anio !== "" &&
+        n.semestre != null &&
+        n.semestre !== "" &&
+        n.nota_eva != null &&
+        n.nota_eva !== ""
+    );
+
+    // Crear los datos de fila para la tabla
+    const tableRows = filasFiltradas.map((nota, index) => ({
+      n: index + 1,
+      nombre: nota.nombre + " " + nota.apellido,
+      promedio_semestre: nota.promedio_semestre,
+      anio: nota.anio,
+      semestre: nota.semestre,
+      nota_eva: nota.nota_eva,
+    }));
+
+    // Agregar la tabla en la posición actual
+    // Puedes ajustar el margin y altura si quieres más espacio
+    doc.autoTable({
+      startY: yPos,
+      head: [tableColumns.map((col) => col.header)],
+      body: tableRows.map((row) => Object.values(row)),
+      // theme: "grid",
+      styles: { fontSize: 10 },
+      headStyles: { fontSize: 9, fillColor: [10, 49, 67] },
     });
 
-    // Capturar gráfico y agregarlo al PDF
+    // La posición después de la tabla
+    const finalY = doc.lastAutoTable.finalY + 10; // un poco de margen
+
+    // Capturar gráfico y agregarlo debajo de la tabla
     const chartElement = document.getElementById("chartContainer");
     if (chartElement) {
       const canvas = await html2canvas(chartElement);
       const imgData = canvas.toDataURL("image/png");
       const imgWidth = 180;
       const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      doc.addPage();
+      // Agregar título del gráfico
       doc.setFontSize(14);
-      doc.text("Gráfico de Notas", 10, 10);
-      doc.addImage(imgData, "PNG", 10, 20, imgWidth, imgHeight);
+      doc.setFont("helvetica", "bold");
+      doc.text("Gráfico de Notas", 10, finalY);
+      // Agregar imagen del gráfico debajo
+      doc.addImage(imgData, "PNG", 10, finalY + 5, imgWidth, imgHeight);
     }
 
-    // Obtener el PDF como un Blob
+    // Número de páginas
+    const totalPages = doc.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      doc.setFontSize(9);
+      doc.text(
+        `Página ${i} de ${totalPages}`,
+        10,
+        doc.internal.pageSize.getHeight() - 10
+      );
+    }
+
+    // Descargar o mostrar el PDF
     const pdfArrayBuffer = await doc.output("arraybuffer");
     const pdfBlob = new Blob([pdfArrayBuffer], { type: "application/pdf" });
     const url = URL.createObjectURL(pdfBlob);
-
-    // Abrir en una nueva pestaña
     window.open(url, "_blank");
-
-    // Opcional: liberar el URL después de un tiempo
-    // setTimeout(() => URL.revokeObjectURL(url), 10000);
   };
 
   // Crear usuarios únicos
@@ -564,28 +741,47 @@ const Administrador = () => {
         !isNaN(nota.promedio_semestre)
     );
 
-    // Agrupar por año
-    const agrupacionPorAnio = {};
+    // Agrupar por año y semestre
+    const agrupacionPorAnioSemestre = {};
     notasValidas.forEach((nota) => {
       const anio = nota.anio ?? "Sin año";
-      if (!agrupacionPorAnio[anio]) {
-        agrupacionPorAnio[anio] = [];
+      const semestre = nota.semestre ?? "N/A"; // o puedes usar "Semestre 1", "Semestre 2" si tienes esa info
+      const etiqueta = `${anio}(${semestre})`;
+      // const etiqueta = `${anio} - Semestre ${semestre}`;
+      if (!agrupacionPorAnioSemestre[etiqueta]) {
+        agrupacionPorAnioSemestre[etiqueta] = [];
       }
-      agrupacionPorAnio[anio].push(nota.promedio_semestre);
+      agrupacionPorAnioSemestre[etiqueta].push(nota.promedio_semestre);
     });
 
-    const sortedAnios = Object.keys(agrupacionPorAnio).sort();
+    // Ordenar las etiquetas si quieres un orden lógico
+    const sortedEtiquetas = Object.keys(agrupacionPorAnioSemestre).sort(
+      (a, b) => {
+        // Puedes definir una lógica personalizada para ordenar, por ejemplo, por año
+        const [anioA, semA] = a.split(" - ");
+        const [anioB, semB] = b.split(" - ");
+        // Ordenar por año numérico
+        const anioNumA = parseInt(anioA) || 0;
+        const anioNumB = parseInt(anioB) || 0;
+        if (anioNumA !== anioNumB) {
+          return anioNumA - anioNumB;
+        }
+        // Si los años son iguales, ordenar por semestre
+        const semNumA = parseInt(semA) || 0;
+        const semNumB = parseInt(semB) || 0;
+        return semNumA - semNumB;
+      }
+    );
 
-    const labelsArray = sortedAnios;
+    const labelsArray = sortedEtiquetas;
 
     const dataArray = [];
     const colorArray = [];
 
-    sortedAnios.forEach((anio, index) => {
-      const notas = agrupacionPorAnio[anio];
+    sortedEtiquetas.forEach((etiqueta, index) => {
+      const notas = agrupacionPorAnioSemestre[etiqueta];
       notas.forEach((nota) => {
         dataArray.push(nota);
-        // Asignar color basado en el índice del año
         const color = coloresPorAnio[index % coloresPorAnio.length];
         colorArray.push(color);
       });
@@ -642,190 +838,144 @@ const Administrador = () => {
   return (
     <div id="main_content">
       <div className="tra">
-        <CardGroup>
-          <Card
-            color=""
-            style={{
-              color: "black",
-              width: "18rem",
-            }}
-          >
-            <div className="row g-0">
-              <CardBody className="col-md-4">
-                <CardTitle tag="h5">Cuentas</CardTitle>
-                <CardSubtitle className="mb-2 text-muted" tag="h6">
-                  Becarios
-                </CardSubtitle>
-                <CardText>
-                  {Object.keys(dataRes).length > 0 &&
-                  dataRes.total_usuarios !== undefined ? (
-                    <b style={{ color: "rgb(33 33 185)" }}>
-                      {dataRes.total_usuarios}
-                    </b>
-                  ) : (
-                    <span>No hay datos disponibles</span>
-                  )}
-                </CardText>
-                <Button
-                  className="btn-success"
-                  onClick={() => abrirCerrarModalVerNot()}
-                >
-                  Ver
-                </Button>
-              </CardBody>
-              <CardBody
-                className="col-md-8"
-                style={{
-                  width: "70px",
-                  backgroundColor: "rgba(217, 83, 79, 0.7)",
-                  alignItems: "center",
-                  display: "flex",
-                  justifyContent: "center",
-                  fontSize: "8rem",
-                  boxSizing: "border-box",
-                }}
-              >
-                <FaIcons.FaUserGraduate />
-              </CardBody>
-            </div>
-          </Card>
+        <CardGroup className="row g-3">
+          {/* Primera tarjeta */}
+          <div className="col-12 col-sm-6 col-md-4 col-lg-3">
+            <Card className="h-100" style={{ color: "black" }}>
+              <div className="row g-0 h-100">
+                {/* Contenido principal */}
+                <div className="col-8 d-flex flex-column justify-content-between p-2">
+                  <CardTitle tag="h5">Cuentas</CardTitle>
+                  <CardSubtitle className="mb-2 text-muted" tag="h6">
+                    Becarios
+                  </CardSubtitle>
+                  <CardText>
+                    {Object.keys(dataRes).length > 0 &&
+                    dataRes.total_usuarios !== undefined ? (
+                      <b style={{ color: "rgb(33 33 185)" }}>
+                        {dataRes.total_usuarios}
+                      </b>
+                    ) : (
+                      <span>No hay datos disponibles</span>
+                    )}
+                  </CardText>
+                  <CardText>
+                    <Button
+                      className="btn-success"
+                      onClick={() => abrirCerrarModalVerNot()}
+                    >
+                      Ver
+                    </Button>
+                  </CardText>
+                </div>
+                <div className="icono-tarjeta">
+                  <FaIcons.FaUserGraduate />
+                </div>
+              </div>
+            </Card>
+          </div>
 
-          <Card
-            color=""
-            style={{
-              color: "black",
-              width: "18rem",
-            }}
-          >
-            <div className="row g-0">
-              <CardBody className="col-md-4">
-                <CardTitle tag="h5">Cuentas</CardTitle>
-                <CardSubtitle className="mb-2 text-muted" tag="h6">
-                  Personal
-                </CardSubtitle>
-                <CardText>
-                  {Object.keys(dataRes).length > 0 &&
-                  dataRes.total_personal !== undefined ? (
-                    <b style={{ color: "rgb(33 33 185)" }}>
-                      {dataRes.total_personal}
-                    </b>
-                  ) : (
-                    <span>No hay datos disponibles</span>
-                  )}
-                </CardText>
-                <Link
-                  to="/Administrador/usuarios-adm"
-                  className="btn btn-success"
-                >
-                  Ver
-                </Link>
-              </CardBody>
-              <CardBody
-                className="col-md-8"
-                style={{
-                  width: "70px",
-                  backgroundColor: "rgba(217, 83, 79, 0.7)",
-                  alignItems: "center",
-                  display: "flex",
-                  justifyContent: "center",
-                  fontSize: "8rem",
-                  boxSizing: "border-box",
-                }}
-              >
-                <FaIcons.FaUserTie />
-              </CardBody>
-            </div>
-          </Card>
-          <Card
-            color=""
-            style={{
-              color: "black",
-              width: "18rem",
-            }}
-          >
-            <div className="row g-0">
-              <CardBody className="col-md-4">
-                <CardTitle tag="h5">Informes</CardTitle>
-                <CardSubtitle className="mb-2 text-muted" tag="h6">
-                  Entregados
-                </CardSubtitle>
-                <CardText>
-                  {Object.keys(dataRes).length > 0 &&
-                  dataRes.total_informes !== undefined ? (
-                    <b style={{ color: "rgb(33 33 185)" }}>
-                      {dataRes.total_informes}
-                    </b>
-                  ) : (
-                    <span>No hay datos disponibles</span>
-                  )}
-                </CardText>
-                <Button
-                  className="btn-success"
-                  onClick={() => abrirCerrarModalVerInf()}
-                >
-                  Ver
-                </Button>
-              </CardBody>
-              <CardBody
-                className="col-md-8"
-                style={{
-                  width: "70px",
-                  backgroundColor: "rgba(217, 83, 79, 0.7)",
-                  alignItems: "center",
-                  display: "flex",
-                  justifyContent: "center",
-                  fontSize: "8rem",
-                  boxSizing: "border-box",
-                }}
-              >
-                <FaIcons.FaReadme />
-              </CardBody>
-            </div>
-          </Card>
-          <Card
-            color=""
-            style={{
-              color: "black",
-              width: "18rem",
-            }}
-          >
-            <div className="row g-0">
-              <CardBody className="col-md-4">
-                <CardTitle tag="h5">Fecha Entrega</CardTitle>
-                <CardSubtitle className="mb-2 text-muted" tag="h6">
-                  Informes
-                </CardSubtitle>
-                <CardText>
-                  {Object.keys(dataRes).length > 0 &&
-                  dataRes.ultimo_fecha_ent &&
-                  dataRes.ultimo_fecha_ent.fech_lit ? (
-                    <b style={{ color: "rgb(33 33 185)" }}>
-                      {dataRes.ultimo_fecha_ent.fech_lit}
-                    </b>
-                  ) : (
-                    <span>No hay datos disponibles</span>
-                  )}
-                </CardText>
-                <Button disabled className="btn-success">
-                  Ver
-                </Button>
-              </CardBody>
-              <CardBody
-                className="col-md-8"
-                style={{
-                  width: "70px",
-                  backgroundColor: "rgba(217, 83, 79, 0.7)",
-                  alignItems: "center",
-                  display: "flex",
-                  justifyContent: "center",
-                  fontSize: "8rem",
-                  boxSizing: "border-box",
-                }}
-              >
-                <FaIcons.FaRegCalendarCheck />
-              </CardBody>
-            </div>
-          </Card>
+          {/* Segunda tarjeta */}
+          <div className="col-12 col-sm-6 col-md-4 col-lg-3">
+            <Card className="h-100" style={{ color: "black" }}>
+              <div className="row g-0 h-100">
+                <div className="col-8 d-flex flex-column justify-content-between p-2">
+                  <CardTitle tag="h5">Cuentas</CardTitle>
+                  <CardSubtitle className="mb-2 text-muted" tag="h6">
+                    Personal
+                  </CardSubtitle>
+                  <CardText>
+                    {Object.keys(dataRes).length > 0 &&
+                    dataRes.total_personal !== undefined ? (
+                      <b style={{ color: "rgb(33 33 185)" }}>
+                        {dataRes.total_personal}
+                      </b>
+                    ) : (
+                      <span>No hay datos disponibles</span>
+                    )}
+                  </CardText>
+                  <CardText>
+                    <Link
+                      to="/Administrador/usuarios-adm"
+                      className="btn btn-success"
+                    >
+                      Ver
+                    </Link>
+                  </CardText>
+                </div>
+                <div className="icono-tarjeta">
+                  <FaIcons.FaUserTie />
+                </div>
+              </div>
+            </Card>
+          </div>
+          {/* Tercera tarjeta */}
+          <div className="col-12 col-sm-6 col-md-4 col-lg-3">
+            <Card className="h-100" style={{ color: "black" }}>
+              <div className="row g-0 h-100">
+                <div className="col-8 d-flex flex-column justify-content-between p-2">
+                  <CardTitle tag="h5">Informes</CardTitle>
+                  <CardSubtitle className="mb-2 text-muted" tag="h6">
+                    Entregados
+                  </CardSubtitle>
+                  <CardText>
+                    {Object.keys(dataRes).length > 0 &&
+                    dataRes.total_informes !== undefined ? (
+                      <b style={{ color: "rgb(33 33 185)" }}>
+                        {dataRes.total_informes}
+                      </b>
+                    ) : (
+                      <span>No hay datos disponibles</span>
+                    )}
+                  </CardText>
+                  <CardText>
+                    <Button
+                      className="btn-success"
+                      onClick={() => abrirCerrarModalVerInf()}
+                    >
+                      Ver
+                    </Button>
+                  </CardText>
+                </div>
+                <div className="icono-tarjeta">
+                  <FaIcons.FaReadme />
+                </div>
+              </div>
+            </Card>
+          </div>
+
+          {/* Cuarta tarjeta */}
+          <div className="col-12 col-sm-6 col-md-4 col-lg-3">
+            <Card className="h-100" style={{ color: "black" }}>
+              <div className="row g-0 h-100">
+                <div className="col-8 d-flex flex-column justify-content-between p-2">
+                  <CardTitle tag="h5">Fecha Entrega</CardTitle>
+                  <CardSubtitle className="mb-2 text-muted" tag="h6">
+                    Informes
+                  </CardSubtitle>
+                  <CardText>
+                    {Object.keys(dataRes).length > 0 &&
+                    dataRes.ultimo_fecha_ent &&
+                    dataRes.ultimo_fecha_ent.fech_lit ? (
+                      <b style={{ color: "rgb(33 33 185)" }}>
+                        {dataRes.ultimo_fecha_ent.fech_lit}
+                      </b>
+                    ) : (
+                      <span>No hay datos disponibles</span>
+                    )}
+                  </CardText>
+                  <CardText>
+                    <Button disabled className="btn-success">
+                      Ver
+                    </Button>
+                  </CardText>
+                </div>
+                <div className="icono-tarjeta">
+                  <FaIcons.FaRegCalendarCheck />
+                </div>
+              </div>
+            </Card>
+          </div>
         </CardGroup>
         {/* // */}
         <Row>
@@ -1106,11 +1256,34 @@ const Administrador = () => {
               className="text-center"
               style={{ color: "rgb(33 33 185)" }}
             >
-              <b>Becarios</b>
+              {/* Gráfico de tasas de crecimiento */}
+              <div
+                id="chartContainer"
+                style={{ width: "100%", height: "380px" }}
+              >
+                <Line data={graficoTasas} options={opcionesTasas} />
+              </div>
+              {/* Mostrar tasa promedio y predicción */}
+              {tasaPromedio !== null && (
+                <h5>
+                  Tasa de crecimiento promedio:{" "}
+                  {(tasaPromedio * 100).toFixed(2)}%
+                </h5>
+              )}
+              {/* Gráfico de valores con predicción */}
+              <div
+                id="chartContainer"
+                style={{ width: "100%", height: "380px" }}
+              >
+                <Line data={graficoValores} options={opcionesValores} />
+              </div>
+              {/* Mostrar tasa promedio y predicción */}
+              {prediccion !== null && (
+                <h5>
+                  Predicción para el siguiente año: {prediccion.toFixed(0)}
+                </h5>
+              )}
             </CardText>
-            <div style={{ width: "100%", height: "400px" }}>
-              <Line data={datosGrafico} options={opcionesGrafico} />
-            </div>
           </Card>
         </ModalBody>
         <ModalFooter>

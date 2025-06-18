@@ -14,10 +14,29 @@ $border-color: rgba(10, 49, 67);
     box-shadow: 5px 5px 10px 0px rgba(0, 0, 0, 0.91);
   }
 
+  // Mejoras en las tarjetas
   .card {
     background-color: $background-color;
     margin: 10px;
     border-radius: 5px;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 350px; // Limitar ancho en pantallas grandes
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.3s ease;
+
+    &:hover {
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    }
+  }
+
+  // Añadir estilos para las tarjetas en fila
+  .cards-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center; // Centrar en pantallas pequeñas
+    gap: 15px; // Espacio entre tarjetas
   }
 }
 
@@ -29,77 +48,71 @@ $border-color: rgba(10, 49, 67);
 
 // Inputs
 .inputBuscar {
-  width: 50% !important;
+  width: 50% !important; // Por defecto
+  max-width: 300px; // Limitar tamaño
 }
 
 .containerInput {
-  align-items: end;
-  right: 0;
   display: flex;
   justify-content: flex-end;
+  align-items: flex-end;
   padding-bottom: 25px;
   padding-right: 25px;
+  width: 100%;
 }
 
-// Media queries
-// Móvil
+// Media queries para responsividad
 @media only screen and (max-width: 480px) {
   .inputBuscar {
     width: 100% !important;
   }
-
   .containerInput {
     padding-bottom: 15px;
   }
-
   .alert {
     font-size: 12px;
     padding: 8px;
   }
+  // Mejorar visual en pantallas muy pequeñas
+  .cards-container {
+    flex-direction: column;
+    align-items: center;
+  }
 }
 
-// Tableta
 @media only screen and (min-width: 481px) and (max-width: 768px) {
   .inputBuscar {
     width: 75% !important;
   }
-
   .containerInput {
     padding-bottom: 20px;
   }
-
   .alert {
     font-size: 14px;
     padding: 10px;
   }
 }
 
-// Laptop
 @media only screen and (min-width: 769px) and (max-width: 1024px) {
   .inputBuscar {
     width: 50% !important;
   }
-
   .containerInput {
     padding-bottom: 25px;
   }
-
   .alert {
     font-size: 16px;
     padding: 12px;
   }
 }
 
-// Escritorio
 @media only screen and (min-width: 1025px) {
   .inputBuscar {
     width: 33% !important;
   }
-
   .containerInput {
     padding-bottom: 10px;
   }
-
   .alert {
     font-size: 18px;
     padding: 15px;
@@ -119,8 +132,9 @@ $border-color: rgba(10, 49, 67);
 .title-form {
   padding: 0.5rem;
   background-color: $secondary-color;
-  color: rgb(255 255 255 / 80%);
+  color: rgba(255, 255, 255, 0.8);
   text-align: center;
+  border-radius: 4px;
 }
 
 #fotb {
@@ -129,24 +143,15 @@ $border-color: rgba(10, 49, 67);
   padding-top: 10px;
 }
 
-.page-item.active.page-link {
+// Paginación
+.page-item.active .page-link {
   z-index: 3;
-  color: #ffffff;
+  color: #fff;
   background-color: $primary-color;
   border-color: $primary-color;
 }
 
-.tr1 {
-  border-radius: 3px;
-  vertical-align: initial;
-}
-
-#but {
-  background: $primary-color;
-  border-color: $primary-color;
-  color: #ffffff;
-}
-
+// Tabla
 #tabl {
   --bs-table-bg: $background-color;
   font-size: 0.9rem;
@@ -157,29 +162,24 @@ $border-color: rgba(10, 49, 67);
   }
 }
 
-.header_m {
-  color: white;
-  background-color: $secondary-color;
-}
-
+// Encabezado sticky
 #stahead {
   position: sticky;
   top: 0;
   background-color: $secondary-color;
 }
 
-///notificacion Dashboard
+// Notificación Animada
 @keyframes slideIn {
   0% {
     transform: translateX(100%);
   }
-
   100% {
     transform: translateX(0);
   }
 }
 
-////drop tabla
+// Drop-down menú
 .dropdown-menu {
   background-color: rgba(10, 49, 67, 0.9);
   padding: 0;
@@ -195,26 +195,52 @@ $border-color: rgba(10, 49, 67);
   }
 }
 
-////botones admin
+// Botones toggle admin
 .btn-toggle-group {
-  background-color: #d1d5db; /* Tailwind gray-300 */
+  background-color: #d1d5db; // Tailwind gray-300
   border-radius: 9999px;
   padding: 0.25rem;
   display: inline-flex;
+  gap: 0.5rem;
 }
+
 .btn-toggle {
   border-radius: 9999px;
-  font-size: 0.875rem; /* text-sm */
-  font-weight: 400; /* font-normal */
+  font-size: 0.875rem; // text-sm
+  font-weight: 400; // font-normal
   padding: 0.25rem 1rem;
   border: none;
   outline: none;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
+
 .btn-toggle.active {
   background-color: #ffffff;
-  color: #111827; /* Tailwind gray-900 */
+  color: #111827; // gray-900
 }
+
 .btn-toggle.inactive {
   background-color: transparent;
-  color: #6b7280; /* Tailwind gray-500 */
+  color: #6b7280; // gray-500
+}
+
+// Nuevos estilos para mejorar la responsividad en tarjetas y elementos
+// Ejemplo: iconos en tarjetas
+.icono-tarjeta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background-color: rgba(217, 83, 79, 0.7);
+  margin: auto;
+
+  @media only screen and (max-width: 576px) {
+    font-size: 2.5rem;
+    width: 60px;
+    height: 60px;
+  }
 }

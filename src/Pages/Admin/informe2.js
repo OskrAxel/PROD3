@@ -77,6 +77,17 @@ function Informe2() {
   const abrirCerrarModalVer = () => {
     setModalVer(!modalVer);
   };
+  ////Modal REPORTE INFORMES
+  const [modalVerInf, setModalVerInf] = useState(false);
+  const abrirCerrarModalVerInf = () => {
+    setModalVerInf(!modalVerInf);
+  };
+  const toggleI = () => setModalVerInf(!modalVerInf);
+  const closeBtn3 = (
+    <Button className="close" onClick={() => abrirCerrarModalVerInf()}>
+      &times;
+    </Button>
+  );
   ////Datos usuario Administrador
   const [dataAdm, setDataAdm] = useState({});
   const peticionGetAdm = async () => {
@@ -165,6 +176,35 @@ function Informe2() {
     getImagenes();
     peticionGetAdm();
   }, []);
+  // Estado
+  const [dataRes, setDataRes] = useState([]);
+  const [dataRes2, setDataRes2] = useState([]);
+
+  // Función para obtener datos
+  async function peticionResumenDatos() {
+    try {
+      const res = await axios.get("https://bqef-bo.com/api/A/apiDash.php");
+      console.log("Datos recibidos:", res.data);
+      setDataRes(res.data);
+
+      // Informes responsables
+      if (
+        res.data.informes_responsables &&
+        Array.isArray(res.data.informes_responsables)
+      ) {
+        setDataRes2(res.data.informes_responsables);
+      } else {
+        setDataRes2([]);
+      }
+    } catch (error) {
+      console.error("Error al obtener los datos:", error);
+    }
+  }
+
+  // Ejecutar al cargar
+  useEffect(() => {
+    peticionResumenDatos();
+  }, []);
   ////BARRA BUSQUEDA
   const [busqueda, setBusqueda] = useState("");
   const [tablaUsuarios, setTablaUsuarios] = useState([]);
@@ -251,7 +291,169 @@ function Informe2() {
       return !filterNomDoc || item.nom_doc === filterNomDoc;
     });
   }, [data, filterNomDoc]);
+  ///GENERAR PDF INFORME
+  const generatePDFI = () => {
+    // Crear un nuevo documento PDF en orientación horizontal (landscape)
+    const doc = new jsPDF("portrait");
 
+    // Agregar logo al documento PDF
+    doc.addImage(logos, "PNG", 10, 10, 20, 10);
+
+    // Establecer la fuente en negrita
+    doc.setFont("helvetica", "bold");
+
+    // Agregar título "FONDO DE EDUCACIÓN" al documento PDF
+    doc.setFontSize(12);
+    const title = "FONDO DE EDUCACION DE CUAQUEROS BOLIVIANOS";
+    const titleWidth = doc.getTextWidth(title);
+    const x = (doc.internal.pageSize.width - titleWidth) / 2; // Calcular posición X para centrar
+    const y = 20; // Posición Y del título
+
+    // Escribir el título
+    doc.text(title, x, y);
+
+    // Dibujar la línea subrayando el título
+    doc.line(x, y + 1, x + titleWidth, y + 1); // Dibuja la línea
+
+    // Restablecer la fuente a normal
+    doc.setFont("helvetica", "normal");
+
+    // Agregar subtítulo "Reporte" al documento PDF
+    const subtitle = "Reporte Informes";
+    const subtitleWidth = doc.getTextWidth(subtitle);
+    const subtitleX = (doc.internal.pageSize.width - subtitleWidth) / 2; // Calcular posición X para centrar
+    doc.text(subtitle, subtitleX, 30);
+
+    // Agregar fecha al documento PDF
+    const fecha = new Date();
+    const dia = fecha.getDate();
+    const mes = fecha.getMonth() + 1;
+    const año = fecha.getFullYear();
+    doc.setFontSize(9);
+    doc.text(`Fecha: ${dia}/${mes}/${año}`, 10, 25);
+
+    // Establecer la fuente en negrita
+    doc.setFont("helvetica", "bold");
+
+    // Definir el texto "Usuario: "
+    const usuarioText = "Usuario: Administrador Sistema";
+
+    // Calcular el ancho del texto
+    const usuarioWidth = doc.getTextWidth(usuarioText);
+
+    // Calcular la posición X para alinearlo a la derecha
+    const usuarioX = doc.internal.pageSize.width - usuarioWidth - 10; // 10 mm de margen desde el borde derecho
+
+    // Escribir el texto "Usuario:" en la posición calculada
+    doc.text(usuarioText, usuarioX, 35);
+
+    const userData = [];
+
+    // Recorrer dataF y dataFI para llenar tableData
+
+    const fechaActual = new Date(dataRes.ultimo_fecha_ent.fecha);
+
+    dataRes2.forEach((item, n1) => {
+      const fechaDocumento = new Date(item.f_cargado);
+      const fnull = new Date(0);
+
+      let estado = "";
+      let analisis = ""; // Nueva variable para el análisis
+
+      if (fechaDocumento.toISOString() === fechaActual.toISOString()) {
+        estado = "ENTREGADO";
+        analisis = "Aprobado"; // Asignar texto correspondiente
+      } else if (fechaDocumento > fechaActual) {
+        estado = "RETRASO";
+        analisis = "Advertencia"; // Asignar texto correspondiente
+      } else if (fechaDocumento.toISOString() === fnull.toISOString()) {
+        estado = "PENDIENTE";
+        analisis = "Tomar en cuenta retiro"; // Asignar texto correspondiente
+      } else {
+        estado = "ENTREGADO";
+        analisis = "Aprobado"; // Asignar texto correspondiente
+      }
+
+      // Agregar los datos a la tabla
+      userData.push([
+        n1 + 1,
+        item.responsable,
+        item.nom_doc,
+        item.f_cargado,
+        estado,
+        analisis, // Agregar el análisis a la fila
+      ]);
+    });
+
+    // Definir los encabezados de la tabla
+    const headers = [
+      "#",
+      "Responsable",
+      "Nombre del Documento",
+      "Fecha Cargado",
+      "Estado",
+      "Análisis Sist.",
+    ];
+
+    // Agregar encabezados y datos a la tabla
+    doc.autoTable({
+      head: [headers],
+      body: userData,
+      didParseCell: (data) => {
+        // Solo cambiar el fondo de la celda del estado
+        if (data.column.index === 4) {
+          // Verificar que estamos en la columna de estado
+          const estado = data.cell.raw; // Obtener el valor de la celda
+          if (estado === "ENTREGADO") {
+            data.cell.styles.fillColor = [46, 139, 87]; // RGB para el color
+            data.cell.styles.textColor = [255, 255, 255]; // Texto en blanco
+          } else if (estado === "RETRASO") {
+            data.cell.styles.fillColor = [219, 146, 46]; // RGB para el color
+            data.cell.styles.textColor = [255, 255, 255]; // Texto en blanco
+          } else if (estado === "PENDIENTE") {
+            data.cell.styles.fillColor = [205, 92, 92]; // RGB para el color
+            data.cell.styles.textColor = [255, 255, 255]; // Texto en blanco
+          }
+        }
+
+        // Cambiar el color del texto en la columna de análisis
+        if (data.column.index === 5) {
+          // Verificar que estamos en la columna de análisis
+          const analisis = data.cell.raw; // Obtener el valor de la celda
+          if (analisis === "Aprobado") {
+            data.cell.styles.textColor = [0, 128, 0];
+          } else if (analisis === "Advertencia") {
+            data.cell.styles.textColor = [219, 146, 46];
+          } else if (analisis === "Tomar en cuenta retiro") {
+            data.cell.styles.textColor = [255, 0, 0];
+          }
+        }
+      },
+      startY: 40,
+      margin: { top: 20, bottom: 20 },
+      bodyStyles: { fontSize: 8 },
+      headStyles: { fontSize: 9, fillColor: [10, 49, 67] },
+    });
+
+    // Agregar número de página al documento PDF
+    let totalPages = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      doc.setFontSize(9);
+      doc.text(
+        `Página ${i} de ${totalPages}`,
+        10,
+        doc.internal.pageSize.height - 10
+      );
+    }
+
+    // Convertir el documento PDF a blob
+    const pdfBlob = doc.output("blob");
+
+    // Abrir el PDF en una nueva ventana
+    const url = URL.createObjectURL(pdfBlob);
+    window.open(url, "_blank");
+  };
   ///GENERAR PDF INFORME
   const generatePDF = (datos) => {
     // Crear un nuevo documento PDF en orientación horizontal (landscape)
@@ -393,6 +595,14 @@ function Informe2() {
           >
             <FaIcons.FaFileDownload /> Reporte
           </Button>
+          &nbsp;&nbsp;
+          <Button
+            color="secondary"
+            size="lg"
+            onClick={() => abrirCerrarModalVerInf()}
+          >
+            <FaIcons.FaFileDownload /> Seguimiento
+          </Button>
         </div>
         <div className="frm containerInput">
           <Input
@@ -429,11 +639,11 @@ function Informe2() {
               {/* Encabezado con ordenamiento */}
               <th>N°</th>
               <th
-                onClick={() => handleSortingChange("nom_doc")}
+                onClick={() => handleSortingChange("nom_usu")}
                 style={{ cursor: "pointer" }}
               >
-                Nombre documento{" "}
-                {sortField === "nom_doc" ? (
+                Usuario{" "}
+                {sortField === "nom_usu" ? (
                   order === "asc" ? (
                     <FaIcons.FaSortUp />
                   ) : (
@@ -444,11 +654,11 @@ function Informe2() {
                 )}
               </th>
               <th
-                onClick={() => handleSortingChange("nom_usu")}
+                onClick={() => handleSortingChange("nom_doc")}
                 style={{ cursor: "pointer" }}
               >
-                Usuario{" "}
-                {sortField === "nom_usu" ? (
+                Nombre documento{" "}
+                {sortField === "nom_doc" ? (
                   order === "asc" ? (
                     <FaIcons.FaSortUp />
                   ) : (
@@ -481,8 +691,8 @@ function Informe2() {
             {filteredAndSortedData.map((item, index) => (
               <tr key={item.id}>
                 <td>{index + 1}</td>
-                <td>{item.nom_doc}</td>
                 <td>{item.nom_usu}</td>
+                <td>{item.nom_doc}</td>
                 <td>{item.f_cargado}</td>
                 <td>
                   <Button
@@ -659,6 +869,90 @@ function Informe2() {
             >
               <FaIcons.FaDownload />
               Descargar
+            </Button>
+          </ModalFooter>
+        </Modal>
+        {/* Modal VER REPORTE INFORMES*/}
+        <Modal isOpen={modalVerInf} size="xl">
+          <ModalHeader className="header_mo" toggle={toggleI} close={closeBtn3}>
+            Estado Informes Entregados
+          </ModalHeader>
+          <div className="frm">
+            <Button color="primary" size="lg" onClick={generatePDFI}>
+              <FaIcons.FaFileDownload /> Reporte
+            </Button>
+          </div>
+          <ModalBody>
+            <Table id="tabl">
+              <thead id="stahead">
+                <tr className="text-center tra title-form">
+                  <th>N°</th>
+                  <th>Nombre Becario</th>
+                  <th>N. Documento</th>
+                  <th>Fecha E.</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dataRes2.length > 0 ? (
+                  dataRes2.map((itemF, index) => {
+                    const fechaActual = new Date(
+                      dataRes.ultimo_fecha_ent.fecha
+                    ); // o la fecha que uses
+                    const fechaDocumento = new Date(itemF.f_cargado);
+                    const fnull = new Date(0);
+
+                    let estado = "";
+                    let color = "";
+
+                    if (
+                      fechaDocumento.toISOString() === fechaActual.toISOString()
+                    ) {
+                      estado = "ENTREGADO";
+                      color = "#2E8B57";
+                    } else if (fechaDocumento > fechaActual) {
+                      estado = "RETRASO";
+                      color = "#db922e";
+                    } else if (
+                      fechaDocumento.toISOString() === fnull.toISOString()
+                    ) {
+                      estado = "PENDIENTE";
+                      color = "#CD5C5C";
+                    } else {
+                      estado = "ENTREGADO";
+                      color = "#2E8B57";
+                    }
+
+                    return (
+                      <tr className="text-center" key={itemF.id_fech}>
+                        <td>{index + 1}</td>
+                        <td>{itemF.responsable}</td>
+                        <td>{itemF.nom_doc}</td>
+                        <td>{itemF.f_cargado}</td>
+                        <td
+                          align="center"
+                          style={{ color: "white", backgroundColor: color }}
+                        >
+                          {estado}
+                        </td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  <tr>
+                    <td colSpan="5">No hay datos para mostrar</td>
+                  </tr>
+                )}
+              </tbody>
+            </Table>
+          </ModalBody>
+          <ModalFooter>
+            <Button
+              color="danger"
+              size="lg"
+              onClick={() => abrirCerrarModalVerInf()}
+            >
+              Cerrar
             </Button>
           </ModalFooter>
         </Modal>
