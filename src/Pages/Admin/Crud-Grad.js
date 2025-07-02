@@ -35,6 +35,14 @@ function ListUserGrad() {
     celular: "",
     institucion: "",
   });
+
+  const [allData, setAllData] = useState([]); // Datos originales sin filtrar
+  // Estado para búsqueda
+  const [busqueda, setBusqueda] = useState("");
+
+  // Estado para ordenamiento
+  const [sortField, setSortField] = useState(null);
+  const [order, setOrder] = useState("asc");
   // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
   const validation = {
     nombre: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
@@ -99,25 +107,28 @@ function ListUserGrad() {
         console.log(error);
       });
   };
-  /////Listado usuarios patrocinador
-  const baseUrl = "https://bqef-bo.com/api/A/cruPat.php";
+  /////Listado becario graduado
+  const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
   const UrlUpd = "https://bqef-bo.com/api/A/cruUPat.php";
   const [data, setData] = useState([]);
-  async function peticionGet() {
+  const peticionGet = async () => {
     setLoading(true);
     setError("");
     try {
       const res = await axios.get(baseUrl);
-      // console.log("Datos recibidos:", res.data);
-      setData(res.data);
-      setTablaUsuarios(res.data);
+      const receivedData =
+        res.data.bec_graduados && Array.isArray(res.data.bec_graduados)
+          ? res.data.bec_graduados
+          : [];
+      setAllData(receivedData);
+      setData(receivedData);
     } catch (error) {
       console.error(error);
       setError("Error al cargar los datos");
     } finally {
       setLoading(false);
     }
-  }
+  };
   /////Crear Usuario patrocinador
   async function peticionPost(e) {
     e.preventDefault();
@@ -193,30 +204,69 @@ function ListUserGrad() {
     peticionGet();
     peticionGetAdm();
   }, []);
-  ////BARRA BUSQUEDA
-  const [busqueda, setBusqueda] = useState("");
-  const [tablaUsuarios, setTablaUsuarios] = useState([]);
-  // const [usuarios, setUsuarios] = useState([]);
 
+  // Manejar cambio en barra de búsqueda
   const handleChangeB = (e) => {
-    setBusqueda(e.target.value);
-    filtrar(e.target.value);
+    const valor = e.target.value;
+    setBusqueda(valor);
+    filtrar(valor);
   };
 
+  // Filtrar datos
   const filtrar = (terminoBusqueda) => {
     const lowerCaseTerm = terminoBusqueda.toLowerCase();
-    const resultadosBusqueda = tablaUsuarios.filter((elemento) => {
-      const { nombre, pais, id_pat, celular, institucion, email } = elemento;
+    const resultadosBusqueda = allData.filter((elemento) => {
+      const {
+        email,
+        tipcarr_sup_bec,
+        anio_ing_bqef,
+        anio_egre_bqef,
+        igle_nac_bec,
+        jmen_bec,
+        celular,
+        patro_bec,
+      } = elemento;
       return (
-        nombre.toLowerCase().includes(lowerCaseTerm) ||
-        pais.toLowerCase().includes(lowerCaseTerm) ||
-        id_pat.toString().toLowerCase().includes(lowerCaseTerm) ||
-        celular.toString().toLowerCase().includes(lowerCaseTerm) ||
-        institucion.toString().toLowerCase().includes(lowerCaseTerm) ||
-        email.toString().toLowerCase().includes(lowerCaseTerm)
+        (email && email.toLowerCase().includes(lowerCaseTerm)) ||
+        (tipcarr_sup_bec &&
+          tipcarr_sup_bec.toLowerCase().includes(lowerCaseTerm)) ||
+        (anio_ing_bqef &&
+          anio_ing_bqef.toString().toLowerCase().includes(lowerCaseTerm)) ||
+        (anio_egre_bqef &&
+          anio_egre_bqef.toString().toLowerCase().includes(lowerCaseTerm)) ||
+        (igle_nac_bec &&
+          igle_nac_bec.toString().toLowerCase().includes(lowerCaseTerm)) ||
+        (jmen_bec &&
+          jmen_bec.toString().toLowerCase().includes(lowerCaseTerm)) ||
+        (celular && celular.toString().toLowerCase().includes(lowerCaseTerm)) ||
+        (patro_bec &&
+          patro_bec.toString().toLowerCase().includes(lowerCaseTerm))
       );
     });
     setData(resultadosBusqueda);
+  };
+
+  // Ordenar datos
+  const handleSortingChange = (accessor) => {
+    const isSameField = accessor === sortField;
+    const sortOrder = isSameField && order === "asc" ? "desc" : "asc";
+    setSortField(accessor);
+    setOrder(sortOrder);
+
+    // Crear una copia de los datos antes de ordenar para no mutar el estado
+    const sortedArray = [...data].sort((a, b) => {
+      const aVal = a[accessor];
+      const bVal = b[accessor];
+
+      if (aVal == null) return 1; // Para manejar valores nulos o undefined
+      if (bVal == null) return -1;
+
+      if (aVal < bVal) return sortOrder === "asc" ? -1 : 1;
+      if (aVal > bVal) return sortOrder === "asc" ? 1 : -1;
+      return 0;
+    });
+
+    setData(sortedArray);
   };
   ////ALERTAS
   const mostrarAlertaN = () => {
@@ -255,16 +305,6 @@ function ListUserGrad() {
       icon: "danger",
     });
   };
-  //////Filtrar columnas
-  const [sortField, setSortField] = useState(null);
-  const [order, setOrder] = useState("asc");
-
-  const handleSortingChange = (accessor) => {
-    const sortOrder =
-      accessor === sortField && order === "asc" ? "desc" : "asc";
-    setSortField(accessor);
-    setOrder(sortOrder);
-  };
 
   const sortedData = data.sort((a, b) => {
     if (a[sortField] < b[sortField]) {
@@ -278,7 +318,7 @@ function ListUserGrad() {
   ///GENERAR PDF INFORME
   const generatePDF = () => {
     // Crear un nuevo documento PDF en orientación horizontal (landscape)
-    const doc = new jsPDF("portrait");
+    const doc = new jsPDF("landscope");
 
     // Agregar logo al documento PDF
     doc.addImage(logos, "PNG", 10, 10, 20, 10);
@@ -303,7 +343,7 @@ function ListUserGrad() {
     doc.setFont("helvetica", "normal");
 
     // Agregar subtítulo "Reporte" al documento PDF
-    const subtitle = "Reporte Datos Patrocinador";
+    const subtitle = "Reporte Datos Becarios Graduados";
     const subtitleWidth = doc.getTextWidth(subtitle);
     const subtitleX = (doc.internal.pageSize.width - subtitleWidth) / 2; // Calcular posición X para centrar
     doc.text(subtitle, subtitleX, 30);
@@ -334,14 +374,16 @@ function ListUserGrad() {
     // Definir los datos de la tabla
     const userData = data
       .map((iteb) => ({
-        nom_p: iteb.nombre,
-        pais_p: iteb.pais,
         email: iteb.email,
-        institucion: iteb.institucion,
+        tipcarr_sup_bec: iteb.tipcarr_sup_bec,
+        anio_ing_bqef: iteb.anio_ing_bqef,
+        anio_egre_bqef: iteb.anio_egre_bqef,
+        igle_nac_bec: iteb.igle_nac_bec,
+        jmen_bec: iteb.jmen_bec,
         celular: iteb.celular,
-        direccion: iteb.direccion,
+        patro_bec: iteb.patro_bec,
       }))
-      .sort((a, b) => a.nom_p.localeCompare(b.nom_p)) // Ordenar por nombre en orden alfabético ascendente
+      .sort((a, b) => a.anio_ing_bqef.localeCompare(b.anio_ing_bqef)) // Ordenar por nombre en orden alfabético ascendente
       .map((iteb, nb) => ({
         it: nb + 1, // Asignar el índice de forma ascendente después de ordenar
         ...iteb, // Desestructurar el resto de las propiedades
@@ -350,12 +392,14 @@ function ListUserGrad() {
     // Definir las columnas de la tabla
     const columns = [
       { header: "N°", dataKey: "it" },
-      { header: "Nombre", dataKey: "nom_p" },
-      { header: "Pais", dataKey: "pais_p" },
       { header: "Correo", dataKey: "email" },
-      { header: "Institución", dataKey: "institucion" },
-      { header: "Telf/Cel", dataKey: "celular" },
-      { header: "Dirección", dataKey: "direccion" },
+      { header: "Tipo Carrera", dataKey: "tipcarr_sup_bec" },
+      { header: "Año Ing.", dataKey: "anio_ing_bqef" },
+      { header: "Año Egr.", dataKey: "anio_egre_bqef" },
+      { header: "Iglesia", dataKey: "igle_nac_bec" },
+      { header: "Junta Men.", dataKey: "jmen_bec" },
+      { header: "Celular", dataKey: "celular" },
+      { header: "Patrocinador", dataKey: "patro_bec" },
     ];
 
     // Restablecer la fuente a normal
@@ -425,7 +469,7 @@ function ListUserGrad() {
             className="form-control inputBuscar"
             size="lg"
             value={busqueda}
-            placeholder="Búsqueda por Nombre, Email o Institución"
+            placeholder="Búsqueda por Email, tipo carrera, etc..."
             onChange={handleChangeB}
           />
           <Button className="btn btn-success" size="lg">
@@ -437,42 +481,6 @@ function ListUserGrad() {
           <thead id="stahead">
             <tr className="text-center">
               <th>N°</th>
-              <th>
-                <span onClick={() => handleSortingChange("nombre")}>
-                  Nombres
-                  {sortField === "nombre" && order === "asc" ? (
-                    <FaIcons.FaSortUp />
-                  ) : sortField === "nombre" && order === "desc" ? (
-                    <FaIcons.FaSortDown />
-                  ) : (
-                    <FaIcons.FaSort />
-                  )}
-                </span>
-              </th>
-              <th>
-                <span onClick={() => handleSortingChange("id_pat")}>
-                  ID Patrocinador
-                  {sortField === "id_pat" && order === "asc" ? (
-                    <FaIcons.FaSortUp />
-                  ) : sortField === "id_pat" && order === "desc" ? (
-                    <FaIcons.FaSortDown />
-                  ) : (
-                    <FaIcons.FaSort />
-                  )}
-                </span>
-              </th>
-              <th>
-                <span onClick={() => handleSortingChange("pais")}>
-                  Pais
-                  {sortField === "pais" && order === "asc" ? (
-                    <FaIcons.FaSortUp />
-                  ) : sortField === "pais" && order === "desc" ? (
-                    <FaIcons.FaSortDown />
-                  ) : (
-                    <FaIcons.FaSort />
-                  )}
-                </span>
-              </th>
               <th>
                 <span onClick={() => handleSortingChange("email")}>
                   Correo
@@ -486,11 +494,59 @@ function ListUserGrad() {
                 </span>
               </th>
               <th>
-                <span onClick={() => handleSortingChange("direccion")}>
-                  Direccion
-                  {sortField === "direccion" && order === "asc" ? (
+                <span onClick={() => handleSortingChange("tipcarr_sup_bec")}>
+                  Tipo Carrera
+                  {sortField === "tipcarr_sup_bec" && order === "asc" ? (
                     <FaIcons.FaSortUp />
-                  ) : sortField === "direccion" && order === "desc" ? (
+                  ) : sortField === "tipcarr_sup_bec" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("anio_ing_bqef")}>
+                  Año Ingreso
+                  {sortField === "anio_ing_bqef" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "anio_ing_bqef" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("anio_egre_bqef")}>
+                  Año Egreso
+                  {sortField === "anio_egre_bqef" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "anio_egre_bqef" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("igle_nac_bec")}>
+                  Iglesia
+                  {sortField === "igle_nac_bec" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "igle_nac_bec" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("jmen_bec")}>
+                  Junta Mensual
+                  {sortField === "jmen_bec" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "jmen_bec" && order === "desc" ? (
                     <FaIcons.FaSortDown />
                   ) : (
                     <FaIcons.FaSort />
@@ -510,11 +566,11 @@ function ListUserGrad() {
                 </span>
               </th>
               <th>
-                <span onClick={() => handleSortingChange("institucion")}>
-                  Institucion
-                  {sortField === "institucion" && order === "asc" ? (
+                <span onClick={() => handleSortingChange("patro_bec")}>
+                  Patrocinador
+                  {sortField === "patro_bec" && order === "asc" ? (
                     <FaIcons.FaSortUp />
-                  ) : sortField === "institucion" && order === "desc" ? (
+                  ) : sortField === "patro_bec" && order === "desc" ? (
                     <FaIcons.FaSortDown />
                   ) : (
                     <FaIcons.FaSort />
@@ -528,13 +584,14 @@ function ListUserGrad() {
             {sortedData.map((Usuario, index) => (
               <tr className="text-center" key={Usuario.id}>
                 <td>{index + 1}</td>
-                <td>{Usuario.nombre}</td>
-                <td>{Usuario.id_pat}</td>
-                <td>{Usuario.pais}</td>
                 <td>{Usuario.email}</td>
-                <td>{Usuario.direccion}</td>
+                <td>{Usuario.tipcarr_sup_bec}</td>
+                <td>{Usuario.anio_ing_bqef}</td>
+                <td>{Usuario.anio_egre_bqef}</td>
+                <td>{Usuario.igle_nac_bec}</td>
+                <td>{Usuario.jmen_bec}</td>
                 <td>{Usuario.celular}</td>
-                <td>{Usuario.institucion}</td>
+                <td>{Usuario.patro_bec}</td>
                 <td>
                   <button
                     className="btn btn-warning"

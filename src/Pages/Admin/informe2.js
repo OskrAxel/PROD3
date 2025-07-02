@@ -184,7 +184,7 @@ function Informe2() {
   async function peticionResumenDatos() {
     try {
       const res = await axios.get("https://bqef-bo.com/api/A/apiDash.php");
-      console.log("Datos recibidos:", res.data);
+      // console.log("Datos recibidos:", res.data);
       setDataRes(res.data);
 
       // Informes responsables

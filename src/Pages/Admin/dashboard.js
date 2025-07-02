@@ -611,7 +611,7 @@ const Administrador = () => {
       </Alert>
 
       {/* Modal proyección*/}
-      <Modal isOpen={modalProy} size="lg">
+      <Modal isOpen={modalProy} size="">
         <ModalHeader className="header_mo" toggle={toggle} close={closeBtn2}>
           Proyección poblacional de becarios
         </ModalHeader>
@@ -622,10 +622,7 @@ const Administrador = () => {
               style={{ color: "rgb(33 33 185)" }}
             >
               {/* Gráfico de tasas de crecimiento */}
-              <div
-                id="chartContainer"
-                style={{ width: "100%", height: "380px" }}
-              >
+              <div id="chartContainer" style={{ width: "100%", height: "" }}>
                 <Line data={graficoTasas} options={opcionesTasas} />
               </div>
               {/* Mostrar tasa promedio y predicción */}
@@ -636,10 +633,7 @@ const Administrador = () => {
                 </h5>
               )}
               {/* Gráfico de valores con predicción */}
-              <div
-                id="chartContainer"
-                style={{ width: "100%", height: "380px" }}
-              >
+              <div id="chartContainer" style={{ width: "100%", height: "" }}>
                 <Line data={graficoValores} options={opcionesValores} />
               </div>
               {/* Mostrar tasa promedio y predicción */}
