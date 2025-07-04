@@ -26,14 +26,14 @@ function ListUserGrad() {
   const [modalEditar, setModalEditar] = useState(false);
   const [modalEliminar, setModalEliminar] = useState(false);
   const [usuarioSeleccionado, setUsuarioSeleccionado] = useState({
-    id: "",
-    nombre: "",
-    id_pat: "",
-    pais: "",
     email: "",
-    direccion: "",
+    tipcarr_sup_bec: "",
+    anio_ing_bqef: "",
+    anio_egre_bqef: "",
+    igle_nac_bec: "",
+    jmen_bec: "",
     celular: "",
-    institucion: "",
+    patro_bec: "",
   });
 
   const [allData, setAllData] = useState([]); // Datos originales sin filtrar
@@ -45,38 +45,47 @@ function ListUserGrad() {
   const [order, setOrder] = useState("asc");
   // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
   const validation = {
-    nombre: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
-    id_pat: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
-    pais: { regex: /^[a-zA-Z\s]{1,10}$/, isValid: true },
     email: {
       regex:
         /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/,
       isValid: false,
     },
-    direccion: {
+    igle_nac_bec: {
       regex:
-        /^[a-zA-Z0-9\s.,-ñÑáéíóúÁÉÍÓÚüÜ#°ºª!@#$%&*()_+=[\]{};':"\\|,.<>?]{1,40}$/,
+        /^[a-zA-Z0-9\s.,-ñÑáéíóúÁÉÍÓÚüÜ#°ºª!@#$%&*()_+=[\]{};':"\\|,.<>?]{1,100}$/,
+      isValid: true,
+    },
+    jmen_bec: {
+      regex:
+        /^[a-zA-Z0-9\s.,-ñÑáéíóúÁÉÍÓÚüÜ#°ºª!@#$%&*()_+=[\]{};':"\\|,.<>?]{1,100}$/,
       isValid: true,
     },
     celular: { regex: /^\d{8,8}$/, isValid: true },
-    institucion: { regex: /^[a-zA-Z\s]{1,30}$/, isValid: true },
+    patro_bec: {
+      regex:
+        /^[a-zA-Z0-9\s.,-ñÑáéíóúÁÉÍÓÚüÜ#°ºª!@#$%&*()_+=[\]{};':"\\|,.<>?]{1,100}$/,
+      isValid: true,
+    },
   };
 
   const [isValid, setIsValid] = useState({
-    nombre: true,
-    id_pat: true,
-    pais: true,
     email: false,
-    direccion: true,
-    celular: true,
-    institucion: true,
+    igle_nac_bec: false,
+    jmen_bec: false,
+    celular: false,
+    patro_bec: false,
   });
   const handleChange = (e) => {
     const { name, value } = e.target;
     setUsuarioSeleccionado((prevState) => ({ ...prevState, [name]: value }));
 
-    const isValidValue = validation[name].regex.test(value);
-    setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
+    if (validation[name]) {
+      const isValidValue = validation[name].regex.test(value);
+      setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
+    } else {
+      // Opcional: si no quieres validar ciertos campos
+      // Puedes establecer isValid para esos campos en true o false según corresponda
+    }
   };
 
   const abrirCerrarModalInsertar = () => {
@@ -109,7 +118,6 @@ function ListUserGrad() {
   };
   /////Listado becario graduado
   const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
-  const UrlUpd = "https://bqef-bo.com/api/A/cruUPat.php";
   const [data, setData] = useState([]);
   const peticionGet = async () => {
     setLoading(true);
@@ -129,21 +137,22 @@ function ListUserGrad() {
       setLoading(false);
     }
   };
-  /////Crear Usuario patrocinador
+  /////Crear Usuario Becario Graduado
   async function peticionPost(e) {
     e.preventDefault();
     let fd = new FormData();
-    fd.append("nombre", usuarioSeleccionado.nombre);
-    fd.append("id_pat", usuarioSeleccionado.id_pat);
-    fd.append("pais", usuarioSeleccionado.pais);
     fd.append("email", usuarioSeleccionado.email);
-    fd.append("direccion", usuarioSeleccionado.direccion);
+    fd.append("tipcarr_sup_bec", usuarioSeleccionado.tipcarr_sup_bec);
+    fd.append("anio_ing_bqef", usuarioSeleccionado.anio_ing_bqef);
+    fd.append("anio_egre_bqef", usuarioSeleccionado.anio_egre_bqef);
+    fd.append("igle_nac_bec", usuarioSeleccionado.igle_nac_bec);
+    fd.append("jmen_bec", usuarioSeleccionado.jmen_bec);
     fd.append("celular", usuarioSeleccionado.celular);
-    fd.append("institucion", usuarioSeleccionado.institucion);
+    fd.append("patro_bec", usuarioSeleccionado.patro_bec);
     fd.append("usu_creacion", dataAdm.id_adm);
     try {
       const res = await axios.post(baseUrl, fd);
-      console.log(res.data);
+      // console.log(res.data);
       mostrarAlertaN();
       peticionGet();
       abrirCerrarModalInsertar();
@@ -164,7 +173,7 @@ function ListUserGrad() {
     f.append("institucion", usuarioSeleccionado.institucion);
     f.append("METHOD", "PUT");
     await axios
-      .post(UrlUpd, f, { params: { id_pat: usuarioSeleccionado.id_pat } })
+      .post(baseUrl, f, { params: { id_pat: usuarioSeleccionado.id_pat } })
       .then((response) => {
         var dataNueva = [...data]; // Clonar el array si quieres mantener inmutabilidad
         dataNueva.forEach((Usuario) => {
@@ -186,12 +195,12 @@ function ListUserGrad() {
       });
   };
   /////Eliminar Usuario patrocinador
-  async function peticionDelete(id_pat) {
-    const res = await axios.delete(`${baseUrl}?id_pat=${id_pat}`);
+  async function peticionDelete(email) {
+    const res = await axios.delete(`${baseUrl}?email=${email}`);
     abrirCerrarModalEliminar();
     peticionGet();
     mostrarAlertaD();
-    console.log(res.data);
+    // console.log(res.data);
   }
 
   const seleccionarUsuario = (Usuario, caso) => {
@@ -593,13 +602,13 @@ function ListUserGrad() {
                 <td>{Usuario.celular}</td>
                 <td>{Usuario.patro_bec}</td>
                 <td>
-                  <button
+                  {/* <button
                     className="btn btn-warning"
                     onClick={() => seleccionarUsuario(Usuario, "Editar")}
                   >
                     Editar
                   </button>{" "}
-                  {"  "}
+                  {"  "} */}
                   <button
                     className="btn btn-danger"
                     onClick={() => seleccionarUsuario(Usuario, "Eliminar")}
@@ -613,54 +622,11 @@ function ListUserGrad() {
         </Table>
         {/* Modal añadir usuario */}
         <Modal isOpen={modalInsertar}>
-          <ModalHeader className="header_mo">Insertar Patrocinador</ModalHeader>
+          <ModalHeader className="header_mo">
+            Insertar Becario Graduado
+          </ModalHeader>
           <ModalBody>
             <Form>
-              <FormGroup>
-                <Label>Nombres: </Label>
-                <Input
-                  type="text"
-                  className="form-control"
-                  name="nombre"
-                  value={usuarioSeleccionado.nombre}
-                  onChange={handleChange}
-                />
-                {!isValid.nombre && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 20 letras y espacios
-                  </span>
-                )}
-              </FormGroup>
-              <FormGroup>
-                <Label>Id Usuario: </Label>
-                <Input
-                  type="text"
-                  className="form-control"
-                  name="id_pat"
-                  value={usuarioSeleccionado.id_pat}
-                  onChange={handleChange}
-                />
-                {!isValid.id_pat && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 20 letras y espacios
-                  </span>
-                )}
-              </FormGroup>
-              <FormGroup>
-                <Label>Pais: </Label>
-                <Input
-                  type="text"
-                  className="form-control"
-                  name="pais"
-                  value={usuarioSeleccionado.pais}
-                  onChange={handleChange}
-                />
-                {!isValid.pais && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 10 letras y espacios
-                  </span>
-                )}
-              </FormGroup>
               <FormGroup>
                 <Label>Correo: </Label>
                 <Input
@@ -675,17 +641,93 @@ function ListUserGrad() {
                 )}
               </FormGroup>
               <FormGroup>
-                <Label>Direccion: </Label>
+                <Label>Tipo Carrera: </Label>
+                <Input
+                  type="select"
+                  className="form-control"
+                  name="tipcarr_sup_bec"
+                  value={usuarioSeleccionado.tipcarr_sup_bec}
+                  onChange={handleChange}
+                >
+                  <option value="">Seleccione una opción</option>
+                  <option value="Licenciatura">Licenciatura</option>
+                  <option value="Técnico Superior">Técnico Superior</option>
+                  <option value="Técnico Medio">Técnico Medio</option>
+                </Input>
+              </FormGroup>
+              <FormGroup>
+                <Label>Año Ingreso: </Label>
+                <Input
+                  type="select"
+                  className="form-control"
+                  name="anio_ing_bqef"
+                  value={usuarioSeleccionado.anio_ing_bqef}
+                  onChange={handleChange}
+                >
+                  <option value="">Seleccione un año</option>
+                  <option value="2020">2020</option>
+                  <option value="2021">2021</option>
+                  <option value="2022">2022</option>
+                  <option value="2023">2023</option>
+                  <option value="2024">2024</option>
+                  <option value="2025">2025</option>
+                  <option value="2026">2026</option>
+                  <option value="2027">2027</option>
+                  <option value="2028">2028</option>
+                  <option value="2029">2029</option>
+                  <option value="2030">2030</option>
+                </Input>
+              </FormGroup>
+              <FormGroup>
+                <Label>Año Egreso: </Label>
+                <Input
+                  type="select"
+                  className="form-control"
+                  name="anio_egre_bqef"
+                  value={usuarioSeleccionado.anio_egre_bqef}
+                  onChange={handleChange}
+                >
+                  <option value="">Seleccione un año</option>
+                  <option value="2020">2020</option>
+                  <option value="2021">2021</option>
+                  <option value="2022">2022</option>
+                  <option value="2023">2023</option>
+                  <option value="2024">2024</option>
+                  <option value="2025">2025</option>
+                  <option value="2026">2026</option>
+                  <option value="2027">2027</option>
+                  <option value="2028">2028</option>
+                  <option value="2029">2029</option>
+                  <option value="2030">2030</option>
+                </Input>
+              </FormGroup>
+              <FormGroup>
+                <Label>Iglesia: </Label>
                 <Input
                   type="text"
                   className="form-control"
-                  name="direccion"
-                  value={usuarioSeleccionado.direccion}
+                  name="igle_nac_bec"
+                  value={usuarioSeleccionado.igle_nac_bec}
                   onChange={handleChange}
                 />
-                {!isValid.direccion && (
+                {!isValid.igle_nac_bec && (
                   <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 40 letras y espacios
+                    El texto debe tener como máximo 100 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Junta Mensual: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="jmen_bec"
+                  value={usuarioSeleccionado.jmen_bec}
+                  onChange={handleChange}
+                />
+                {!isValid.jmen_bec && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 100 letras y espacios
                   </span>
                 )}
               </FormGroup>
@@ -703,17 +745,17 @@ function ListUserGrad() {
                 )}
               </FormGroup>
               <FormGroup>
-                <Label>Institucion: </Label>
+                <Label>Patrocinador: </Label>
                 <Input
                   type="text"
                   className="form-control"
-                  name="institucion"
-                  value={usuarioSeleccionado.institucion}
+                  name="patro_bec"
+                  value={usuarioSeleccionado.patro_bec}
                   onChange={handleChange}
                 />
-                {!isValid.institucion && (
+                {!isValid.patro_bec && (
                   <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 30 letras y espacios
+                    El texto debe tener como máximo 100 letras y espacios
                   </span>
                 )}
               </FormGroup>
@@ -725,13 +767,11 @@ function ListUserGrad() {
               size="lg"
               onClick={(e) => peticionPost(e)}
               disabled={
-                !isValid.nombre ||
-                !isValid.id_pat ||
-                !isValid.pais ||
                 !isValid.email ||
-                !isValid.direccion ||
+                !isValid.igle_nac_bec ||
+                !isValid.jmen_bec ||
                 !isValid.celular ||
-                !isValid.institucion
+                !isValid.patro_bec
               }
             >
               Guardar
@@ -856,14 +896,14 @@ function ListUserGrad() {
         <Modal isOpen={modalEliminar}>
           <ModalHeader className="header_mo">Eliminar Patrocinador</ModalHeader>
           <ModalBody>
-            ¿Estás seguro que deseas eliminar el Patrocinador{" "}
-            {usuarioSeleccionado && usuarioSeleccionado.nombre}?
+            ¿Estás seguro que deseas eliminar el Graduado{" "}
+            {usuarioSeleccionado && usuarioSeleccionado.email}?
           </ModalBody>
           <ModalFooter>
             <Button
               color="success"
               size="lg"
-              onClick={() => peticionDelete(usuarioSeleccionado.id_pat)}
+              onClick={() => peticionDelete(usuarioSeleccionado.email)}
             >
               Sí
             </Button>

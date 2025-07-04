@@ -469,7 +469,7 @@ const CargaDocA = () => {
               <Input
                 type="select"
                 name="tipo_archivo"
-                value={usuarioSeleccionado.tipo}
+                value={usuarioSeleccionado.tipo_archivo}
                 onChange={handleChange}
                 className="form-control"
               >
