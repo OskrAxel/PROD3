@@ -151,7 +151,8 @@ function ListUserGrad() {
     fd.append("patro_bec", usuarioSeleccionado.patro_bec);
     fd.append("usu_creacion", dataAdm.id_adm);
     try {
-      const res = await axios.post(baseUrl, fd);
+      // const res =
+      await axios.post(baseUrl, fd);
       // console.log(res.data);
       mostrarAlertaN();
       peticionGet();
@@ -163,40 +164,53 @@ function ListUserGrad() {
   }
   /////Modificar Usuario patrocinador
   const peticionPut = async () => {
-    var f = new FormData();
-    f.append("nombre", usuarioSeleccionado.nombre);
-    f.append("pais", usuarioSeleccionado.pais);
-    f.append("email", usuarioSeleccionado.email);
-    f.append("direccion", usuarioSeleccionado.direccion);
-    f.append("celular", usuarioSeleccionado.celular);
-    f.append("usu_modificacion", dataAdm.id_adm);
-    f.append("institucion", usuarioSeleccionado.institucion);
-    f.append("METHOD", "PUT");
-    await axios
-      .post(baseUrl, f, { params: { id_pat: usuarioSeleccionado.id_pat } })
-      .then((response) => {
-        var dataNueva = [...data]; // Clonar el array si quieres mantener inmutabilidad
-        dataNueva.forEach((Usuario) => {
-          if (Usuario.id_pat === usuarioSeleccionado.id_pat) {
-            Usuario.nombre = usuarioSeleccionado.nombre;
-            Usuario.pais = usuarioSeleccionado.pais;
-            Usuario.email = usuarioSeleccionado.email;
-            Usuario.direccion = usuarioSeleccionado.direccion;
-            Usuario.celular = usuarioSeleccionado.celular;
-            Usuario.institucion = usuarioSeleccionado.institucion;
-          }
-        });
-        setData(dataNueva);
-        abrirCerrarModalEditar();
-        mostrarAlertaU();
-      })
-      .catch((error) => {
-        console.log(error);
+    // Crear un objeto con los datos a enviar
+    const dataToSend = {
+      email: usuarioSeleccionado.email,
+      tipcarr_sup_bec: usuarioSeleccionado.tipcarr_sup_bec,
+      anio_ing_bqef: usuarioSeleccionado.anio_ing_bqef,
+      anio_egre_bqef: usuarioSeleccionado.anio_egre_bqef,
+      igle_nac_bec: usuarioSeleccionado.igle_nac_bec,
+      jmen_bec: usuarioSeleccionado.jmen_bec,
+      celular: usuarioSeleccionado.celular,
+      patro_bec: usuarioSeleccionado.patro_bec,
+      usu_modificacion: dataAdm.id_adm,
+    };
+
+    try {
+      await axios.put(
+        `${baseUrl}?email=${encodeURIComponent(usuarioSeleccionado.email)}`,
+        dataToSend,
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      // Después de la solicitud exitosa, actualizar el estado local
+      const dataNueva = [...data];
+      dataNueva.forEach((Usuario) => {
+        if (Usuario.email === usuarioSeleccionado.email) {
+          Usuario.tipcarr_sup_bec = usuarioSeleccionado.tipcarr_sup_bec;
+          Usuario.anio_ing_bqef = usuarioSeleccionado.anio_ing_bqef;
+          Usuario.anio_egre_bqef = usuarioSeleccionado.anio_egre_bqef;
+          Usuario.igle_nac_bec = usuarioSeleccionado.igle_nac_bec;
+          Usuario.jmen_bec = usuarioSeleccionado.jmen_bec;
+          Usuario.celular = usuarioSeleccionado.celular;
+          Usuario.patro_bec = usuarioSeleccionado.patro_bec;
+        }
       });
+      setData(dataNueva);
+      abrirCerrarModalEditar();
+      mostrarAlertaU();
+    } catch (error) {
+      console.error("Error en peticionPut:", error);
+    }
   };
   /////Eliminar Usuario patrocinador
   async function peticionDelete(email) {
-    const res = await axios.delete(`${baseUrl}?email=${email}`);
+    // const res =
+    await axios.delete(`${baseUrl}?email=${email}`);
     abrirCerrarModalEliminar();
     peticionGet();
     mostrarAlertaD();
@@ -327,7 +341,16 @@ function ListUserGrad() {
   ///GENERAR PDF INFORME
   const generatePDF = () => {
     // Crear un nuevo documento PDF en orientación horizontal (landscape)
-    const doc = new jsPDF("landscope");
+    const doc = new jsPDF("landscape");
+
+    // Propiedades del documento (puedes incluir título, autor, etc.)
+    doc.setProperties({
+      title: "Reporte de Becarios Graduados",
+      author: "BQEF",
+      subject: "Reporte de datos",
+      keywords: "becarios graduados, reporte, datos",
+      creator: "jsPDF",
+    });
 
     // Agregar logo al documento PDF
     doc.addImage(logos, "PNG", 10, 10, 20, 10);
@@ -602,13 +625,13 @@ function ListUserGrad() {
                 <td>{Usuario.celular}</td>
                 <td>{Usuario.patro_bec}</td>
                 <td>
-                  {/* <button
+                  <button
                     className="btn btn-warning"
                     onClick={() => seleccionarUsuario(Usuario, "Editar")}
                   >
                     Editar
                   </button>{" "}
-                  {"  "} */}
+                  {"  "}
                   <button
                     className="btn btn-danger"
                     onClick={() => seleccionarUsuario(Usuario, "Eliminar")}
@@ -734,7 +757,7 @@ function ListUserGrad() {
               <FormGroup>
                 <Label>Celular: </Label>
                 <Input
-                  type="text"
+                  type="number"
                   className="form-control"
                   name="celular"
                   value={usuarioSeleccionado.celular}
@@ -791,91 +814,124 @@ function ListUserGrad() {
           <ModalBody>
             <Form>
               <FormGroup>
-                <Label>Nombres: </Label>
-                <Input
-                  type="text"
-                  className="form-control"
-                  name="nombre"
-                  onChange={handleChange}
-                  value={usuarioSeleccionado && usuarioSeleccionado.nombre}
-                />
-                {!isValid.nombre && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 20 letras y espacios
-                  </span>
-                )}
-              </FormGroup>
-              <FormGroup>
-                <Label>pais: </Label>
-                <Input
-                  type="text"
-                  className="form-control"
-                  name="pais"
-                  onChange={handleChange}
-                  value={usuarioSeleccionado && usuarioSeleccionado.pais}
-                />
-                {!isValid.pais && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 10 letras y espacios
-                  </span>
-                )}
-              </FormGroup>
-              <FormGroup>
                 <Label>Correo: </Label>
                 <Input
                   type="text"
                   className="form-control"
                   name="email"
-                  onChange={handleChange}
                   value={usuarioSeleccionado && usuarioSeleccionado.email}
+                  onChange={handleChange}
+                  disabled
                 />
-                {!isValid.email && (
-                  <span style={{ color: "red" }}>Correo no válido</span>
-                )}
               </FormGroup>
               <FormGroup>
-                <Label>Direccion: </Label>
+                <Label>Tipo Carrera: </Label>
+                <Input
+                  type="select"
+                  className="form-control"
+                  name="tipcarr_sup_bec"
+                  value={
+                    usuarioSeleccionado && usuarioSeleccionado.tipcarr_sup_bec
+                  }
+                  onChange={handleChange}
+                >
+                  <option value="">Seleccione una opción</option>
+                  <option value="Licenciatura">Licenciatura</option>
+                  <option value="Técnico Superior">Técnico Superior</option>
+                  <option value="Técnico Medio">Técnico Medio</option>
+                </Input>
+              </FormGroup>
+              <FormGroup>
+                <Label>Año Ingreso: </Label>
+                <Input
+                  type="select"
+                  className="form-control"
+                  name="anio_ing_bqef"
+                  value={
+                    usuarioSeleccionado && usuarioSeleccionado.anio_ing_bqef
+                  }
+                  onChange={handleChange}
+                >
+                  <option value="">Seleccione un año</option>
+                  <option value="2020">2020</option>
+                  <option value="2021">2021</option>
+                  <option value="2022">2022</option>
+                  <option value="2023">2023</option>
+                  <option value="2024">2024</option>
+                  <option value="2025">2025</option>
+                  <option value="2026">2026</option>
+                  <option value="2027">2027</option>
+                  <option value="2028">2028</option>
+                  <option value="2029">2029</option>
+                  <option value="2030">2030</option>
+                </Input>
+              </FormGroup>
+              <FormGroup>
+                <Label>Año Egreso: </Label>
+                <Input
+                  type="select"
+                  className="form-control"
+                  name="anio_egre_bqef"
+                  value={
+                    usuarioSeleccionado && usuarioSeleccionado.anio_egre_bqef
+                  }
+                  onChange={handleChange}
+                >
+                  <option value="">Seleccione un año</option>
+                  <option value="2020">2020</option>
+                  <option value="2021">2021</option>
+                  <option value="2022">2022</option>
+                  <option value="2023">2023</option>
+                  <option value="2024">2024</option>
+                  <option value="2025">2025</option>
+                  <option value="2026">2026</option>
+                  <option value="2027">2027</option>
+                  <option value="2028">2028</option>
+                  <option value="2029">2029</option>
+                  <option value="2030">2030</option>
+                </Input>
+              </FormGroup>
+              <FormGroup>
+                <Label>Iglesia: </Label>
                 <Input
                   type="text"
                   className="form-control"
-                  name="direccion"
+                  name="igle_nac_bec"
+                  value={
+                    usuarioSeleccionado && usuarioSeleccionado.igle_nac_bec
+                  }
                   onChange={handleChange}
-                  value={usuarioSeleccionado && usuarioSeleccionado.direccion}
                 />
-                {!isValid.direccion && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 40 letras y espacios
-                  </span>
-                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Junta Mensual: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="jmen_bec"
+                  value={usuarioSeleccionado && usuarioSeleccionado.jmen_bec}
+                  onChange={handleChange}
+                />
               </FormGroup>
               <FormGroup>
                 <Label>Celular: </Label>
-                <br />
                 <Input
-                  type="text"
+                  type="number"
                   className="form-control"
                   name="celular"
-                  onChange={handleChange}
                   value={usuarioSeleccionado && usuarioSeleccionado.celular}
+                  onChange={handleChange}
                 />
-                {!isValid.celular && (
-                  <span style={{ color: "red" }}>Número celular no válido</span>
-                )}
               </FormGroup>
               <FormGroup>
-                <Label>Institucion: </Label>
+                <Label>Patrocinador: </Label>
                 <Input
                   type="text"
                   className="form-control"
-                  name="institucion"
+                  name="patro_bec"
+                  value={usuarioSeleccionado && usuarioSeleccionado.patro_bec}
                   onChange={handleChange}
-                  value={usuarioSeleccionado && usuarioSeleccionado.institucion}
                 />
-                {!isValid.institucion && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 30 letras y espacios
-                  </span>
-                )}
               </FormGroup>
             </Form>
           </ModalBody>

@@ -241,7 +241,16 @@ const CargaDocA = () => {
   ///GENERAR PDF INFORME
   const generatePDF = () => {
     // Crear un nuevo documento PDF en orientación vertical
-    const doc = new jsPDF();
+    const doc = new jsPDF("portrait");
+
+    // Propiedades del documento (puedes incluir título, autor, etc.)
+    doc.setProperties({
+      title: "Reporte Carga Comunicado",
+      author: "BQEF",
+      subject: "Reporte de datos",
+      keywords: "carga comunicado, reporte, datos",
+      creator: "jsPDF",
+    });
 
     // Agregar logo al documento PDF
     doc.addImage(logos, "PNG", 10, 10, 20, 10);
@@ -359,7 +368,7 @@ const CargaDocA = () => {
     <div id="main_content">
       <div className="tra">
         <div className="tra title-form">
-          <h2 className>Gestion Documentos</h2>
+          <h2 className>Gestión Documentos</h2>
         </div>
         <div className="frm">
           <Button

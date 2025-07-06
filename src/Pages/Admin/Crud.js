@@ -475,6 +475,15 @@ function ListUser() {
 
     const doc = new jsPDF("portrait");
 
+    // Propiedades del documento (puedes incluir título, autor, etc.)
+    doc.setProperties({
+      title: "Historial Notas",
+      author: "BQEF",
+      subject: "Reporte de datos",
+      keywords: "becarios, reporte, datos",
+      creator: "jsPDF",
+    });
+
     // Agregar logo
     if (logos) {
       doc.addImage(logos, "PNG", 10, 10, 20, 10);
@@ -500,7 +509,7 @@ function ListUser() {
     doc.setFont("helvetica", "normal");
 
     // Agregar subtítulo "Reporte" al documento PDF
-    const subtitle = "Reporte Informes";
+    const subtitle = "Historial Notas";
     const subtitleWidth = doc.getTextWidth(subtitle);
     const subtitleX = (doc.internal.pageSize.width - subtitleWidth) / 2; // Calcular posición X para centrar
     doc.text(subtitle, subtitleX, 30);
@@ -757,6 +766,15 @@ function ListUser() {
     // Crear un nuevo documento PDF en orientación horizontal (landscape)
     const doc = new jsPDF("landscape");
 
+    // Propiedades del documento (puedes incluir título, autor, etc.)
+    doc.setProperties({
+      title: "Reporte Datos Becarios",
+      author: "BQEF",
+      subject: "Reporte de datos",
+      keywords: "becarios, reporte, datos",
+      creator: "jsPDF",
+    });
+
     // Agregar logo al documento PDF
     doc.addImage(logos, "PNG", 10, 10, 20, 10);
 
@@ -876,6 +894,15 @@ function ListUser() {
   ////Generar horarios becarios
   const generateUserProfilePDF = () => {
     const doc = new jsPDF("portrait"); // Orientación vertical para un perfil de usuario
+
+    // Propiedades del documento (puedes incluir título, autor, etc.)
+    doc.setProperties({
+      title: "Reporte Horarios Becarios",
+      author: "BQEF",
+      subject: "Reporte de datos",
+      keywords: "Horarios Becarios, reporte, datos",
+      creator: "jsPDF",
+    });
 
     // Agregar logo al documento PDF
     doc.addImage(logos, "PNG", 10, 10, 20, 10);
@@ -1111,6 +1138,16 @@ function ListUser() {
     // Usa los datos del usuario directamente, por ejemplo:
     // console.log("Generando PDF con usuario:", usuario);
     const doc = new jsPDF("portrait");
+
+    // Propiedades del documento (puedes incluir título, autor, etc.)
+    doc.setProperties({
+      title: "Formulario de Solicitud de Beca",
+      author: "BQEF",
+      subject: "Formulario de datos",
+      keywords: "becario, formulario, datos",
+      creator: "jsPDF",
+    });
+
     const pageWidth = doc.internal.pageSize.getWidth();
 
     // ==============================

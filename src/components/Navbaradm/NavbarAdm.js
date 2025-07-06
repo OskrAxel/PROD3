@@ -180,14 +180,6 @@ function NavbarAdm(args) {
       icon: "error",
     });
   };
-  const mostrarAlertaCie = () => {
-    Swal.fire({
-      showConfirmButton: false,
-      text: "Cerrando sesión!",
-      timer: 5000,
-      icon: "warning",
-    });
-  };
   /////
   const [message, setMessage] = useState("");
   ////Generar Backup
@@ -310,7 +302,8 @@ function NavbarAdm(args) {
                 {lista.map((item) => (
                   <DropdownItem
                     key={item.id_com}
-                    onClick={() => handleSelectItem(item)}>
+                    onClick={() => handleSelectItem(item)}
+                  >
                     Postulacion
                   </DropdownItem>
                 ))}
@@ -372,14 +365,16 @@ function NavbarAdm(args) {
             color="success"
             size="lg"
             onClick={() => peticionPutContra()}
-            disabled={!isValid.contrasena}>
+            disabled={!isValid.contrasena}
+          >
             Guardar
           </Button>
           {"   "}
           <Button
             color="danger"
             size="lg"
-            onClick={() => abrirCerrarModalContra()}>
+            onClick={() => abrirCerrarModalContra()}
+          >
             Cancelar
           </Button>
         </ModalFooter>
@@ -399,16 +394,19 @@ function NavbarAdm(args) {
                     position: "relative",
                     width: "100%",
                     height: "500px",
-                  }}>
+                  }}
+                >
                   <object
                     data={require("../../Pages/Admin/documentos/manuales/MANUAL USUARIO ADMIN.pdf")}
                     type="application/pdf"
                     width="100%"
-                    height="100%">
+                    height="100%"
+                  >
                     <p>
                       Este navegador no soporta PDFs. Por favor,
                       <a
-                        href={require("../../Pages/Admin/documentos/manuales/MANUAL USUARIO ADMIN.pdf")}>
+                        href={require("../../Pages/Admin/documentos/manuales/MANUAL USUARIO ADMIN.pdf")}
+                      >
                         {" "}
                         descarga el PDF
                       </a>{" "}
@@ -425,7 +423,8 @@ function NavbarAdm(args) {
             style={{ float: "right" }}
             color="success"
             size="lg"
-            onClick={handleDownloadPdf}>
+            onClick={handleDownloadPdf}
+          >
             <FaIcons.FaDownload />
             Download
           </Button>
@@ -436,7 +435,7 @@ function NavbarAdm(args) {
       <Modal isOpen={selectedItem !== null} size="xl">
         {selectedItem && (
           <>
-            <ModalHeader className="header_m" close={cloBtn}>
+            <ModalHeader className="header_mo" close={cloBtn}>
               {selectedItem.nom_doc}
             </ModalHeader>
             <ModalBody>
@@ -451,7 +450,8 @@ function NavbarAdm(args) {
                       type="application/pdf"
                       alt="archivo_per"
                       width="400"
-                      height="600">
+                      height="600"
+                    >
                       <p>
                         Tu navegador no puede mostrar este archivo PDF. Puedes
                         descargarlo
@@ -460,7 +460,8 @@ function NavbarAdm(args) {
                             "data:application/pdf;base64," +
                             selectedItem.archivo_com
                           }
-                          download>
+                          download
+                        >
                           aquí
                         </a>
                         .
@@ -475,7 +476,8 @@ function NavbarAdm(args) {
                 style={{ float: "right" }}
                 color="success"
                 size="lg"
-                onClick={handleDescargarPdf}>
+                onClick={handleDescargarPdf}
+              >
                 <FaIcons.FaDownload />
                 Download
               </Button>

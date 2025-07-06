@@ -302,6 +302,15 @@ function ListUserPost() {
     // Crear un nuevo documento PDF en orientación horizontal (landscape)
     const doc = new jsPDF("landscape");
 
+    // Propiedades del documento (puedes incluir título, autor, etc.)
+    doc.setProperties({
+      title: "Reporte Listado Postulantes",
+      author: "BQEF",
+      subject: "Reporte de datos",
+      keywords: "postulantes, reporte, datos",
+      creator: "jsPDF",
+    });
+
     // Agregar logo al documento PDF
     doc.addImage(logos, "PNG", 10, 10, 20, 10);
 
@@ -492,6 +501,16 @@ function ListUserPost() {
     // Usa los datos del usuario directamente, por ejemplo:
     // console.log("Generando PDF con usuario:", usuario);
     const doc = new jsPDF("portrait");
+
+    // Propiedades del documento (puedes incluir título, autor, etc.)
+    doc.setProperties({
+      title: " Formulario de Solicitud de Beca",
+      author: "BQEF",
+      subject: "Formulario de datos",
+      keywords: "postulante, formulario, datos",
+      creator: "jsPDF",
+    });
+
     const pageWidth = doc.internal.pageSize.getWidth();
 
     // ==============================

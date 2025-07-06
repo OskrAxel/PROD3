@@ -296,6 +296,15 @@ function Informe2() {
     // Crear un nuevo documento PDF en orientación horizontal (landscape)
     const doc = new jsPDF("portrait");
 
+    // Propiedades del documento (puedes incluir título, autor, etc.)
+    doc.setProperties({
+      title: "Seguimiento Informes",
+      author: "BQEF",
+      subject: "Reporte de datos",
+      keywords: "seguimiento informes, reporte, datos",
+      creator: "jsPDF",
+    });
+
     // Agregar logo al documento PDF
     doc.addImage(logos, "PNG", 10, 10, 20, 10);
 
@@ -458,6 +467,15 @@ function Informe2() {
   const generatePDF = (datos) => {
     // Crear un nuevo documento PDF en orientación horizontal (landscape)
     const doc = new jsPDF("portrait");
+
+    // Propiedades del documento (puedes incluir título, autor, etc.)
+    doc.setProperties({
+      title: "Reporte Informe Cargados",
+      author: "BQEF",
+      subject: "Reporte de datos",
+      keywords: "becarios informes, reporte, datos",
+      creator: "jsPDF",
+    });
 
     // Agregar logo al documento PDF
     doc.addImage(logos, "PNG", 10, 10, 20, 10);

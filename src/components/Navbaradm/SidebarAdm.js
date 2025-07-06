@@ -70,7 +70,7 @@ const SidebarAdm = () => {
               <img
                 src={Logo}
                 alt="logo"
-                className="rounded-circle me-2"
+                // className="rounded-circle me-2"
                 style={{
                   height: 100,
                   width: 100,

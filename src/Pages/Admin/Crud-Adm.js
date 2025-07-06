@@ -276,6 +276,15 @@ function ListUserAdm() {
     // Crear un nuevo documento PDF en orientación horizontal (landscape)
     const doc = new jsPDF("portrait");
 
+    // Propiedades del documento (puedes incluir título, autor, etc.)
+    doc.setProperties({
+      title: "Reporte Datos Personal",
+      author: "BQEF",
+      subject: "Reporte de datos",
+      keywords: "personal administrativo, reporte, datos",
+      creator: "jsPDF",
+    });
+
     // Agregar logo al documento PDF
     doc.addImage(logos, "PNG", 10, 10, 20, 10);
 
