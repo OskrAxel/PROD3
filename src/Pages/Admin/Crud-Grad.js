@@ -123,11 +123,12 @@ function ListUserGrad() {
     setLoading(true);
     setError("");
     try {
-      const res = await axios.get(baseUrl);
+      const res = await axios.get(`${baseUrl}?action=getResumen`);
       const receivedData =
         res.data.bec_graduados && Array.isArray(res.data.bec_graduados)
           ? res.data.bec_graduados
           : [];
+      // console.log(receivedData);
       setAllData(receivedData);
       setData(receivedData);
     } catch (error) {
@@ -152,7 +153,7 @@ function ListUserGrad() {
     fd.append("usu_creacion", dataAdm.id_adm);
     try {
       // const res =
-      await axios.post(baseUrl, fd);
+      await axios.post(`${baseUrl}?action=addGrad`, fd);
       // console.log(res.data);
       mostrarAlertaN();
       peticionGet();
@@ -179,7 +180,9 @@ function ListUserGrad() {
 
     try {
       await axios.put(
-        `${baseUrl}?email=${encodeURIComponent(usuarioSeleccionado.email)}`,
+        `${baseUrl}?action=updateGrad&email=${encodeURIComponent(
+          usuarioSeleccionado.email
+        )}`,
         dataToSend,
         {
           headers: {
@@ -207,14 +210,19 @@ function ListUserGrad() {
       console.error("Error en peticionPut:", error);
     }
   };
-  /////Eliminar Usuario patrocinador
+  /////Eliminar Usuario Becario Graduado
   async function peticionDelete(email) {
-    // const res =
-    await axios.delete(`${baseUrl}?email=${email}`);
-    abrirCerrarModalEliminar();
-    peticionGet();
-    mostrarAlertaD();
-    // console.log(res.data);
+    try {
+      const res = await axios.delete(
+        `${baseUrl}?action=deleteGrad&email=${encodeURIComponent(email)}`
+      );
+      console.log("Respuesta del servidor:", res.data);
+      abrirCerrarModalEliminar();
+      peticionGet();
+      mostrarAlertaD();
+    } catch (error) {
+      console.error("Error en eliminación:", error);
+    }
   }
 
   const seleccionarUsuario = (Usuario, caso) => {

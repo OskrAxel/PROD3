@@ -135,9 +135,10 @@ const Administrador = () => {
   const [graficoValores, setGraficoValores] = useState({});
 
   // Función para obtener datos
+  const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
   async function peticionResumenDatos() {
     try {
-      const res = await axios.get("https://bqef-bo.com/api/A/apiDash.php");
+      const res = await axios.get(`${baseUrl}?action=getResumen`);
       // console.log("Datos recibidos:", res.data);
       setDataRes(res.data);
 

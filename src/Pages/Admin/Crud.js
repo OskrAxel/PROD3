@@ -29,6 +29,15 @@ import logos from "../../components/img/base/111.png";
 import logos2 from "../../Pages/Admin/documentos/convocatoria/logo.jpeg";
 import DefaultProfileImage from "../../components/img/base/Default.png"; // <-- Importa la imagen
 import Swal from "sweetalert2";
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  LineElement,
+  PointElement,
+} from "chart.js";
+
+ChartJS.register(CategoryScale, LinearScale, LineElement, PointElement);
 
 // Colores definidos fuera del componente
 const coloresPorAnio = [
@@ -255,32 +264,34 @@ function ListUser() {
       });
   };
   /////Listado usuarios becarios
-  const baseUrl = "https://bqef-bo.com/api/A/cruB.php";
-  const UrlUpd = "https://bqef-bo.com/api/A/cruUB.php";
+  const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
   const [data, setData] = useState([]);
-  async function peticionGet() {
+  const peticionGet = async () => {
     setLoading(true);
     setError("");
     try {
-      const res = await axios.get(baseUrl);
-      // console.log("Datos recibidos:", res.data);
+      const res = await axios.get(`${baseUrl}?action=getResumen`);
+      const receivedData =
+        res.data.becarios && Array.isArray(res.data.becarios)
+          ? res.data.becarios
+          : [];
       // console.log(res.data);
-      setData(res.data);
-      setTablaUsuarios(res.data);
+      setTablaUsuarios(receivedData);
+      setData(receivedData);
     } catch (error) {
-      console.error(error.data);
+      console.error(error);
       setError("Error al cargar los datos");
     } finally {
       setLoading(false);
     }
-  }
+  };
   // Estado
   const [dataRes, setDataRes] = useState([]);
 
   // Función para obtener datos
   async function peticionResumenDatos() {
     try {
-      const res = await axios.get("https://bqef-bo.com/api/A/apiDash.php");
+      const res = await axios.get(`${baseUrl}?action=getResumen`);
       // console.log("Datos recibidos:", res.data);
       setDataRes(res.data);
     } catch (error) {
@@ -307,7 +318,7 @@ function ListUser() {
     fd.append("celular", usuarioSeleccionado.celular);
     fd.append("usu_creacion", dataAdm.id_adm);
     try {
-      const res = await axios.post(baseUrl, fd);
+      const res = await axios.post(`${baseUrl}?action=addBec`, fd);
       console.log(res.data);
       mostrarAlertaN();
       peticionGet();
@@ -319,40 +330,52 @@ function ListUser() {
   }
   /////Modificar Usuario becario
   const peticionPut = async () => {
-    var f = new FormData();
-    f.append("nombre", usuarioSeleccionado.nombre);
-    f.append("apellido", usuarioSeleccionado.apellido);
-    f.append("email", usuarioSeleccionado.email);
-    f.append("contrasena_lit", usuarioSeleccionado.contrasena_lit);
-    f.append("celular", usuarioSeleccionado.celular);
-    f.append("usu_modificacion", dataAdm.id_adm);
-    f.append("METHOD", "PUT");
-    await axios
-      .post(UrlUpd, f, { params: { id_bec: usuarioSeleccionado.id_bec } })
-      .then((response) => {
-        var dataNueva = [...data]; // Clonar el array si quieres mantener inmutabilidad
-        dataNueva.forEach((Usuario) => {
-          if (Usuario.id_bec === usuarioSeleccionado.id_bec) {
-            Usuario.nombre = usuarioSeleccionado.nombre;
-            Usuario.apellido = usuarioSeleccionado.apellido;
-            Usuario.email = usuarioSeleccionado.email;
-            Usuario.contrasena_lit = usuarioSeleccionado.contrasena_lit;
-            Usuario.celular = usuarioSeleccionado.celular;
-          }
-        });
-        setData(dataNueva);
-        //console.log(response.data);;
-        peticionGet();
-        abrirCerrarModalEditar();
-        mostrarAlertaU();
-      })
-      .catch((error) => {
-        console.log(error);
+    const dataToSend = {
+      id_bec: usuarioSeleccionado.id_bec,
+      nombre: usuarioSeleccionado.nombre,
+      apellido: usuarioSeleccionado.apellido,
+      email: usuarioSeleccionado.email,
+      contrasena_lit: usuarioSeleccionado.contrasena_lit,
+      celular: usuarioSeleccionado.celular,
+      usu_modificacion: dataAdm.id_adm,
+    };
+    console.log("id_bec:", usuarioSeleccionado.id_bec);
+    console.log(dataToSend);
+    try {
+      const response = await axios.put(
+        `${baseUrl}?action=updateBec`,
+        dataToSend,
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      console.log(response.data);
+
+      // Actualizar datos en local si es necesario
+      const dataNueva = [...data];
+      dataNueva.forEach((Usuario) => {
+        if (Usuario.id_bec === usuarioSeleccionado.id_bec) {
+          Usuario.nombre = usuarioSeleccionado.nombre;
+          Usuario.apellido = usuarioSeleccionado.apellido;
+          Usuario.email = usuarioSeleccionado.email;
+          Usuario.contrasena_lit = usuarioSeleccionado.contrasena_lit;
+          Usuario.celular = usuarioSeleccionado.celular;
+        }
       });
+      setData(dataNueva);
+      abrirCerrarModalEditar();
+      mostrarAlertaU();
+    } catch (error) {
+      console.error("Error en peticionPut:", error);
+    }
   };
   /////Eliminar Usuario becario
   async function peticionDelete(id_bec) {
-    const res = await axios.delete(`${baseUrl}?id_bec=${id_bec}`);
+    const res = await axios.delete(
+      `${baseUrl}?action=deleteBec&id_bec=${id_bec}`
+    );
     abrirCerrarModalEliminar();
     peticionGet();
     mostrarAlertaD();
