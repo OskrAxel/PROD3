@@ -99,31 +99,38 @@ function ListUserGrad() {
   const abrirCerrarModalEliminar = () => {
     setModalEliminar(!modalEliminar);
   };
+  const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
   ////Datos usuario Administrador
   const [dataAdm, setDataAdm] = useState({});
   const peticionGetAdm = async () => {
-    await axios
-      .get(`https://bqef-bo.com/api/A/contraadm.php`, {
-        params: {
-          id: sessionStorage.getItem("iduser"),
-        },
-      })
-      .then((response) => {
-        //console.log(response.data);;
-        setDataAdm(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
+    setLoading(true);
+    setError("");
+    const adminId = sessionStorage.getItem("iduser");
+    try {
+      const res = await axios.get(`${baseUrl}?action=getInfoAdm&id=${adminId}`);
+      const receivedData =
+        res.data.InfoAdm && Array.isArray(res.data.InfoAdm)
+          ? res.data.InfoAdm
+          : [];
+      // console.log(res.data);
+      setDataAdm(receivedData);
+    } catch (error) {
+      console.log(error);
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: "Ha ocurrido un error al cargar los datos.",
+        footer: `Código de error: ${error.response.status}`,
       });
+    }
   };
   /////Listado becario graduado
-  const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
   const [data, setData] = useState([]);
   const peticionGet = async () => {
     setLoading(true);
     setError("");
     try {
-      const res = await axios.get(`${baseUrl}?action=getResumen`);
+      const res = await axios.get(`${baseUrl}?action=getGrad`);
       const receivedData =
         res.data.bec_graduados && Array.isArray(res.data.bec_graduados)
           ? res.data.bec_graduados
@@ -150,7 +157,16 @@ function ListUserGrad() {
     fd.append("jmen_bec", usuarioSeleccionado.jmen_bec);
     fd.append("celular", usuarioSeleccionado.celular);
     fd.append("patro_bec", usuarioSeleccionado.patro_bec);
-    fd.append("usu_creacion", dataAdm.id_adm);
+
+    // Acceder directamente a la primera posición del array
+    if (Array.isArray(dataAdm) && dataAdm.length > 0 && dataAdm[0].id_adm) {
+      const idAdm = dataAdm[0].id_adm;
+      fd.append("usu_creacion", idAdm);
+    } else {
+      console.error("No se encontró id_adm");
+      return; // Detener envío si no hay id_adm
+    }
+
     try {
       // const res =
       await axios.post(`${baseUrl}?action=addGrad`, fd);
@@ -165,7 +181,15 @@ function ListUserGrad() {
   }
   /////Modificar Usuario patrocinador
   const peticionPut = async () => {
-    // Crear un objeto con los datos a enviar
+    // Verifica que dataAdm tiene datos
+    const idAdm =
+      Array.isArray(dataAdm) && dataAdm.length > 0 ? dataAdm[0].id_adm : null;
+
+    if (!idAdm) {
+      console.error("No se encontró id_adm para modificar");
+      return; // O maneja el error de otra forma
+    }
+
     const dataToSend = {
       email: usuarioSeleccionado.email,
       tipcarr_sup_bec: usuarioSeleccionado.tipcarr_sup_bec,
@@ -175,9 +199,10 @@ function ListUserGrad() {
       jmen_bec: usuarioSeleccionado.jmen_bec,
       celular: usuarioSeleccionado.celular,
       patro_bec: usuarioSeleccionado.patro_bec,
-      usu_modificacion: dataAdm.id_adm,
+      usu_modificacion: idAdm,
     };
-
+    console.log("email:", usuarioSeleccionado.email);
+    console.log("Datos a enviar:", dataToSend);
     try {
       await axios.put(
         `${baseUrl}?action=updateGrad&email=${encodeURIComponent(
@@ -212,11 +237,22 @@ function ListUserGrad() {
   };
   /////Eliminar Usuario Becario Graduado
   async function peticionDelete(email) {
+    const idAdm =
+      Array.isArray(dataAdm) && dataAdm.length > 0 ? dataAdm[0].id_adm : null;
+
+    if (!idAdm) {
+      console.error("No se encontró id_adm para eliminar");
+      return;
+    }
+
     try {
-      const res = await axios.delete(
-        `${baseUrl}?action=deleteGrad&email=${encodeURIComponent(email)}`
+      // const res =
+      await axios.delete(
+        `${baseUrl}?action=deleteGrad&email=${encodeURIComponent(
+          email
+        )}&usu_modificacion=${idAdm}`
       );
-      console.log("Respuesta del servidor:", res.data);
+      // console.log("Respuesta del servidor:", res.data);
       abrirCerrarModalEliminar();
       peticionGet();
       mostrarAlertaD();

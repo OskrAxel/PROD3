@@ -32,16 +32,44 @@ const GestionUsuarios = () => {
   const [tablaUsuarios, setTablaUsuarios] = useState([]);
 
   // URL de tu API PHP
-  const API_URL = "https://bqef-bo.com/api/A/cruB.php";
-
+  const API_URL = "https://bqef-bo.com/api/A/apiDash.php";
+  ////Datos usuario Administrador
+  const [dataAdm, setDataAdm] = useState({});
+  const peticionGetAdm = async () => {
+    setLoading(true);
+    setError("");
+    const adminId = sessionStorage.getItem("iduser");
+    try {
+      const res = await axios.get(`${API_URL}?action=getInfoAdm&id=${adminId}`);
+      const receivedData =
+        res.data.InfoAdm && Array.isArray(res.data.InfoAdm)
+          ? res.data.InfoAdm
+          : [];
+      // console.log(res.data);
+      setDataAdm(receivedData);
+    } catch (error) {
+      console.log(error);
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: "Ha ocurrido un error al cargar los datos.",
+        footer: `Código de error: ${error.response.status}`,
+      });
+    }
+  };
   // Función para obtener usuarios
   const fetchUsuarios = async () => {
     setLoading(true);
     setError("");
     try {
-      const res = await axios.get(API_URL);
-      setUsuarios(res.data);
-      setTablaUsuarios(res.data);
+      const res = await axios.get(`${API_URL}?action=getEstBec`);
+      const receivedData =
+        res.data.EstadoBec && Array.isArray(res.data.EstadoBec)
+          ? res.data.EstadoBec
+          : [];
+      // console.log(receivedData);
+      setTablaUsuarios(receivedData);
+      setUsuarios(receivedData);
     } catch (err) {
       setError("Error al cargar los usuarios");
     } finally {
@@ -52,6 +80,7 @@ const GestionUsuarios = () => {
   // Ejecutar al montar el componente
   useEffect(() => {
     fetchUsuarios();
+    peticionGetAdm();
   }, []);
 
   // Función para abrir modal y definir acción
@@ -72,26 +101,45 @@ const GestionUsuarios = () => {
   const handleCambiarEstado = async () => {
     if (!usuarioSeleccionado) return;
     setProcesando(true);
+
+    let idAdm = null;
+    if (Array.isArray(dataAdm) && dataAdm.length > 0 && dataAdm[0].id_adm) {
+      idAdm = dataAdm[0].id_adm;
+    } else {
+      console.error("No se encontró id_adm");
+      setProcesando(false);
+      return;
+    }
+
     try {
       const res = await axios({
-        url: API_URL,
-        method: "PUT", // Cambio a PUT
+        url: `${API_URL}?action=updateEstadoBec`,
+        method: "PUT",
         headers: {
           "Content-Type": "application/json",
         },
         data: {
           id_bec: usuarioSeleccionado.id_bec,
           estado: accion === "habilitar" ? "activo" : "bloqueado",
+          usu_modificacion: idAdm,
         },
       });
+
+      if (!res.data) {
+        console.error("Respuesta vacía del servidor");
+        alert("No se recibió respuesta del servidor");
+        return;
+      }
+
       if (res.data.success) {
-        // Actualizar estado local
         setUsuarios((prevUsuarios) =>
           prevUsuarios.map((u) =>
             u.id === usuarioSeleccionado.id_bec
               ? {
                   ...u,
-                  estado: accion === "habilitar" ? "activo" : "bloqueado",
+                  estado:
+                    res.data.estado ||
+                    (accion === "habilitar" ? "activo" : "bloqueado"),
                 }
               : u
           )

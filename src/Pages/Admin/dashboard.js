@@ -141,17 +141,6 @@ const Administrador = () => {
       const res = await axios.get(`${baseUrl}?action=getResumen`);
       // console.log("Datos recibidos:", res.data);
       setDataRes(res.data);
-
-      // // Informes responsables
-      // if (
-      //   res.data.informes_responsables &&
-      //   Array.isArray(res.data.informes_responsables)
-      // ) {
-      //   setDataRes2(res.data.informes_responsables);
-      // } else {
-      //   setDataRes2([]);
-      // }
-
       // Años y conteos
       if (res.data.anios && Array.isArray(res.data.anios)) {
         const aniosArray = res.data.anios.map((item) => item.anio_sup_bec);

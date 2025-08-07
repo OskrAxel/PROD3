@@ -88,64 +88,106 @@ function Informe2() {
       &times;
     </Button>
   );
+  const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
   ////Datos usuario Administrador
   const [dataAdm, setDataAdm] = useState({});
   const peticionGetAdm = async () => {
-    await axios
-      .get(`https://bqef-bo.com/api/A/contraadm.php`, {
-        params: {
-          id: sessionStorage.getItem("iduser"),
-        },
-      })
-      .then((response) => {
-        //console.log(response.data);;
-        setDataAdm(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
+    setLoading(true);
+    setError("");
+    const adminId = sessionStorage.getItem("iduser");
+    try {
+      const res = await axios.get(`${baseUrl}?action=getInfoAdm&id=${adminId}`);
+      const receivedData =
+        res.data.InfoAdm && Array.isArray(res.data.InfoAdm)
+          ? res.data.InfoAdm
+          : [];
+      // console.log(res.data);
+      setDataAdm(receivedData);
+    } catch (error) {
+      console.log(error);
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: "Ha ocurrido un error al cargar los datos.",
+        footer: `Código de error: ${error.response.status}`,
       });
+    }
   };
   /////Listado informes
-  const baseUrl = "https://bqef-bo.com/api/A/cruCInf.php";
   const [data, setData] = useState([]);
-  async function getImagenes() {
+  const peticionGet = async () => {
     setLoading(true);
     setError("");
     try {
-      const res = await axios.get(baseUrl);
-      // console.log("Datos recibidos:", res.data);
-      setData(res.data);
-      setTablaUsuarios(res.data);
+      const res = await axios.get(`${baseUrl}?action=getInfo`);
+      const receivedData =
+        res.data.Informes && Array.isArray(res.data.Informes)
+          ? res.data.Informes
+          : [];
+      // console.log(receivedData);
+      setTablaUsuarios(receivedData);
+      setData(receivedData);
     } catch (error) {
       console.error(error);
       setError("Error al cargar los datos");
     } finally {
       setLoading(false);
     }
-  }
+  };
   /////Cargar informes
   const [informe, setInforme] = useState(null);
   async function cargarinfo(e) {
     e.preventDefault();
     let fd = new FormData();
     fd.append("archivo_per", informe);
-    fd.append("usu_creacion", dataAdm.id_adm);
     fd.append("nom_usu", usuarioSeleccionado.nom_usu);
     fd.append("nom_doc", usuarioSeleccionado.nom_doc);
     fd.append("f_cargado", usuarioSeleccionado.f_cargado);
-    const res = await axios.post(baseUrl, fd);
-    console.log(res.data);
-    abrirCerrarModalInsertar();
-    mostrarAlertaN();
-    getImagenes();
+
+    // Acceder directamente a la primera posición del array
+    if (Array.isArray(dataAdm) && dataAdm.length > 0 && dataAdm[0].id_adm) {
+      const idAdm = dataAdm[0].id_adm;
+      fd.append("usu_creacion", idAdm);
+    } else {
+      console.error("No se encontró id_adm");
+      return; // Detener envío si no hay id_adm
+    }
+
+    try {
+      // const res =
+      await axios.post(`${baseUrl}?action=addInf`, fd);
+      // console.log(res.data);
+      abrirCerrarModalInsertar();
+      mostrarAlertaN();
+      peticionGet();
+    } catch (error) {
+      console.log(error.response.data);
+      mostrarAlertaError();
+    }
   }
+
   /////Eliminar informe
   async function deleteImagen(id_doc) {
-    const res = await axios.delete(`${baseUrl}?id_doc=${id_doc}`);
-    abrirCerrarModalEliminar();
-    getImagenes();
-    mostrarAlertaD();
-    console.log(res.data);
+    const idAdm =
+      Array.isArray(dataAdm) && dataAdm.length > 0 ? dataAdm[0].id_adm : null;
+
+    if (!idAdm) {
+      console.error("No se encontró id_doc para eliminar");
+      return;
+    }
+
+    try {
+      // const res =
+      await axios.delete(
+        `${baseUrl}?action=deleteInf&id_doc=${id_doc}&usu_modificacion=${idAdm}`
+      );
+      abrirCerrarModalEliminar();
+      peticionGet();
+      mostrarAlertaD();
+      // console.log(res.data);
+    } catch (error) {
+      console.error("Error en peticionDelete:", error);
+    }
   }
 
   const seleccionarUsuario = (Usuario, caso) => {
@@ -173,7 +215,7 @@ function Informe2() {
   );
 
   useEffect(() => {
-    getImagenes();
+    peticionGet();
     peticionGetAdm();
   }, []);
   // Estado
@@ -183,11 +225,10 @@ function Informe2() {
   // Función para obtener datos
   async function peticionResumenDatos() {
     try {
-      const res = await axios.get("https://bqef-bo.com/api/A/apiDash.php");
+      const res = await axios.get(`${baseUrl}?action=getInfo`);
       // console.log("Datos recibidos:", res.data);
       setDataRes(res.data);
 
-      // Informes responsables
       if (
         res.data.informes_responsables &&
         Array.isArray(res.data.informes_responsables)
@@ -236,6 +277,15 @@ function Informe2() {
       text: "Documento cargado",
       timer: 5000,
       icon: "success",
+    });
+  };
+  const mostrarAlertaError = () => {
+    Swal.fire({
+      confirmButtonColor: "#2E8B57",
+      title: "Error!",
+      text: "No se pudo cargar.",
+      timer: 5000,
+      icon: "danger",
     });
   };
   const mostrarAlertaD = () => {
@@ -914,31 +964,41 @@ function Informe2() {
               <tbody>
                 {dataRes2.length > 0 ? (
                   dataRes2.map((itemF, index) => {
-                    const fechaActual = new Date(
-                      dataRes.ultimo_fecha_ent.fecha
-                    ); // o la fecha que uses
+                    // Validar que dataRes y dataRes.ultimo_fecha_ent existan
+                    const fechaActual =
+                      dataRes && dataRes.ultimo_fecha_ent
+                        ? new Date(dataRes.ultimo_fecha_ent.fecha)
+                        : null;
+
                     const fechaDocumento = new Date(itemF.f_cargado);
                     const fnull = new Date(0);
 
                     let estado = "";
                     let color = "";
 
-                    if (
-                      fechaDocumento.toISOString() === fechaActual.toISOString()
-                    ) {
-                      estado = "ENTREGADO";
-                      color = "#2E8B57";
-                    } else if (fechaDocumento > fechaActual) {
-                      estado = "RETRASO";
-                      color = "#db922e";
-                    } else if (
-                      fechaDocumento.toISOString() === fnull.toISOString()
-                    ) {
-                      estado = "PENDIENTE";
-                      color = "#CD5C5C";
+                    if (fechaActual) {
+                      if (
+                        fechaDocumento.toISOString() ===
+                        fechaActual.toISOString()
+                      ) {
+                        estado = "ENTREGADO";
+                        color = "#2E8B57";
+                      } else if (fechaDocumento > fechaActual) {
+                        estado = "RETRASO";
+                        color = "#db922e";
+                      } else if (
+                        fechaDocumento.toISOString() === fnull.toISOString()
+                      ) {
+                        estado = "PENDIENTE";
+                        color = "#CD5C5C";
+                      } else {
+                        estado = "ENTREGADO";
+                        color = "#2E8B57";
+                      }
                     } else {
-                      estado = "ENTREGADO";
-                      color = "#2E8B57";
+                      // Caso en que no hay fechaActual
+                      estado = "SIN FECHA";
+                      color = "#999"; // gris
                     }
 
                     return (

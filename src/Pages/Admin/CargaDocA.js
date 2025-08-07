@@ -26,22 +26,30 @@ const CargaDocA = () => {
   const abrirCerrarModalInsertar = () => {
     setModalInsertar(!modalInsertar);
   };
-  /////Listar datos personal administrativo
+  const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
+  ////Datos usuario Administrador
   const [dataPer, setDataPer] = useState({});
-  const peticionGet = async () => {
-    await axios
-      .get(`https://bqef-bo.com/api/A/contraadm.php`, {
-        params: {
-          id: sessionStorage.getItem("iduser"),
-        },
-      })
-      .then((response) => {
-        setDataPer(response.data);
-        //console.log(response.data);;
-      })
-      .catch((error) => {
-        console.log(error);
+  const peticionGetAdm = async () => {
+    setLoading(true);
+    setError("");
+    const adminId = sessionStorage.getItem("iduser");
+    try {
+      const res = await axios.get(`${baseUrl}?action=getInfoAdm&id=${adminId}`);
+      const receivedData =
+        res.data.InfoAdm && Array.isArray(res.data.InfoAdm)
+          ? res.data.InfoAdm
+          : [];
+      // console.log(res.data);
+      setDataPer(receivedData);
+    } catch (error) {
+      console.log(error);
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: "Ha ocurrido un error al cargar los datos.",
+        footer: `Código de error: ${error.response.status}`,
       });
+    }
   };
   //modal ver
   const [modalVer, setModalVer] = useState(false);
@@ -80,24 +88,27 @@ const CargaDocA = () => {
   };
 
   ////Mostrar comunicados
-  const baseUrl = "https://bqef-bo.com/api/P/comCP.php";
   const [lista, setLista] = useState([]);
-  async function getComunicado() {
+  const getComunicado = async () => {
     setLoading(true);
-    setError(""); // Limpiar errores anteriores
+    setError("");
     try {
-      const res = await axios.get(baseUrl);
-      setLista(res.data);
-      // console.log(res.data);
-      setTablaUsuarios(res.data);
+      const res = await axios.get(`${baseUrl}?action=getConv`);
+      const receivedData =
+        res.data.Convocatorias && Array.isArray(res.data.Convocatorias)
+          ? res.data.Convocatorias
+          : [];
+      // console.log(receivedData);
+      setTablaUsuarios(receivedData);
+      setLista(receivedData);
     } catch (error) {
       // Manejar errores de la solicitud
       setError("Error al cargar los datos");
-      console.error(error); // Opcional: para depuración
+      // console.error(error);
     } finally {
       setLoading(false);
     }
-  }
+  };
   ////Agregar comunicado
   const [comunicado, setComunicado] = useState(null);
   async function addComunicado(e) {
@@ -109,11 +120,20 @@ const CargaDocA = () => {
     fd.append("detalle", usuarioSeleccionado.detalle);
     fd.append("tipo_archivo", usuarioSeleccionado.tipo_archivo);
     fd.append("nom_doc", usuarioSeleccionado.nom_doc);
-    fd.append("nom_usu", dataPer.nombre + " " + dataPer.apellido);
+
+    // Acceder directamente a la primera posición del array
+    if (Array.isArray(dataPer) && dataPer.length > 0 && dataPer[0].id_adm) {
+      const idAdm = dataPer[0].id_adm;
+      fd.append("nom_usu", idAdm);
+    } else {
+      console.error("No se encontró id_adm");
+      return; // Detener envío si no hay id_adm
+    }
 
     try {
-      const res = await axios.post(baseUrl, fd);
-      console.log(res.data);
+      // const res =
+      await axios.post(`${baseUrl}?action=addConv`, fd);
+      // console.log(res.data);
       mostrarAlertaN();
       abrirCerrarModalInsertar();
       getComunicado();
@@ -129,13 +149,25 @@ const CargaDocA = () => {
   };
   ////eliminar comunicado
   async function deleteComunicado(id_com) {
-    const res = await axios.delete(
-      "https://bqef-bo.com/api/P/comCP.php?id_com=" + id_com
-    );
-    abrirCerrarModalEliminar();
-    getComunicado();
-    mostrarAlertaD();
-    console.log(res.data);
+    const idAdm =
+      Array.isArray(dataPer) && dataPer.length > 0 ? dataPer[0].id_adm : null;
+
+    if (!idAdm) {
+      console.error("No se encontró id_adm para eliminar");
+      return;
+    }
+
+    try {
+      const res = await axios.delete(
+        `${baseUrl}?action=deleteConv&id_com=${id_com}&usu_modificacion=${idAdm}`
+      );
+      abrirCerrarModalEliminar();
+      getComunicado();
+      mostrarAlertaD();
+      console.log(res.data);
+    } catch (error) {
+      console.error("Error en peticion Delete:", error);
+    }
   }
   ////
   const [modalInsertar, setModalInsertar] = useState(false);
@@ -186,7 +218,7 @@ const CargaDocA = () => {
   );
   useEffect(() => {
     getComunicado();
-    peticionGet();
+    peticionGetAdm();
   }, []);
   ////BARRA BUSQUEDA
   const [busqueda, setBusqueda] = useState("");
@@ -512,7 +544,7 @@ const CargaDocA = () => {
                 type="text"
                 className="form-control"
                 name="nom_usu"
-                value={dataPer.nombre + " " + dataPer.apellido}
+                value={`${dataPer.apellido || ""} ${dataPer.nombre || ""}`}
               />
               <br />
               <Label>Informe personal: </Label>

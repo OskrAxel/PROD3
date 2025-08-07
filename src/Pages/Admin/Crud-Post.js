@@ -29,6 +29,7 @@ function ListUserPost() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [dataP, setDataP] = useState([]);
+  const [modalInsertar, setModalInsertar] = useState(false);
   const [modalEditar, setModalEditar] = useState(false);
   const [modalEliminar, setModalEliminar] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
@@ -79,38 +80,62 @@ function ListUserPost() {
   });
   // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
   const validation = {
-    nombre: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
-    id_per: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
-    apellido: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
-    email: {
+    nombre_post: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
+    apellido_post: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
+    ci_bec_post: { regex: /^\d{6,12}$/, isValid: true },
+    carr_post: {
       regex:
-        /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/,
-      isValid: false,
-    },
-    celular: { regex: /^\d{8,8}$/, isValid: true },
-    contrasena_lit: {
-      regex:
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%?&%"*#¡¿])[A-Za-z\d@$!%?&%"*#¡¿]{8,}$/,
+        /^[a-zA-Z0-9\s.,-ñÑáéíóúÁÉÍÓÚüÜ#°ºª!@#$%&*()_+=[\]{};':"\\|,.<>?]{1,30}$/,
       isValid: true,
     },
+    instsup_post: { regex: /^[a-zA-Z\s]{1,30}$/, isValid: true },
+    dirinst_post: {
+      regex:
+        /^[a-zA-Z0-9\s.,-ñÑáéíóúÁÉÍÓÚüÜ#°ºª!@#$%&*()_+=[\]{};':"\\|,.<>?]{1,50}$/,
+      isValid: true,
+    },
+    depainst_post: {
+      regex:
+        /^[a-zA-Z0-9\s.,-ñÑáéíóúÁÉÍÓÚüÜ#°ºª!@#$%&*()_+=[\]{};':"\\|,.<>?]{1,100}$/,
+      isValid: true,
+    },
+    nom_pad_post: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
+    tel_pad_post: { regex: /^\d{8,8}$/, isValid: true },
+    nom_mad_post: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
+    tel_mad_post: { regex: /^\d{8,8}$/, isValid: true },
   };
 
   const [isValid, setIsValid] = useState({
-    nombre: true,
-    apellido: true,
-    id_per: true,
-    email: false,
-    celular: true,
-    contrasena_lit: true,
+    nombre_post: true,
+    apellido_post: true,
+    ci_bec_post: true,
+    carr_post: true,
+    instsup_post: true,
+    dirinst_post: true,
+    depainst_post: true,
+    nom_pad_post: true,
+    tel_pad_post: true,
+    nom_mad_post: true,
+    tel_mad_post: true,
   });
   const handleChange = (e) => {
     const { name, value } = e.target;
     setUsuarioSeleccionado((prevState) => ({ ...prevState, [name]: value }));
 
-    const isValidValue = validation[name].regex.test(value);
-    setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
+    if (validation[name]) {
+      const isValidValue = validation[name].regex.test(value);
+      setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
+    } else {
+      // Puedes decidir qué hacer si validation[name] no existe
+      // Por ejemplo, marcar como válido o inválido, o simplemente ignorar
+      setIsValid((prevState) => ({ ...prevState, [name]: true }));
+    }
   };
   ///Modales
+  const abrirCerrarModalInsertar = () => {
+    setModalInsertar(!modalInsertar);
+  };
+
   const abrirCerrarModalEditar = () => {
     setModalEditar(!modalEditar);
   };
@@ -122,81 +147,173 @@ function ListUserPost() {
   const abrirCerrarModalEliminar = () => {
     setModalEliminar(!modalEliminar);
   };
+  const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
   ////Datos usuario Administrador
   const [dataAdm, setDataAdm] = useState({});
   const peticionGetAdm = async () => {
-    await axios
-      .get(`https://bqef-bo.com/api/A/contraadm.php`, {
-        params: {
-          id: sessionStorage.getItem("iduser"),
-        },
-      })
-      .then((response) => {
-        //console.log(response.data);;
-        setDataAdm(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
+    setLoading(true);
+    setError("");
+    const adminId = sessionStorage.getItem("iduser");
+    try {
+      const res = await axios.get(`${baseUrl}?action=getInfoAdm&id=${adminId}`);
+      const receivedData =
+        res.data.InfoAdm && Array.isArray(res.data.InfoAdm)
+          ? res.data.InfoAdm
+          : [];
+      // console.log(res.data);
+      setDataAdm(receivedData);
+    } catch (error) {
+      console.log(error);
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: "Ha ocurrido un error al cargar los datos.",
+        footer: `Código de error: ${error.response.status}`,
       });
+    }
   };
   /////Listado postulantes
-  const baseUrl = "https://bqef-bo.com/api/A/cruPost.php";
-  const UrlUpd = "https://bqef-bo.com/api/A/cruUP.php";
-  async function peticionGet() {
+  const peticionGet = async () => {
     setLoading(true);
     setError("");
     try {
-      const res = await axios.get(baseUrl);
-      // console.log("Datos recibidos:", res.data);
-      setDataP(res.data);
-      setTablaUsuarios(res.data);
+      const res = await axios.get(`${baseUrl}?action=getPost`);
+      const receivedData =
+        res.data.Postulantes && Array.isArray(res.data.Postulantes)
+          ? res.data.Postulantes
+          : [];
+      // console.log(receivedData);
+      setTablaUsuarios(receivedData);
+      setDataP(receivedData);
     } catch (error) {
       console.error(error);
       setError("Error al cargar los datos");
     } finally {
       setLoading(false);
     }
+  };
+  /////Crear Usuario Postulante
+  async function peticionPost(e) {
+    e.preventDefault();
+    let fd = new FormData();
+    fd.append("nombre_post", usuarioSeleccionado.nombre_post);
+    fd.append("apellido_post", usuarioSeleccionado.apellido_post);
+    fd.append("ci_bec_post", usuarioSeleccionado.ci_bec_post);
+    fd.append("carr_post", usuarioSeleccionado.carr_post);
+    fd.append("instsup_post", usuarioSeleccionado.instsup_post);
+    fd.append("dirinst_post", usuarioSeleccionado.dirinst_post);
+    fd.append("depainst_post", usuarioSeleccionado.depainst_post);
+    fd.append("tipinst_post", usuarioSeleccionado.tipinst_post);
+    fd.append("nom_pad_post", usuarioSeleccionado.nom_pad_post);
+    fd.append("tel_pad_post", usuarioSeleccionado.tel_pad_post);
+    fd.append("nom_mad_post", usuarioSeleccionado.nom_mad_post);
+    fd.append("tel_mad_post", usuarioSeleccionado.tel_mad_post);
+
+    // Acceder directamente a la primera posición del array
+    if (Array.isArray(dataAdm) && dataAdm.length > 0 && dataAdm[0].id_adm) {
+      const idAdm = dataAdm[0].id_adm;
+      fd.append("usu_creacion", idAdm);
+    } else {
+      console.error("No se encontró id_adm");
+      return; // Detener envío si no hay id_adm
+    }
+
+    try {
+      // const res =
+      await axios.post(`${baseUrl}?action=addPost`, fd);
+      // console.log(res.data);
+      mostrarAlertaN();
+      peticionGet();
+      abrirCerrarModalInsertar();
+    } catch (error) {
+      console.log(error.response?.data || error);
+      mostrarAlertaError();
+    }
   }
   /////Modificar Usuario administrativo
   const peticionPut = async () => {
-    var f = new FormData();
-    f.append("nombre", usuarioSeleccionado.nombre);
-    f.append("apellido", usuarioSeleccionado.apellido);
-    f.append("email", usuarioSeleccionado.email);
-    f.append("contrasena_lit", usuarioSeleccionado.contrasena_lit);
-    f.append("celular", usuarioSeleccionado.celular);
-    f.append("usu_modificacion", dataAdm.id_adm);
-    f.append("METHOD", "PUT");
-    await axios
-      .post(UrlUpd, f, { params: { id_per: usuarioSeleccionado.id_per } })
-      .then((response) => {
-        var dataNueva = [...dataP]; // Clonar el array si quieres mantener inmutabilidad
-        dataNueva.forEach((Usuario) => {
-          if (Usuario.id_per === usuarioSeleccionado.id_per) {
-            Usuario.nombre = usuarioSeleccionado.nombre;
-            Usuario.apellido = usuarioSeleccionado.apellido;
-            Usuario.email = usuarioSeleccionado.email;
-            Usuario.contrasena_lit = usuarioSeleccionado.contrasena_lit;
-            Usuario.celular = usuarioSeleccionado.celular;
-          }
-        });
-        setDataP(dataNueva);
-        //console.log(response.data);;
-        peticionGet();
-        abrirCerrarModalEditar();
-        mostrarAlertaU();
-      })
-      .catch((error) => {
-        console.log(error);
+    // Verifica que dataAdm tiene datos
+    const idAdm =
+      Array.isArray(dataAdm) && dataAdm.length > 0 ? dataAdm[0].id_adm : null;
+
+    if (!idAdm) {
+      console.error("No se encontró id_adm para modificar");
+      return; // O maneja el error de otra forma
+    }
+
+    const dataToSend = {
+      nombre_post: usuarioSeleccionado.nombre_post,
+      apellido_post: usuarioSeleccionado.apellido_post,
+      ci_bec_post: usuarioSeleccionado.ci_bec_post,
+      carr_post: usuarioSeleccionado.carr_post,
+      instsup_post: usuarioSeleccionado.instsup_post,
+      dirinst_post: usuarioSeleccionado.dirinst_post,
+      depainst_post: usuarioSeleccionado.depainst_post,
+      tipinst_post: usuarioSeleccionado.tipinst_post,
+      nom_pad_post: usuarioSeleccionado.nom_pad_post,
+      tel_pad_post: usuarioSeleccionado.tel_pad_post,
+      nom_mad_post: usuarioSeleccionado.nom_mad_post,
+      tel_mad_post: usuarioSeleccionado.tel_mad_post,
+      usu_modificacion: idAdm,
+    };
+    // console.log("ci_bec_post:", usuarioSeleccionado.ci_bec_post);
+    // console.log("Datos a enviar:", dataToSend);
+    try {
+      // const response =
+      await axios.put(`${baseUrl}?action=updatePost`, dataToSend, {
+        headers: {
+          "Content-Type": "application/json",
+        },
       });
+      // console.log(response.data);
+
+      // Actualizar datos en local si es necesario
+      const dataNueva = [...dataP];
+      dataNueva.forEach((Usuario) => {
+        if (Usuario.ci_bec_post === usuarioSeleccionado.ci_bec_post) {
+          Usuario.nombre_post = usuarioSeleccionado.nombre_post;
+          Usuario.apellido_post = usuarioSeleccionado.apellido_post;
+          Usuario.carr_post = usuarioSeleccionado.carr_post;
+          Usuario.instsup_post = usuarioSeleccionado.instsup_post;
+          Usuario.dirinst_post = usuarioSeleccionado.dirinst_post;
+          Usuario.depainst_post = usuarioSeleccionado.depainst_post;
+          Usuario.tipinst_post = usuarioSeleccionado.tipinst_post;
+          Usuario.nom_pad_post = usuarioSeleccionado.nom_pad_post;
+          Usuario.tel_pad_post = usuarioSeleccionado.tel_pad_post;
+          Usuario.nom_mad_post = usuarioSeleccionado.nom_mad_post;
+          Usuario.tel_mad_post = usuarioSeleccionado.tel_mad_post;
+        }
+      });
+      setDataP(dataNueva);
+      mostrarAlertaU();
+      peticionGet();
+      abrirCerrarModalEditar();
+    } catch (error) {
+      console.error("Error en peticionPut:", error);
+    }
   };
   /////Eliminar Usuario becario
-  async function peticionDelete(id_per) {
-    const res = await axios.delete(`${baseUrl}?id_per=${id_per}`);
-    abrirCerrarModalEliminar();
-    peticionGet();
-    mostrarAlertaD();
-    console.log(res.data);
+  async function peticionDelete(ci_bec_post) {
+    const idAdm =
+      Array.isArray(dataAdm) && dataAdm.length > 0 ? dataAdm[0].id_adm : null;
+
+    if (!idAdm) {
+      console.error("No se encontró id_adm para eliminar");
+      return;
+    }
+
+    try {
+      // const res =
+      await axios.delete(
+        `${baseUrl}?action=deletePost&ci_bec_post=${ci_bec_post}&usu_modificacion=${idAdm}`
+      );
+      abrirCerrarModalEliminar();
+      peticionGet();
+      mostrarAlertaD();
+      // console.log(res.data);
+    } catch (error) {
+      console.error("Error en peticionDelete:", error);
+    }
   }
 
   const seleccionarUsuario = (Usuario, caso) => {
@@ -236,28 +353,39 @@ function ListUserPost() {
       const {
         nombre_post,
         apellido_post,
-        exp_bec_post,
-        fec_bec_post,
-        servmil_post,
-        email_post,
+        carr_post,
+        instsup_post,
         ci_bec_post,
-        nacion_post,
       } = elemento;
       return (
         nombre_post.toLowerCase().includes(lowerCaseTerm) ||
         apellido_post.toLowerCase().includes(lowerCaseTerm) ||
-        nacion_post.toLowerCase().includes(lowerCaseTerm) ||
-        exp_bec_post.toString().toLowerCase().includes(lowerCaseTerm) ||
-        fec_bec_post.toString().toLowerCase().includes(lowerCaseTerm) ||
-        servmil_post.toString().toLowerCase().includes(lowerCaseTerm) ||
+        carr_post.toString().toLowerCase().includes(lowerCaseTerm) ||
         ci_bec_post.toString().toLowerCase().includes(lowerCaseTerm) ||
-        nacion_post.toString().toLowerCase().includes(lowerCaseTerm) ||
-        email_post.toString().toLowerCase().includes(lowerCaseTerm)
+        instsup_post.toString().toLowerCase().includes(lowerCaseTerm)
       );
     });
     setDataP(resultadosBusqueda);
   };
   ////ALERTAS
+  const mostrarAlertaN = () => {
+    Swal.fire({
+      confirmButtonColor: "#2E8B57",
+      title: "Éxito!",
+      text: "Nuevo usuario registrado correctamente.",
+      timer: 5000,
+      icon: "success",
+    });
+  };
+  const mostrarAlertaError = () => {
+    Swal.fire({
+      confirmButtonColor: "#2E8B57",
+      title: "Error!",
+      text: "No se pudo registrar.",
+      timer: 5000,
+      icon: "danger",
+    });
+  };
   const mostrarAlertaU = () => {
     Swal.fire({
       confirmButtonColor: "#2E8B57",
@@ -901,6 +1029,14 @@ function ListUserPost() {
           <h2 className>Listado Postulantes</h2>
         </div>
         <div className="frm">
+          <Button
+            color="success"
+            size="lg"
+            onClick={() => abrirCerrarModalInsertar()}
+          >
+            <FaIcons.FaPlus /> Añadir
+          </Button>
+          &nbsp;&nbsp;
           <Button color="primary" size="lg" onClick={generatePDF}>
             <FaIcons.FaFileDownload /> Reporte
           </Button>
@@ -1014,19 +1150,19 @@ function ListUserPost() {
                     Ver Datos
                   </Button>{" "}
                   {"  "}
-                  {/* <Button
+                  <Button
                     color="warning"
                     onClick={() => seleccionarUsuario(Usuario, "Editar")}
                   >
                     Editar
-                  </Button>{" "} */}
+                  </Button>{" "}
                   {"  "}
-                  {/* <Button
+                  <Button
                     color="danger"
                     onClick={() => seleccionarUsuario(Usuario, "Eliminar")}
                   >
                     Eliminar
-                  </Button> */}
+                  </Button>
                 </td>
               </tr>
             ))}
@@ -1112,9 +1248,9 @@ function ListUserPost() {
             </Button>
           </ModalFooter>
         </Modal>
-        {/* Modal Editar */}
-        <Modal isOpen={modalEditar}>
-          <ModalHeader className="header_mo">Editar Usuario</ModalHeader>
+        {/* Modal añadir postulante */}
+        <Modal isOpen={modalInsertar}>
+          <ModalHeader className="header_mo">Insertar Postulante</ModalHeader>
           <ModalBody>
             <Form>
               <FormGroup>
@@ -1122,11 +1258,11 @@ function ListUserPost() {
                 <Input
                   type="text"
                   className="form-control"
-                  name="nombre"
+                  name="nombre_post"
+                  value={usuarioSeleccionado.nombre_post}
                   onChange={handleChange}
-                  value={usuarioSeleccionado && usuarioSeleccionado.nombre}
                 />
-                {!isValid.nombre && (
+                {!isValid.nombre_post && (
                   <span style={{ color: "red" }}>
                     El texto debe tener como máximo 20 letras y espacios
                   </span>
@@ -1137,57 +1273,386 @@ function ListUserPost() {
                 <Input
                   type="text"
                   className="form-control"
-                  name="apellido"
+                  name="apellido_post"
+                  value={usuarioSeleccionado.apellido_post}
                   onChange={handleChange}
-                  value={usuarioSeleccionado && usuarioSeleccionado.apellido}
                 />
-                {!isValid.apellido && (
+                {!isValid.apellido_post && (
                   <span style={{ color: "red" }}>
                     El texto debe tener como máximo 20 letras y espacios
                   </span>
                 )}
               </FormGroup>
               <FormGroup>
-                <Label>Correo: </Label>
+                <Label>CI Identidad: </Label>
                 <Input
-                  type="text"
+                  type="number"
                   className="form-control"
-                  name="email"
+                  name="ci_bec_post"
+                  value={usuarioSeleccionado.ci_bec_post}
                   onChange={handleChange}
-                  value={usuarioSeleccionado && usuarioSeleccionado.email}
-                />
-                {!isValid.email && (
-                  <span style={{ color: "red" }}>Correo no válido</span>
+                />{" "}
+                {!isValid.ci_bec_post && (
+                  <span style={{ color: "red" }}>Formato no válido</span>
                 )}
               </FormGroup>
               <FormGroup>
-                <Label>Clave: </Label>
+                <Label>Carrera: </Label>
                 <Input
                   type="text"
                   className="form-control"
-                  name="contrasena_lit"
+                  name="carr_post"
+                  value={usuarioSeleccionado.carr_post}
                   onChange={handleChange}
-                  value={
-                    usuarioSeleccionado && usuarioSeleccionado.contrasena_lit
-                  }
                 />
-                {!isValid.contrasena_lit && (
+                {!isValid.carr_post && (
                   <span style={{ color: "red" }}>
-                    La contraseña debe tener al menos 8 caracteres, incluyendo
-                    mayúsculas, minúsculas, números y caracteres especiales
+                    El texto debe tener como máximo 30 letras y espacios
                   </span>
                 )}
               </FormGroup>
               <FormGroup>
-                <Label>Celular: </Label>
+                <Label>N. Institución: </Label>
                 <Input
                   type="text"
                   className="form-control"
-                  name="celular"
+                  name="instsup_post"
+                  value={usuarioSeleccionado.instsup_post}
                   onChange={handleChange}
-                  value={usuarioSeleccionado && usuarioSeleccionado.celular}
                 />
-                {!isValid.celular && (
+                {!isValid.instsup_post && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 30 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Dir. Institución: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="dirinst_post"
+                  value={usuarioSeleccionado.dirinst_post}
+                  onChange={handleChange}
+                />
+                {!isValid.dirinst_post && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 50 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Ciudad Institución: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="depainst_post"
+                  value={usuarioSeleccionado.depainst_post}
+                  onChange={handleChange}
+                />
+                {!isValid.depainst_post && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 20 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Tipo Institución: </Label>
+                <Input
+                  type="select"
+                  className="form-control"
+                  name="tipinst_post"
+                  value={usuarioSeleccionado.tipinst_post}
+                  onChange={handleChange}
+                >
+                  <option value="">Seleccione una opción</option>
+                  <option value="Público">Público</option>
+                  <option value="Privado">Privado</option>
+                  <option value="Convenio">Convenio</option>
+                </Input>
+              </FormGroup>
+              <FormGroup>
+                <Label>Nombre Padre: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="nom_pad_post"
+                  value={usuarioSeleccionado.nom_pad_post}
+                  onChange={handleChange}
+                />
+                {!isValid.nom_pad_post && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 20 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Celular Padre: </Label>
+                <Input
+                  type="number"
+                  className="form-control"
+                  name="tel_pad_post"
+                  value={usuarioSeleccionado.tel_pad_post}
+                  onChange={handleChange}
+                />
+                {!isValid.tel_pad_post && (
+                  <span style={{ color: "red" }}>Número celular no válido</span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Nombre Madre: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="nom_mad_post"
+                  value={usuarioSeleccionado.nom_mad_post}
+                  onChange={handleChange}
+                />
+                {!isValid.nom_mad_post && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 20 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Celular Madre: </Label>
+                <Input
+                  type="number"
+                  className="form-control"
+                  name="tel_mad_post"
+                  value={usuarioSeleccionado.tel_mad_post}
+                  onChange={handleChange}
+                />
+                {!isValid.tel_mad_post && (
+                  <span style={{ color: "red" }}>Número celular no válido</span>
+                )}
+              </FormGroup>
+            </Form>
+          </ModalBody>
+          <ModalFooter>
+            <Button
+              color="success"
+              size="lg"
+              onClick={(e) => peticionPost(e)}
+              disabled={
+                !isValid.nombre_post ||
+                !isValid.apellido_post ||
+                !isValid.ci_bec_post ||
+                !isValid.carr_post ||
+                !isValid.instsup_post ||
+                !isValid.dirinst_post ||
+                !isValid.depainst_post ||
+                !isValid.nom_pad_post ||
+                !isValid.tel_pad_post ||
+                !isValid.nom_mad_post ||
+                !isValid.tel_mad_post
+              }
+            >
+              Guardar
+            </Button>
+            <Button
+              color="danger"
+              size="lg"
+              onClick={() => abrirCerrarModalInsertar()}
+            >
+              Cancelar
+            </Button>
+          </ModalFooter>
+        </Modal>
+        {/* Modal Editar */}
+        <Modal isOpen={modalEditar}>
+          <ModalHeader className="header_mo">Editar Usuario</ModalHeader>
+          <ModalBody>
+            <Form>
+              <FormGroup>
+                <Label>Nombres: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="nombre_post"
+                  onChange={handleChange}
+                  value={usuarioSeleccionado && usuarioSeleccionado.nombre_post}
+                />
+                {!isValid.nombre_post && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 20 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Apellidos: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="apellido_post"
+                  value={
+                    usuarioSeleccionado && usuarioSeleccionado.apellido_post
+                  }
+                  onChange={handleChange}
+                />
+                {!isValid.apellido_post && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 20 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>CI Identidad: </Label>
+                <Input
+                  type="number"
+                  className="form-control"
+                  name="ci_bec_post"
+                  value={usuarioSeleccionado && usuarioSeleccionado.ci_bec_post}
+                  onChange={handleChange}
+                />{" "}
+                {!isValid.ci_bec_post && (
+                  <span style={{ color: "red" }}>Formato no válido</span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Carrera: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="carr_post"
+                  value={usuarioSeleccionado && usuarioSeleccionado.carr_post}
+                  onChange={handleChange}
+                />
+                {!isValid.carr_post && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 30 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>N. Institución: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="instsup_post"
+                  value={
+                    usuarioSeleccionado && usuarioSeleccionado.instsup_post
+                  }
+                  onChange={handleChange}
+                />
+                {!isValid.instsup_post && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 30 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Dir. Institución: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="dirinst_post"
+                  value={
+                    usuarioSeleccionado && usuarioSeleccionado.dirinst_post
+                  }
+                  onChange={handleChange}
+                />
+                {!isValid.dirinst_post && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 50 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Ciudad Institución: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="depainst_post"
+                  value={
+                    usuarioSeleccionado && usuarioSeleccionado.depainst_post
+                  }
+                  onChange={handleChange}
+                />
+                {!isValid.depainst_post && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 20 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Tipo Institución: </Label>
+                <Input
+                  type="select"
+                  className="form-control"
+                  name="tipinst_post"
+                  value={
+                    usuarioSeleccionado && usuarioSeleccionado.tipinst_post
+                  }
+                  onChange={handleChange}
+                >
+                  <option value="">Seleccione una opción</option>
+                  <option value="Público">Público</option>
+                  <option value="Privado">Privado</option>
+                  <option value="Convenio">Convenio</option>
+                </Input>
+              </FormGroup>
+              <FormGroup>
+                <Label>Nombre Padre: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="nom_pad_post"
+                  value={
+                    usuarioSeleccionado && usuarioSeleccionado.nom_pad_post
+                  }
+                  onChange={handleChange}
+                />
+                {!isValid.nom_pad_post && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 20 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Celular Padre: </Label>
+                <Input
+                  type="number"
+                  className="form-control"
+                  name="tel_pad_post"
+                  value={
+                    usuarioSeleccionado && usuarioSeleccionado.tel_pad_post
+                  }
+                  onChange={handleChange}
+                />
+                {!isValid.tel_pad_post && (
+                  <span style={{ color: "red" }}>Número celular no válido</span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Nombre Madre: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="nom_mad_post"
+                  value={
+                    usuarioSeleccionado && usuarioSeleccionado.nom_mad_post
+                  }
+                  onChange={handleChange}
+                />
+                {!isValid.nom_mad_post && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 20 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Celular Madre: </Label>
+                <Input
+                  type="number"
+                  className="form-control"
+                  name="tel_mad_post"
+                  value={
+                    usuarioSeleccionado && usuarioSeleccionado.tel_mad_post
+                  }
+                  onChange={handleChange}
+                />
+                {!isValid.tel_mad_post && (
                   <span style={{ color: "red" }}>Número celular no válido</span>
                 )}
               </FormGroup>
@@ -1199,11 +1664,17 @@ function ListUserPost() {
               size="lg"
               onClick={() => peticionPut()}
               disabled={
-                !isValid.nombre ||
-                !isValid.apellido ||
-                !isValid.email ||
-                !isValid.celular ||
-                !isValid.contrasena_lit
+                !isValid.nombre_post ||
+                !isValid.apellido_post ||
+                !isValid.ci_bec_post ||
+                !isValid.carr_post ||
+                !isValid.instsup_post ||
+                !isValid.dirinst_post ||
+                !isValid.depainst_post ||
+                !isValid.nom_pad_post ||
+                !isValid.tel_pad_post ||
+                !isValid.nom_mad_post ||
+                !isValid.tel_mad_post
               }
             >
               Modificar
@@ -1217,6 +1688,7 @@ function ListUserPost() {
             </Button>
           </ModalFooter>
         </Modal>
+        {/* Modal Eliminar */}
         <Modal isOpen={modalEliminar}>
           <ModalHeader className="header_mo">Eliminar Postulante</ModalHeader>
           <ModalBody>
@@ -1231,7 +1703,7 @@ function ListUserPost() {
             <Button
               color="success"
               size="lg"
-              onClick={() => peticionDelete(usuarioSeleccionado.id)}
+              onClick={() => peticionDelete(usuarioSeleccionado.ci_bec_post)}
             >
               Sí
             </Button>

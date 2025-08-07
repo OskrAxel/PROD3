@@ -240,31 +240,35 @@ function ListUser() {
       &times;
     </Button>
   );
+
+  const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
   ////Datos usuario Administrador
   const [dataAdm, setDataAdm] = useState({});
+
   const peticionGetAdm = async () => {
-    await axios
-      .get(`https://bqef-bo.com/api/A/contraadm.php`, {
-        params: {
-          id: sessionStorage.getItem("iduser"),
-        },
-      })
-      .then((response) => {
-        // console.log(response.data);
-        setDataAdm(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-        Swal.fire({
-          icon: "error",
-          title: "Error",
-          text: "Ha ocurrido un error al cargar los datos.",
-          footer: `Código de error: ${error.response.status}`,
-        });
+    setLoading(true);
+    setError("");
+    const adminId = sessionStorage.getItem("iduser");
+    try {
+      const res = await axios.get(`${baseUrl}?action=getInfoAdm&id=${adminId}`);
+      const receivedData =
+        res.data.InfoAdm && Array.isArray(res.data.InfoAdm)
+          ? res.data.InfoAdm
+          : [];
+      // console.log(res.data);
+      setDataAdm(receivedData);
+    } catch (error) {
+      console.log(error);
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: "Ha ocurrido un error al cargar los datos.",
+        footer: `Código de error: ${error.response.status}`,
       });
+    }
   };
+
   /////Listado usuarios becarios
-  const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
   const [data, setData] = useState([]);
   const peticionGet = async () => {
     setLoading(true);
@@ -316,20 +320,39 @@ function ListUser() {
     fd.append("email", usuarioSeleccionado.email);
     fd.append("contrasena_lit", usuarioSeleccionado.contrasena_lit);
     fd.append("celular", usuarioSeleccionado.celular);
-    fd.append("usu_creacion", dataAdm.id_adm);
+
+    // Acceder directamente a la primera posición del array
+    if (Array.isArray(dataAdm) && dataAdm.length > 0 && dataAdm[0].id_adm) {
+      const idAdm = dataAdm[0].id_adm;
+      fd.append("usu_creacion", idAdm);
+    } else {
+      console.error("No se encontró id_adm");
+      return; // Detener envío si no hay id_adm
+    }
+
     try {
-      const res = await axios.post(`${baseUrl}?action=addBec`, fd);
-      console.log(res.data);
+      // const res =
+      await axios.post(`${baseUrl}?action=addBec`, fd);
+      // console.log(res.data);
       mostrarAlertaN();
       peticionGet();
       abrirCerrarModalInsertar();
     } catch (error) {
-      console.log(error.response.data);
+      console.log(error.response?.data || error);
       mostrarAlertaError();
     }
   }
   /////Modificar Usuario becario
   const peticionPut = async () => {
+    // Verifica que dataAdm tiene datos
+    const idAdm =
+      Array.isArray(dataAdm) && dataAdm.length > 0 ? dataAdm[0].id_adm : null;
+
+    if (!idAdm) {
+      console.error("No se encontró id_adm para modificar");
+      return; // O maneja el error de otra forma
+    }
+
     const dataToSend = {
       id_bec: usuarioSeleccionado.id_bec,
       nombre: usuarioSeleccionado.nombre,
@@ -337,10 +360,12 @@ function ListUser() {
       email: usuarioSeleccionado.email,
       contrasena_lit: usuarioSeleccionado.contrasena_lit,
       celular: usuarioSeleccionado.celular,
-      usu_modificacion: dataAdm.id_adm,
+      usu_modificacion: idAdm,
     };
+
     console.log("id_bec:", usuarioSeleccionado.id_bec);
-    console.log(dataToSend);
+    console.log("Datos a enviar:", dataToSend);
+
     try {
       const response = await axios.put(
         `${baseUrl}?action=updateBec`,
@@ -373,13 +398,25 @@ function ListUser() {
   };
   /////Eliminar Usuario becario
   async function peticionDelete(id_bec) {
-    const res = await axios.delete(
-      `${baseUrl}?action=deleteBec&id_bec=${id_bec}`
-    );
-    abrirCerrarModalEliminar();
-    peticionGet();
-    mostrarAlertaD();
-    console.log(res.data);
+    const idAdm =
+      Array.isArray(dataAdm) && dataAdm.length > 0 ? dataAdm[0].id_adm : null;
+
+    if (!idAdm) {
+      console.error("No se encontró id_adm para eliminar");
+      return;
+    }
+
+    try {
+      const res = await axios.delete(
+        `${baseUrl}?action=deleteBec&id_bec=${id_bec}&usu_modificacion=${idAdm}`
+      );
+      abrirCerrarModalEliminar();
+      peticionGet();
+      mostrarAlertaD();
+      console.log(res.data);
+    } catch (error) {
+      console.error("Error en peticionDelete:", error);
+    }
   }
 
   const seleccionarUsuario = (Usuario, caso) => {
