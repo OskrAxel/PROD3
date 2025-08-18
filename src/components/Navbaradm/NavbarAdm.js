@@ -23,6 +23,8 @@ import {
   CardBody,
   Label,
   Input,
+  Spinner,
+  Alert,
 } from "reactstrap";
 import * as FaIcons from "react-icons/fa";
 import { Outlet, useNavigate, Link } from "react-router-dom";
@@ -35,31 +37,50 @@ const TIMEOUT_DURATION = 10 * 60 * 1000; // 10 minutos en milisegundos
 
 function NavbarAdm(args) {
   const [modalContra, setModalContra] = useState(false);
-  const abrirCerrarModalContra = () => {
-    setModalContra(!modalContra);
-  };
-
-  /////Listar datos administrador
-  const [dataAdm, setDataAdm] = useState({});
-  const peticionGetAdm = async () => {
-    await axios
-      .get(`https://bqef-bo.com/api/A/contraadm.php`, {
-        params: {
-          id: sessionStorage.getItem("iduser"),
-        },
-      })
-      .then((response) => {
-        //console.log(response.data);;
-        setDataAdm(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   ////LOGOUT
   ////sesion cierre
   const { isAuthenticated, logoutSubmit } = useAuth();
   const [remainingTime, setRemainingTime] = useState(TIMEOUT_DURATION);
+  const abrirCerrarModalContra = () => {
+    setModalContra(!modalContra);
+  };
+
+  const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
+  const [dataAdm, setDataAdm] = useState({
+    id_adm: "",
+    contrasena: "",
+    // otras propiedades si las tienes
+  });
+  ////Datos usuario Administrador
+  const peticionGetAdm = async () => {
+    setLoading(true);
+    setError("");
+    const adminId = sessionStorage.getItem("iduser");
+    try {
+      const res = await axios.get(`${baseUrl}?action=getInfoAdm&id=${adminId}`);
+      const infoAdmArray =
+        res.data.InfoAdm && Array.isArray(res.data.InfoAdm)
+          ? res.data.InfoAdm
+          : [];
+      // console.log(res.data);
+      if (infoAdmArray.length > 0) {
+        setDataAdm(infoAdmArray[0]);
+      } else {
+        setDataAdm({});
+      }
+    } catch (error) {
+      console.log(error);
+      setError("Error al cargar los datos");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    peticionGetAdm();
+  }, []);
 
   // Configurar el temporizador de inactividad
   useIdleTimer(TIMEOUT_DURATION, logoutSubmit, setRemainingTime);
@@ -100,46 +121,79 @@ function NavbarAdm(args) {
       }
     });
   };
-
   const [isOpen, setIsOpen] = useState(false);
-
   const toggle = () => setIsOpen(!isOpen);
-  ////Modificar Contraseña Administrador
+  /////Modificar Constraseña Administrador
   const peticionPutContra = async () => {
-    var f = new FormData();
-    ///)
-    f.append("contrasena", dataAdm.contrasena);
-    f.append("contrasena_lit", dataAdm.contrasena_lit);
-    f.append("usu_modificacion", dataAdm.id_adm);
-    f.append("METHOD", "PUT");
-    await axios
-      .post(`https://bqef-bo.com/api/A/contraadm.php`, f, {
-        params: { idb: dataAdm.id },
-      })
-      .then((response) => {
-        setDataAdm(response);
-        mostrarAlertaU();
-        abrirCerrarModalContra();
-        peticionGetAdm();
-      })
-      .catch((error) => {
-        console.log(error);
+    const dataToSend = {
+      id_adm: dataAdm.id_adm,
+      contrasena: dataAdm.contrasena,
+      usu_modificacion: dataAdm.id_adm,
+    };
+
+    // console.log("id_adm:", dataAdm.id_adm);
+    // console.log("Datos a enviar:", dataToSend);
+
+    try {
+      // const response =
+      await axios.put(`${baseUrl}?action=updateContraAdm`, dataToSend, {
+        headers: {
+          "Content-Type": "application/json",
+        },
       });
+      // console.log("Respuesta del servidor:", response.data);
+
+      // Actualizar el estado dataAdm con la nueva contraseña
+      setDataAdm((prevDataAdm) => ({
+        ...prevDataAdm,
+        contrasena: dataAdm.contrasena,
+      }));
+      peticionGetAdm();
+      abrirCerrarModalContra();
+      mostrarAlertaU();
+    } catch (error) {
+      console.error("Error en peticionPut:", error);
+    }
   };
   useEffect(() => {
     peticionGetAdm();
-  }, []);
-  ////Mostrar comunicados
-  const [lista, setLista] = useState([]);
-  const [selectedItem, setSelectedItem] = useState(null);
-  useEffect(() => {
     getComunicado();
   }, []);
-  async function getComunicado() {
-    const res = await axios.get("https://bqef-bo.com/api/A/comCA.php");
-    setLista(res.data);
-    // console.log(res.data);
-  }
+  ///
+  const [lista, setLista] = useState([]);
+  const [selectedItem, setSelectedItem] = useState(null);
+  ////Mostrar comunicados
+  const getComunicado = async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await axios.get(`${baseUrl}?action=getConv`);
+      const receivedData =
+        res.data.Convocatorias && Array.isArray(res.data.Convocatorias)
+          ? res.data.Convocatorias
+          : [];
+
+      // Filtrar solo los archivos de tipo 'convocatoria'
+      const convocatorias = receivedData.filter(
+        (item) => item.tipo_archivo === "convocatoria"
+      );
+
+      // Obtener el último archivo de convocatoria
+      const ultimoConvocatoria =
+        convocatorias.length > 0
+          ? convocatorias[convocatorias.length - 1]
+          : null;
+
+      // console.log(ultimoConvocatoria);
+
+      // Si quieres guardar solo el último en el estado
+      setLista(ultimoConvocatoria ? [ultimoConvocatoria] : []);
+    } catch (error) {
+      setError("Error al cargar los datos");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   ////Descargar PDF
   const handleDescargarPdf = async () => {
@@ -175,15 +229,12 @@ function NavbarAdm(args) {
     Swal.fire({
       confirmButtonColor: "#dc3545",
       title: "Oops...",
-      text: "Error en la operación" + { message },
+      text: "Error en la operación",
       timer: 5000,
       icon: "error",
     });
   };
-  /////
-  const [message, setMessage] = useState("");
   ////Generar Backup
-  const [loading, setLoading] = useState(false);
   const handleBackup = () => {
     setLoading(true);
     axios
@@ -258,6 +309,19 @@ function NavbarAdm(args) {
     const isValidValue = validation[name].regex.test(value);
     setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
   };
+  ////Carga
+  if (loading) {
+    return (
+      <div className="text-center my-5">
+        <Spinner color="primary" />
+        Cargando...
+      </div>
+    );
+  }
+
+  if (error) {
+    return <Alert color="danger">{error}</Alert>;
+  }
   return (
     <div>
       <Navbar expand="md" {...args}>
@@ -287,9 +351,7 @@ function NavbarAdm(args) {
             <>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</>
             {/* //REVISAR */}
             <NavbarText className="text-light">
-              {dataAdm.nombre}
-              {"   "}
-              {dataAdm.apellido}
+              {dataAdm.nombre} {dataAdm.apellido}
             </NavbarText>
             <UncontrolledDropdown nav direction="down">
               <DropdownToggle nav caret className="text-light">
@@ -330,35 +392,26 @@ function NavbarAdm(args) {
       <Modal isOpen={modalContra}>
         <ModalHeader className="header_mo">Editar Contraseña</ModalHeader>
         <ModalBody>
-          <div className="form-group">
-            <Label>Clave Actual:</Label>
-            <br />
-            <Input
-              disabled
-              type="text"
-              className="form-control"
-              name="contrasena_lit"
-              onChange={handleChange}
-              value={dataAdm.contrasena_lit}
-            />
-            <br />
-            <Label>Nueva Clave: </Label>
-            <br />
-            <Input
-              type="text"
-              className="form-control"
-              name="contrasena"
-              onChange={handleChange}
-              // value={dataAdm.contrasena}
-            />
-            {!isValid.contrasena && (
-              <span style={{ color: "red" }}>
-                La contraseña debe tener al menos 8 caracteres, incluyendo
-                mayúsculas, minúsculas, números y caracteres especiales
-              </span>
-            )}
-            <br />
-          </div>
+          <Label>Clave Actual:</Label>
+          <Input
+            disabled
+            type="text"
+            className="form-control"
+            value={dataAdm.contrasena_lit || "No disponible"}
+          />
+          <Label>Nueva Clave: </Label>
+          <Input
+            type="text"
+            className="form-control"
+            name="contrasena"
+            onChange={handleChange}
+          />
+          {!isValid.contrasena && (
+            <span style={{ color: "red" }}>
+              La contraseña debe tener al menos 8 caracteres, incluyendo
+              mayúsculas, minúsculas, números y caracteres especiales
+            </span>
+          )}
         </ModalBody>
         <ModalFooter>
           <Button
@@ -369,7 +422,6 @@ function NavbarAdm(args) {
           >
             Guardar
           </Button>
-          {"   "}
           <Button
             color="danger"
             size="lg"

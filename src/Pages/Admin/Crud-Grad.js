@@ -26,7 +26,11 @@ function ListUserGrad() {
   const [modalEditar, setModalEditar] = useState(false);
   const [modalEliminar, setModalEliminar] = useState(false);
   const [usuarioSeleccionado, setUsuarioSeleccionado] = useState({
+    nombre: "",
+    apellido: "",
     email: "",
+    carr_sup_bec: "",
+    inst_sup_bec: "",
     tipcarr_sup_bec: "",
     anio_ing_bqef: "",
     anio_egre_bqef: "",
@@ -45,10 +49,22 @@ function ListUserGrad() {
   const [order, setOrder] = useState("asc");
   // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
   const validation = {
+    nombre: { regex: /^[a-zA-ZÀ-ÿ\s]{1,20}$/, isValid: true },
+    apellido: { regex: /^[a-zA-ZÀ-ÿ\s]{1,20}$/, isValid: true },
     email: {
       regex:
         /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/,
       isValid: false,
+    },
+    carr_sup_bec: {
+      regex:
+        /^[a-zA-Z0-9\s.,-ñÑáéíóúÁÉÍÓÚüÜ#°ºª!@#$%&*()_+=[\]{};':"\\|,.<>?]{1,100}$/,
+      isValid: true,
+    },
+    inst_sup_bec: {
+      regex:
+        /^[a-zA-Z0-9\s.,-ñÑáéíóúÁÉÍÓÚüÜ#°ºª!@#$%&*()_+=[\]{};':"\\|,.<>?]{1,100}$/,
+      isValid: true,
     },
     igle_nac_bec: {
       regex:
@@ -69,7 +85,11 @@ function ListUserGrad() {
   };
 
   const [isValid, setIsValid] = useState({
+    nombre: false,
+    apellido: false,
     email: false,
+    carr_sup_bec: false,
+    inst_sup_bec: false,
     igle_nac_bec: false,
     jmen_bec: false,
     celular: false,
@@ -149,7 +169,11 @@ function ListUserGrad() {
   async function peticionPost(e) {
     e.preventDefault();
     let fd = new FormData();
+    fd.append("nombre", usuarioSeleccionado.nombre);
+    fd.append("apellido", usuarioSeleccionado.apellido);
     fd.append("email", usuarioSeleccionado.email);
+    fd.append("carr_sup_bec", usuarioSeleccionado.carr_sup_bec);
+    fd.append("inst_sup_bec", usuarioSeleccionado.inst_sup_bec);
     fd.append("tipcarr_sup_bec", usuarioSeleccionado.tipcarr_sup_bec);
     fd.append("anio_ing_bqef", usuarioSeleccionado.anio_ing_bqef);
     fd.append("anio_egre_bqef", usuarioSeleccionado.anio_egre_bqef);
@@ -191,7 +215,11 @@ function ListUserGrad() {
     }
 
     const dataToSend = {
+      nombre: usuarioSeleccionado.nombre,
+      apellido: usuarioSeleccionado.apellido,
       email: usuarioSeleccionado.email,
+      carr_sup_bec: usuarioSeleccionado.carr_sup_bec,
+      inst_sup_bec: usuarioSeleccionado.inst_sup_bec,
       tipcarr_sup_bec: usuarioSeleccionado.tipcarr_sup_bec,
       anio_ing_bqef: usuarioSeleccionado.anio_ing_bqef,
       anio_egre_bqef: usuarioSeleccionado.anio_egre_bqef,
@@ -219,6 +247,10 @@ function ListUserGrad() {
       const dataNueva = [...data];
       dataNueva.forEach((Usuario) => {
         if (Usuario.email === usuarioSeleccionado.email) {
+          Usuario.nombre = usuarioSeleccionado.nombre;
+          Usuario.apellido = usuarioSeleccionado.apellido;
+          Usuario.carr_sup_bec = usuarioSeleccionado.carr_sup_bec;
+          Usuario.inst_sup_bec = usuarioSeleccionado.inst_sup_bec;
           Usuario.tipcarr_sup_bec = usuarioSeleccionado.tipcarr_sup_bec;
           Usuario.anio_ing_bqef = usuarioSeleccionado.anio_ing_bqef;
           Usuario.anio_egre_bqef = usuarioSeleccionado.anio_egre_bqef;
@@ -284,6 +316,8 @@ function ListUserGrad() {
     const lowerCaseTerm = terminoBusqueda.toLowerCase();
     const resultadosBusqueda = allData.filter((elemento) => {
       const {
+        nombre,
+        apellido,
         email,
         tipcarr_sup_bec,
         anio_ing_bqef,
@@ -294,6 +328,8 @@ function ListUserGrad() {
         patro_bec,
       } = elemento;
       return (
+        (nombre && nombre.toLowerCase().includes(lowerCaseTerm)) ||
+        (apellido && apellido.toLowerCase().includes(lowerCaseTerm)) ||
         (email && email.toLowerCase().includes(lowerCaseTerm)) ||
         (tipcarr_sup_bec &&
           tipcarr_sup_bec.toLowerCase().includes(lowerCaseTerm)) ||
@@ -382,6 +418,27 @@ function ListUserGrad() {
     }
     return 0;
   });
+  /////BOTONES DE CIERRE
+  const toggle = () => setModalInsertar(!modalInsertar);
+  const closeBtn2 = (
+    <Button className="close" onClick={() => abrirCerrarModalInsertar()}>
+      &times;
+    </Button>
+  );
+  ///
+  const toggleE = () => setModalEditar(!modalEditar);
+  const closeBtnE = (
+    <Button className="close" onClick={() => abrirCerrarModalEditar()}>
+      &times;
+    </Button>
+  );
+  ///
+  const toggleD = () => setModalEliminar(!modalEliminar);
+  const closeBtnD = (
+    <Button className="close" onClick={() => abrirCerrarModalEliminar()}>
+      &times;
+    </Button>
+  );
   ///GENERAR PDF INFORME
   const generatePDF = () => {
     // Crear un nuevo documento PDF en orientación horizontal (landscape)
@@ -450,7 +507,11 @@ function ListUserGrad() {
     // Definir los datos de la tabla
     const userData = data
       .map((iteb) => ({
+        nombre: iteb.nombre,
+        apellido: iteb.apellido,
         email: iteb.email,
+        carr_sup_bec: iteb.carr_sup_bec,
+        inst_sup_bec: iteb.inst_sup_bec,
         tipcarr_sup_bec: iteb.tipcarr_sup_bec,
         anio_ing_bqef: iteb.anio_ing_bqef,
         anio_egre_bqef: iteb.anio_egre_bqef,
@@ -468,7 +529,11 @@ function ListUserGrad() {
     // Definir las columnas de la tabla
     const columns = [
       { header: "N°", dataKey: "it" },
+      { header: "Nombre(s)", dataKey: "nombre" },
+      { header: "Apellido(s)", dataKey: "apellido" },
       { header: "Correo", dataKey: "email" },
+      { header: "Carrera", dataKey: "carr_sup_bec" },
+      { header: "Institución", dataKey: "inst_sup_bec" },
       { header: "Tipo Carrera", dataKey: "tipcarr_sup_bec" },
       { header: "Año Ing.", dataKey: "anio_ing_bqef" },
       { header: "Año Egr.", dataKey: "anio_egre_bqef" },
@@ -558,6 +623,30 @@ function ListUserGrad() {
             <tr className="text-center">
               <th>N°</th>
               <th>
+                <span onClick={() => handleSortingChange("nombre")}>
+                  Nombre:
+                  {sortField === "nombre" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "nombre" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("apellido")}>
+                  Apellido:
+                  {sortField === "apellido" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "apellido" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
                 <span onClick={() => handleSortingChange("email")}>
                   Correo
                   {sortField === "email" && order === "asc" ? (
@@ -618,18 +707,6 @@ function ListUserGrad() {
                 </span>
               </th>
               <th>
-                <span onClick={() => handleSortingChange("jmen_bec")}>
-                  Junta Mensual
-                  {sortField === "jmen_bec" && order === "asc" ? (
-                    <FaIcons.FaSortUp />
-                  ) : sortField === "jmen_bec" && order === "desc" ? (
-                    <FaIcons.FaSortDown />
-                  ) : (
-                    <FaIcons.FaSort />
-                  )}
-                </span>
-              </th>
-              <th>
                 <span onClick={() => handleSortingChange("celular")}>
                   Celular
                   {sortField === "celular" && order === "asc" ? (
@@ -660,12 +737,14 @@ function ListUserGrad() {
             {sortedData.map((Usuario, index) => (
               <tr className="text-center" key={Usuario.id}>
                 <td>{index + 1}</td>
+                <td>{Usuario.nombre}</td>
+                <td>{Usuario.apellido}</td>
                 <td>{Usuario.email}</td>
                 <td>{Usuario.tipcarr_sup_bec}</td>
                 <td>{Usuario.anio_ing_bqef}</td>
                 <td>{Usuario.anio_egre_bqef}</td>
                 <td>{Usuario.igle_nac_bec}</td>
-                <td>{Usuario.jmen_bec}</td>
+                {/* <td>{Usuario.jmen_bec}</td> */}
                 <td>{Usuario.celular}</td>
                 <td>{Usuario.patro_bec}</td>
                 <td>
@@ -689,11 +768,41 @@ function ListUserGrad() {
         </Table>
         {/* Modal añadir usuario */}
         <Modal isOpen={modalInsertar}>
-          <ModalHeader className="header_mo">
+          <ModalHeader className="header_mo" toggle={toggle} close={closeBtn2}>
             Insertar Becario Graduado
           </ModalHeader>
           <ModalBody>
             <Form>
+              <FormGroup>
+                <Label>Nombre(s): </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="nombre"
+                  value={usuarioSeleccionado.nombre}
+                  onChange={handleChange}
+                />
+                {!isValid.nombre && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 100 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Apellido(s): </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="apellido"
+                  value={usuarioSeleccionado.apellido}
+                  onChange={handleChange}
+                />
+                {!isValid.apellido && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 100 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
               <FormGroup>
                 <Label>Correo: </Label>
                 <Input
@@ -705,6 +814,36 @@ function ListUserGrad() {
                 />
                 {!isValid.email && (
                   <span style={{ color: "red" }}>Correo no válido</span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Carrera: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="carr_sup_bec"
+                  value={usuarioSeleccionado.carr_sup_bec}
+                  onChange={handleChange}
+                />
+                {!isValid.carr_sup_bec && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 150 letras y espacios
+                  </span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Institución Superior: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="inst_sup_bec"
+                  value={usuarioSeleccionado.inst_sup_bec}
+                  onChange={handleChange}
+                />
+                {!isValid.inst_sup_bec && (
+                  <span style={{ color: "red" }}>
+                    El texto debe tener como máximo 150 letras y espacios
+                  </span>
                 )}
               </FormGroup>
               <FormGroup>
@@ -834,6 +973,8 @@ function ListUserGrad() {
               size="lg"
               onClick={(e) => peticionPost(e)}
               disabled={
+                !isValid.nombre ||
+                !isValid.apellido ||
                 !isValid.email ||
                 !isValid.igle_nac_bec ||
                 !isValid.jmen_bec ||
@@ -854,9 +995,31 @@ function ListUserGrad() {
         </Modal>
         {/* Modal Editar */}
         <Modal isOpen={modalEditar}>
-          <ModalHeader className="header_mo">Editar Usuario</ModalHeader>
+          <ModalHeader className="header_mo" toggle={toggleE} close={closeBtnE}>
+            Editar Usuario
+          </ModalHeader>
           <ModalBody>
             <Form>
+              <FormGroup>
+                <Label>Nombre(s): </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="nombre"
+                  value={usuarioSeleccionado && usuarioSeleccionado.nombre}
+                  onChange={handleChange}
+                />
+              </FormGroup>
+              <FormGroup>
+                <Label>Apellido(s): </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="apellido"
+                  value={usuarioSeleccionado && usuarioSeleccionado.apellido}
+                  onChange={handleChange}
+                />
+              </FormGroup>
               <FormGroup>
                 <Label>Correo: </Label>
                 <Input
@@ -866,6 +1029,30 @@ function ListUserGrad() {
                   value={usuarioSeleccionado && usuarioSeleccionado.email}
                   onChange={handleChange}
                   disabled
+                />
+              </FormGroup>
+              <FormGroup>
+                <Label>Carrera: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="carr_sup_bec"
+                  value={
+                    usuarioSeleccionado && usuarioSeleccionado.carr_sup_bec
+                  }
+                  onChange={handleChange}
+                />
+              </FormGroup>
+              <FormGroup>
+                <Label>Institución Superior: </Label>
+                <Input
+                  type="text"
+                  className="form-control"
+                  name="inst_sup_bec"
+                  value={
+                    usuarioSeleccionado && usuarioSeleccionado.inst_sup_bec
+                  }
+                  onChange={handleChange}
                 />
               </FormGroup>
               <FormGroup>
@@ -994,10 +1181,13 @@ function ListUserGrad() {
         </Modal>
 
         <Modal isOpen={modalEliminar}>
-          <ModalHeader className="header_mo">Eliminar Patrocinador</ModalHeader>
+          <ModalHeader className="header_mo" toggle={toggleD} close={closeBtnD}>
+            Eliminar Patrocinador
+          </ModalHeader>
           <ModalBody>
             ¿Estás seguro que deseas eliminar el Graduado{" "}
-            {usuarioSeleccionado && usuarioSeleccionado.email}?
+            {usuarioSeleccionado && usuarioSeleccionado.nombre}{" "}
+            {usuarioSeleccionado && usuarioSeleccionado.apellido}?
           </ModalBody>
           <ModalFooter>
             <Button
