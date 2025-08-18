@@ -544,7 +544,7 @@ const CargaDocA = () => {
                 type="text"
                 className="form-control"
                 name="nom_usu"
-                value={`${dataPer.apellido || ""} ${dataPer.nombre || ""}`}
+                value={`${dataPer[0].nombre} ${dataPer[0].apellido}`}
               />
               <br />
               <Label>Informe personal: </Label>
