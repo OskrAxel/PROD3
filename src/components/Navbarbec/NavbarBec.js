@@ -26,6 +26,7 @@ import {
   Row,
   Card,
   CardBody,
+  Spinner,
   Alert,
 } from "reactstrap";
 import { Outlet, useNavigate, Link } from "react-router-dom";
@@ -51,11 +52,33 @@ function NavbarBec(args) {
   const abrirCerrarModalFecha = () => {
     setModalFecha(!modalFecha);
   };
+  // Estado y efectos
+  const [data, setData] = useState({});
+  const [fec, setFec] = useState([]);
+  const [listaI, setListaI] = useState([]);
+  const [lista, setLista] = useState([]);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [imagenP, setImagenP] = useState(null);
+  const [nom, setNom] = useState("");
+  const [imagen, setImagen] = useState(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [modalInsertar, setModalInsertar] = useState(false);
+  // Estado de la lista de comunicados
+  const [listaCom, setListaCom] = useState([]);
+
+  // Estado del modal y el comunicado a mostrar
+  const [modalCom, setModalCom] = useState(false);
+  const [comunicadoMostrado, setComunicadoMostrado] = useState(null);
   // Constantes
+  const [errorNom, setErrorNom] = useState(null);
+  const [errorImagen, setErrorImagen] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
   const iduser = sessionStorage.getItem("iduser");
   const API_URL = "https://bqef-bo.com/api/B";
   const API_URL_P = "https://bqef-bo.com/api/P";
-  const API_URL_A = "https://bqef-bo.com/api/A";
+  // const API_URL_A = "https://bqef-bo.com/api/A";
 
   // Funciones de petición GET
   const peticionGet = async () => {
@@ -95,23 +118,65 @@ function NavbarBec(args) {
     }
   };
   /////Obtener convocatoria
-  const getConv = async () => {
+  const getConvocatoria = async () => {
+    // setLoading(true);
+    // setError("");
     try {
-      const response = await axios.get(`${API_URL_A}/comCA.php`);
-      const { data } = response;
-      setLista(data);
+      const res = await axios.get(`${baseUrl}?action=getConv`);
+      const receivedData =
+        res.data.Convocatorias && Array.isArray(res.data.Convocatorias)
+          ? res.data.Convocatorias
+          : [];
+
+      // Filtrar solo los archivos de tipo 'convocatoria'
+      const convocatorias = receivedData.filter(
+        (item) => item.tipo_archivo === "convocatoria"
+      );
+
+      // Obtener el último archivo de convocatoria
+      const ultimoConvocatoria =
+        convocatorias.length > 0
+          ? convocatorias[convocatorias.length - 1]
+          : null;
+
+      // console.log(ultimoConvocatoria);
+
+      // Si quieres guardar solo el último en el estado
+      setLista(ultimoConvocatoria ? [ultimoConvocatoria] : []);
     } catch (error) {
-      console.error("Error al obtener convocatoria:", error);
+      // setError("Error al cargar los datos");
+    } finally {
+      // setLoading(false);
     }
   };
   /////Obtener comunicado
-  const getCom = async () => {
+  const getComunicado = async () => {
+    setLoading(true);
+    setError("");
     try {
-      const response = await axios.get(`${API_URL_A}/comCom.php`);
-      const { data } = response;
-      setListaCom(data);
+      const res = await axios.get(`${baseUrl}?action=getConv`);
+      const receivedData =
+        res.data.Convocatorias && Array.isArray(res.data.Convocatorias)
+          ? res.data.Convocatorias
+          : [];
+
+      // Filtrar solo los archivos de tipo 'convocatoria'
+      const comunicados = receivedData.filter(
+        (item) => item.tipo_archivo === "comunicado"
+      );
+
+      // Obtener el último archivo de convocatoria
+      const ultimoComunicado =
+        comunicados.length > 0 ? comunicados[comunicados.length - 1] : null;
+
+      // console.log(ultimoConvocatoria);
+
+      // Si quieres guardar solo el último en el estado
+      setListaCom(ultimoComunicado ? [ultimoComunicado] : []);
     } catch (error) {
-      console.error("Error al obtener comunicados:", error);
+      setError("Error al cargar los datos");
+    } finally {
+      setLoading(false);
     }
   };
   // Funciones de petición PUT
@@ -203,7 +268,7 @@ function NavbarBec(args) {
         setErrorNom("Debe ingresar un nombre de documento");
       }
       if (!imagen) {
-        setErrorImagen("Debe seleccionar un archivo");
+        setErrorImagen("Debe seleccionar un archivo" + errorImagen);
       }
       return;
     }
@@ -233,30 +298,14 @@ function NavbarBec(args) {
     link.setAttribute("download", selectedItem.nom_doc);
     link.click();
   };
-  // Estado y efectos
-  const [data, setData] = useState({});
-  const [fec, setFec] = useState([]);
-  const [listaI, setListaI] = useState([]);
-  const [lista, setLista] = useState([]);
-  const [selectedItem, setSelectedItem] = useState(null);
-  const [imagenP, setImagenP] = useState(null);
-  const [nom, setNom] = useState("");
-  const [imagen, setImagen] = useState(null);
-  const [isOpen, setIsOpen] = useState(false);
-  const [modalInsertar, setModalInsertar] = useState(false);
-  // Estado de la lista de comunicados
-  const [listaCom, setListaCom] = useState([]);
-
-  // Estado del modal y el comunicado a mostrar
-  const [modalCom, setModalCom] = useState(false);
-  const [comunicadoMostrado, setComunicadoMostrado] = useState(null);
 
   useEffect(() => {
     peticionGet();
     getImagenes();
-    getConv();
-    getCom();
+    getConvocatoria();
+    getComunicado();
     peticionGetFecha();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // También, cuando listaCom cambie, asignar el primero para mostrar
   useEffect(() => {
@@ -315,9 +364,13 @@ function NavbarBec(args) {
       &times;
     </Button>
   );
+  // Función para cerrar el modal
+  const cloBtn2 = (
+    <Button className="close" onClick={() => abrirModalDesdeAlert()}>
+      &times;
+    </Button>
+  );
   ////
-  const [errorNom, setErrorNom] = useState(null);
-  const [errorImagen, setErrorImagen] = useState(null);
   const validarNombreDocumento = (e) => {
     const valor = e.target.value;
     const regex = /^[a-zA-Z\s]+$/;
@@ -345,12 +398,7 @@ function NavbarBec(args) {
   };
   // Función para abrir el modal desde el alert
   const abrirModalDesdeAlert = () => {
-    setModalCom(true);
-  };
-
-  // Función para cerrar el modal
-  const cerrarModalCom = () => {
-    setModalCom(false);
+    setModalCom(!modalCom);
   };
   ////Modal VER MANUAL USUARIO
   const [modalVerManual, setModalVerManual] = useState(false);
@@ -390,6 +438,19 @@ function NavbarBec(args) {
     const isValidValue = validation[name].regex.test(value);
     setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
   };
+  ////Carga
+  if (loading) {
+    return (
+      <div className="text-center my-5">
+        <Spinner color="primary" />
+        Cargando...
+      </div>
+    );
+  }
+
+  if (error) {
+    return <Alert color="danger">{error}</Alert>;
+  }
   return (
     <div>
       <Navbar expand="md" {...args}>
@@ -739,10 +800,10 @@ function NavbarBec(args) {
         </ModalFooter>
       </Modal>
       {/* Modal para mostrar el comunicado */}
-      <Modal isOpen={modalCom} size="xl" toggle={cerrarModalCom}>
+      <Modal isOpen={modalCom} size="xl">
         {comunicadoMostrado && (
           <>
-            <ModalHeader className="header_m" toggle={cerrarModalCom}>
+            <ModalHeader className="header_mo" close={cloBtn2}>
               {comunicadoMostrado.nom_doc}
             </ModalHeader>
             <ModalBody>
@@ -791,7 +852,7 @@ function NavbarBec(args) {
               >
                 <FaIcons.FaDownload /> Descargar
               </Button>
-              <Button color="secondary" onClick={cerrarModalCom}>
+              <Button color="secondary" onClick={() => abrirModalDesdeAlert()}>
                 Cerrar
               </Button>
             </ModalFooter>
@@ -852,7 +913,7 @@ function NavbarBec(args) {
       <Modal isOpen={selectedItem !== null} size="xl">
         {selectedItem && (
           <>
-            <ModalHeader className="header_m" close={cloBtn}>
+            <ModalHeader className="header_mo" close={cloBtn}>
               {selectedItem.nom_doc}
             </ModalHeader>
             <ModalBody>

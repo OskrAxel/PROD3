@@ -157,13 +157,13 @@ function NavbarAdm(args) {
   };
   useEffect(() => {
     peticionGetAdm();
-    getComunicado();
+    getConvocatoria();
   }, []);
   ///
   const [lista, setLista] = useState([]);
   const [selectedItem, setSelectedItem] = useState(null);
   ////Mostrar comunicados
-  const getComunicado = async () => {
+  const getConvocatoria = async () => {
     setLoading(true);
     setError("");
     try {
