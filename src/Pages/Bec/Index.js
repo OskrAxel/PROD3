@@ -12,7 +12,8 @@ function Becario() {
           className="text-center"
           style={{
             background: "rgba(232, 232, 232, 0.65)",
-          }}>
+          }}
+        >
           <CardText>
             <h2>Bienvenido: </h2>
             <>
@@ -24,7 +25,7 @@ function Becario() {
               <b>Por favor haga clic en el botón a continuación</b>
             </>
           </CardText>
-          <Link to="/Becario/regcomp" className="btn" id="but">
+          <Link to="/Becario/regcomp" className="btn-bec" id="but">
             Continuar registro
           </Link>
         </Card>

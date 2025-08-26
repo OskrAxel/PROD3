@@ -370,6 +370,30 @@ function NavbarBec(args) {
       &times;
     </Button>
   );
+  // Función para cerrar el modal fecha
+  const cloBtn3 = (
+    <Button className="close" onClick={() => abrirCerrarModalFecha()}>
+      &times;
+    </Button>
+  );
+  // Función para cerrar el modal Foto
+  const cloBtn4 = (
+    <Button className="close" onClick={() => abrirCerrarModalFoto()}>
+      &times;
+    </Button>
+  );
+  // Función para cerrar el modal Contraseña
+  const cloBtn5 = (
+    <Button className="close" onClick={() => abrirCerrarModalContra()}>
+      &times;
+    </Button>
+  );
+  // Función para cerrar el modal Documento
+  const cloBtn6 = (
+    <Button className="close" onClick={() => abrirCerrarModalInsertar()}>
+      &times;
+    </Button>
+  );
   ////
   const validarNombreDocumento = (e) => {
     const valor = e.target.value;
@@ -601,7 +625,9 @@ function NavbarBec(args) {
 
       {/* MODAL INFORME */}
       <Modal isOpen={modalInsertar}>
-        <ModalHeader className="header_mo">Cargar documento</ModalHeader>
+        <ModalHeader className="header_mo" close={cloBtn6}>
+          Cargar documento
+        </ModalHeader>
         <ModalBody>
           <div className="form-group">
             <label>Nombre documento: </label>
@@ -667,7 +693,9 @@ function NavbarBec(args) {
 
       {/* MODAL CONTRASEÑA */}
       <Modal isOpen={modalContra}>
-        <ModalHeader className="header_mo">Editar Contraseña</ModalHeader>
+        <ModalHeader className="header_mo" close={cloBtn5}>
+          Editar Contraseña
+        </ModalHeader>
         <ModalBody>
           <div className="form-group">
             <Label>Clave Actual: </Label>
@@ -721,7 +749,9 @@ function NavbarBec(args) {
 
       {/* MODAL FOTO */}
       <Modal isOpen={modalFoto}>
-        <ModalHeader className="header_mo">Modificar Foto Perfil</ModalHeader>
+        <ModalHeader className="header_mo" close={cloBtn4}>
+          Modificar Foto Perfil
+        </ModalHeader>
         <ModalBody>
           <div className="form-group">
             <label>Foto Actual: </label>
@@ -778,7 +808,9 @@ function NavbarBec(args) {
       </Modal>
       {/* MODAL FECHA */}
       <Modal isOpen={modalFecha}>
-        <ModalHeader className="header_mo">Entrega Informes</ModalHeader>
+        <ModalHeader className="header_mo" close={cloBtn3}>
+          Entrega Informes
+        </ModalHeader>
         <ModalBody>
           <div className="form-group">
             <Label>Fecha Establecida: </Label>

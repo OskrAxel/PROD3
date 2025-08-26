@@ -20,7 +20,7 @@ function Personal({ nombre }) {
               <b>Por favor haga clic en el botón a continuación</b>
             </>
           </CardText>
-          <Link to="/Personal/regper" className="btn" id="but">
+          <Link to="/Personal/regper" className="btn-bec" id="but">
             Continuar registro
           </Link>
         </Card>

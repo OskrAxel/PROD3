@@ -194,7 +194,22 @@ $border-color: rgba(10, 49, 67);
     }
   }
 }
-
+///boton becario inicio
+.btn-bec {
+  padding: 10px 20px;
+  background-color: #df5200;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  text-decoration: none; /* Para eliminar el subrayado en enlaces */
+  display: inline-block;
+  font-size: 16px;
+}
+.btn-bec:hover {
+  background-color: #e78b00;
+  color: #000;
+}
 // Botones toggle admin
 .btn-toggle-group {
   background-color: #d1d5db; // Tailwind gray-300

@@ -51,6 +51,7 @@ function NavbarAdm(args) {
   const [dataAdm, setDataAdm] = useState({
     id_adm: "",
     contrasena: "",
+    contrasena_lit: "",
     // otras propiedades si las tienes
   });
   ////Datos usuario Administrador
