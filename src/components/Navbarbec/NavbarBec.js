@@ -35,7 +35,7 @@ import Swal from "sweetalert2";
 import { useAuth } from "../../utils/AuthContext";
 import useIdleTimer from "../../utils/useIdleTimer";
 
-const TIMEOUT_DURATION = 5 * 60 * 1000; // 5 minutos en milisegundos
+const TIMEOUT_DURATION = 10 * 60 * 1000; // 5 minutos en milisegundos
 
 function NavbarBec(args) {
   const [modalContra, setModalContra] = useState(false);
@@ -52,6 +52,16 @@ function NavbarBec(args) {
   const abrirCerrarModalFecha = () => {
     setModalFecha(!modalFecha);
   };
+  ///link api php
+  const baseUrlB = "https://bqef-bo.com/api/B/apiB.php";
+  const [dataBec, setDataBec] = useState({
+    id_adm: "",
+    nombre: "",
+    apellido: "",
+    contrasena: "",
+    contrasena_lit: "",
+    // otras propiedades si las tienes
+  });
   // Estado y efectos
   const [data, setData] = useState({});
   const [fec, setFec] = useState([]);
@@ -75,35 +85,68 @@ function NavbarBec(args) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
-  const iduser = sessionStorage.getItem("iduser");
   const API_URL = "https://bqef-bo.com/api/B";
-  const API_URL_P = "https://bqef-bo.com/api/P";
-  // const API_URL_A = "https://bqef-bo.com/api/A";
-
-  // Funciones de petición GET
-  const peticionGet = async () => {
+  // const API_URL_P = "https://bqef-bo.com/api/P";
+  ////Datos usuario Becario
+  const peticionGetBec = async () => {
+    setLoading(true);
+    setError("");
+    const BecId = sessionStorage.getItem("iduser");
     try {
-      const response = await axios.get(`${API_URL}/contrabec.php`, {
-        params: {
-          id: sessionStorage.getItem("iduser"),
-        },
-      });
-      const { data } = response;
-      setData(data);
+      const res = await axios.get(`${baseUrlB}?action=getinfoBec&id=${BecId}`);
+      const infoBecArray =
+        res.data.InfoBec && Array.isArray(res.data.InfoBec)
+          ? res.data.InfoBec
+          : [];
+      // console.log(res.data);
+      if (infoBecArray.length > 0) {
+        setDataBec(infoBecArray[0]);
+      } else {
+        setDataBec({});
+      }
     } catch (error) {
-      console.error("Error al obtener datos del usuario:", error);
+      console.log(error);
+      setError("Error al cargar los datos");
       mostrarMensajeError("Error al obtener datos del usuario");
+    } finally {
+      setLoading(false);
     }
   };
+  ////Datos Fecha Entrega
   const peticionGetFecha = async () => {
+    setLoading(true);
+    setError("");
     try {
-      const response = await axios.get(`${API_URL_P}/fecIP.php`);
-      const { data } = response;
-      setFec(data);
+      const res = await axios.get(`${baseUrlB}?action=getinfoFec`);
+      const infoFecArray =
+        res.data.InfoFec && Array.isArray(res.data.InfoFec)
+          ? res.data.InfoFec
+          : [];
+      console.log(res.data);
+      if (infoFecArray.length > 0) {
+        setFec(infoFecArray[0]);
+      } else {
+        setFec({});
+      }
     } catch (error) {
-      console.error("Error al obtener fecha:", error);
+      console.log(error);
+      setError("Error al cargar los datos");
+      mostrarMensajeError("Error al obtener datos del usuario");
+    } finally {
+      setLoading(false);
     }
   };
+  // ////fecha
+  // const peticionGetFecha = async () => {
+  //   try {
+  //     const response = await axios.get(`${API_URL_P}/fecIP.php`);
+  //     const { data } = response;
+  //     setFec(data);
+  //   } catch (error) {
+  //     console.error("Error al obtener fecha:", error);
+  //   }
+  // };
+  ///foto
   const getImagenes = async () => {
     try {
       const response = await axios.get(`${API_URL}/imgPB.php`, {
@@ -179,24 +222,36 @@ function NavbarBec(args) {
       setLoading(false);
     }
   };
-  // Funciones de petición PUT
+  /////Modificar Constraseña Becario
   const peticionPutContra = async () => {
+    const dataToSend = {
+      id_bec: dataBec.id_bec,
+      contrasena: dataBec.contrasena,
+      usu_modificacion: dataBec.id_bec,
+    };
+
+    // console.log("id_bec:", dataBec.id_bec);
+    // console.log("Datos a enviar:", dataToSend);
+
     try {
-      var f = new FormData();
-      f.append("contrasena", data.contrasena);
-      f.append("contrasena_lit", data.contrasena_lit);
-      f.append("usu_modificacion", data.id_bec);
-      f.append("METHOD", "PUT");
-      const response = await axios.post(`${API_URL}/contrabec.php`, f, {
-        params: { idb: data.id },
+      // const response =
+      await axios.put(`${baseUrlB}?action=updateContraBec`, dataToSend, {
+        headers: {
+          "Content-Type": "application/json",
+        },
       });
-      setData(response);
-      mostrarAlertaPA();
+      // console.log("Respuesta del servidor:", response.data);
+
+      // Actualizar el estado dataAdm con la nueva contraseña
+      setDataBec((prevDataAdm) => ({
+        ...prevDataAdm,
+        contrasena: dataBec.contrasena,
+      }));
+      peticionGetBec();
       abrirCerrarModalContra();
-      peticionGet(); // Llama a la función peticionGet después de ejecutarse
-      await peticionGet(); // Espera a que se resuelva la promesa de peticionGet
+      mostrarAlertaPA();
     } catch (error) {
-      console.error("Error al actualizar contraseña:", error);
+      console.error("Error en peticionPut:", error);
     }
   };
 
@@ -300,7 +355,8 @@ function NavbarBec(args) {
   };
 
   useEffect(() => {
-    peticionGet();
+    peticionGetBec();
+    // peticionGet();
     getImagenes();
     getConvocatoria();
     getComunicado();
@@ -457,7 +513,7 @@ function NavbarBec(args) {
   ///
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setData((prevState) => ({ ...prevState, [name]: value }));
+    setDataBec((prevState) => ({ ...prevState, [name]: value }));
 
     const isValidValue = validation[name].regex.test(value);
     setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
@@ -535,8 +591,9 @@ function NavbarBec(args) {
             </NavItem>
             <>&nbsp;&nbsp;&nbsp;</>
             {/* //REVISAR */}
-            <NavbarText className="text-light">{iduser}</NavbarText>
-            <>&nbsp;&nbsp;&nbsp;</>
+            <NavbarText className="text-light">
+              {dataBec.nombre} {dataBec.apellido}
+            </NavbarText>
             <UncontrolledDropdown nav direction="down">
               <DropdownToggle nav caret className="text-light">
                 MENU
@@ -697,35 +754,26 @@ function NavbarBec(args) {
           Editar Contraseña
         </ModalHeader>
         <ModalBody>
-          <div className="form-group">
-            <Label>Clave Actual: </Label>
-            <br />
-            <Input
-              disabled
-              type="text"
-              className="form-control"
-              name="contrasena_lit"
-              onChange={handleChange}
-              value={data.contrasena_lit}
-            />
-            <br />
-            <Label>Nueva Clave: </Label>
-            <br />
-            <Input
-              type="text"
-              className="form-control"
-              name="contrasena"
-              onChange={handleChange}
-              // value={data.contrasena}
-            />
-            {!isValid.contrasena && (
-              <span style={{ color: "red" }}>
-                La contraseña debe tener al menos 8 caracteres, incluyendo
-                mayúsculas, minúsculas, números y caracteres especiales
-              </span>
-            )}
-            <br />
-          </div>
+          <Label>Clave Actual:</Label>
+          <Input
+            disabled
+            type="text"
+            className="form-control"
+            value={dataBec.contrasena_lit || "No disponible"}
+          />
+          <Label>Nueva Clave: </Label>
+          <Input
+            type="text"
+            className="form-control"
+            name="contrasena"
+            onChange={handleChange}
+          />
+          {!isValid.contrasena && (
+            <span style={{ color: "red" }}>
+              La contraseña debe tener al menos 8 caracteres, incluyendo
+              mayúsculas, minúsculas, números y caracteres especiales
+            </span>
+          )}
         </ModalBody>
         <ModalFooter>
           <Button
@@ -814,11 +862,7 @@ function NavbarBec(args) {
         <ModalBody>
           <div className="form-group">
             <Label>Fecha Establecida: </Label>
-            {fec.map((item) => (
-              <h2 className="text-center" key={item.id_fech}>
-                "{item.fech_lit}"
-              </h2>
-            ))}
+            <h2 className="text-center">"{fec.fecha}"</h2>
           </div>
         </ModalBody>
         <ModalFooter>
