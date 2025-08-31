@@ -60,6 +60,7 @@ function NavbarBec(args) {
   };
   ///link api php
   const baseUrlB = "https://bqef-bo.com/api/B/apiB.php";
+  const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
 
   const [dataBec, setDataBec] = useState({
     id_bec: "",
@@ -88,7 +89,6 @@ function NavbarBec(args) {
   // Constantes
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
 
   // Para Documento
   const [imagenDoc, setImagenDoc] = useState(null);

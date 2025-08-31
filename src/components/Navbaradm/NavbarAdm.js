@@ -47,7 +47,7 @@ function NavbarAdm(args) {
     setModalContra(!modalContra);
   };
 
-  const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
+  const baseUrl = "https://bqef-bo.com/api/A/apiAdm.php";
   const [dataAdm, setDataAdm] = useState({
     id_adm: "",
     contrasena: "",
