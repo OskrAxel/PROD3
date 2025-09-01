@@ -95,6 +95,8 @@ function RegComp() {
     dsd_cong_bec: "",
     part_igle_bec: "",
   });
+  ///link api php
+  const baseUrlB = "https://bqef-bo.com/api/B/apiBecario.php";
   // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
   const validation = {
     ///1. Información Datos Personales
@@ -400,119 +402,308 @@ function RegComp() {
     const isValidValue = validation[name].regex.test(value);
     setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
   };
-  ///Mostrar Datos Becario
+
+  ////Datos usuario Becario
   const peticionGet = async () => {
-    setLoading(true); // Inicia la carga antes de realizar la petición
+    setLoading(true);
     setError("");
+    const BecId = sessionStorage.getItem("iduser");
     try {
-      const response = await axios.get(`https://bqef-bo.com/api/B/regB.php`, {
-        params: {
-          id: sessionStorage.getItem("iduser"),
-        },
-      });
-      setData(response.data);
+      const res = await axios.get(`${baseUrlB}?action=getinfoBec&id=${BecId}`);
+      const infoBecArray =
+        res.data.InfoBecario && Array.isArray(res.data.InfoBecario)
+          ? res.data.InfoBecario
+          : [];
+      // console.log("Datos Obtenidos:", res.data);
+      if (infoBecArray.length > 0) {
+        setData(infoBecArray[0]);
+      } else {
+        setData({});
+      }
     } catch (error) {
-      // Manejar error si es necesario
-      console.error(error);
+      console.log(error);
       setError("Error al cargar los datos");
+      mostrarMensajeError("Error al obtener datos del usuario");
     } finally {
-      setLoading(false); // Finaliza la carga en ambos casos
+      setLoading(false);
     }
   };
-  ////Modificar datos Becario
+  /////Modificar Constraseña Becario
   const peticionPut = async () => {
-    var f = new FormData();
-    f.append("nombre", data.nombre);
-    f.append("apellido", data.apellido);
-    f.append("anio_ing_bqef", data.anio_ing_bqef);
-    f.append("ci_bec", data.ci_bec);
-    f.append("exp_ci_bec", data.exp_ci_bec);
-    f.append("fec_nac_bec", data.fec_nac_bec);
-    f.append("edad_bec", data.edad_bec);
-    f.append("nacio_bec", data.nacio_bec);
-    f.append("serv_mil_bec", data.serv_mil_bec);
-    f.append("celular", data.celular);
-    f.append("email", data.email);
-    f.append("dir_bec", data.dir_bec);
-    f.append("inst_bec", data.inst_bec);
-    f.append("tip_inst_bec", data.tip_inst_bec);
-    f.append("anio_grad_bec", data.anio_grad_bec);
-    f.append("prom_sec_bec", data.prom_sec_bec);
-    f.append("trab_col_bec", data.trab_col_bec);
-    f.append("inst_sup_bec", data.inst_sup_bec);
-    f.append("dir_sup_bec", data.dir_sup_bec);
-    f.append("tip_sup_bec", data.tip_sup_bec);
-    f.append("pag_sup_bec", data.pag_sup_bec);
-    f.append("anio_sup_bec", data.anio_sup_bec);
-    f.append("matri_sup_bec", data.matri_sup_bec);
-    f.append("carr_sup_bec", data.carr_sup_bec);
-    f.append("semanio_sup_bec", data.semanio_sup_bec);
-    f.append("xq_sup_bec", data.xq_sup_bec);
-    f.append("quien_sup_bec", data.quien_sup_bec);
-    f.append("dura_sup_bec", data.dura_sup_bec);
-    f.append("turn_sup_bec", data.turn_sup_bec);
-    f.append("dist_sup_bec", data.dist_sup_bec);
-    f.append("transp_sup_bec", data.transp_sup_bec);
-    f.append("pago_alq_bec", data.pago_alq_bec);
-    f.append("otrasact_sup_bec", data.otrasact_sup_bec);
-    f.append("nom_pad_bec", data.nom_pad_bec);
-    f.append("edad_pad_bec", data.edad_pad_bec);
-    f.append("tel_pad_bec", data.tel_pad_bec);
-    f.append("ocu_pad_bec", data.ocu_pad_bec);
-    f.append("ins_pad_bec", data.ins_pad_bec);
-    f.append("act_pad_bec", data.act_pad_bec);
-    f.append("hor_pad_bec", data.hor_pad_bec);
-    f.append("ing_pad_bec", data.ing_pad_bec);
-    f.append("nom_mad_bec", data.nom_mad_bec);
-    f.append("edad_mad_bec", data.edad_mad_bec);
-    f.append("tel_mad_bec", data.tel_mad_bec);
-    f.append("ocu_mad_bec", data.ocu_mad_bec);
-    f.append("ins_mad_bec", data.ins_mad_bec);
-    f.append("act_mad_bec", data.act_mad_bec);
-    f.append("hor_mad_bec", data.hor_mad_bec);
-    f.append("ing_mad_bec", data.ing_mad_bec);
-    f.append("vive_padres_bec", data.vive_padres_bec);
-    f.append("cvive_padres_bec", data.cvive_padres_bec);
-    f.append("solo_bec", data.solo_bec);
-    f.append("fam_casa_bec", data.fam_casa_bec);
-    f.append("fam_alq_bec", data.fam_alq_bec);
-    f.append("casa_alq_bec", data.casa_alq_bec);
-    f.append("ayu_bec", data.ayu_bec);
-    f.append("quie_ayu_bec", data.quie_ayu_bec);
-    f.append("num_her_bec", data.num_her_bec);
-    f.append("muj_her_bec", data.muj_her_bec);
-    f.append("var_her_bec", data.var_her_bec);
-    f.append("igle_nac_bec", data.igle_nac_bec);
-    f.append("jmen_bec", data.jmen_bec);
-    f.append("cdep_bec", data.cdep_bec);
-    f.append("dat_pas_bec", data.dat_pas_bec);
-    f.append("cel_pas_bec", data.cel_pas_bec);
-    f.append("cong_fam_bec", data.cong_fam_bec);
-    f.append("dsd_cong_bec", data.dsd_cong_bec);
-    f.append("part_igle_bec", data.part_igle_bec);
-    f.append("part_igle_bec", data.part_igle_bec);
-    f.append("usu_modificacion", data.id_bec);
-    // Añade la señal de método PUT
-    f.append("METHOD", "PUT");
-    await axios
-      .post(`https://bqef-bo.com/api/B/regB.php`, f, {
-        params: { id_bec: data.id_bec },
-      })
-      .then((response) => {
-        // console.log(response.data);
-        setData(response);
-        peticionGet();
-        mostrarAlertaU();
-      })
-      .catch((error) => {
-        console.log(error);
-        mostrarAlertaE();
-      });
+    const dataToSend = {
+      nombre: data.nombre,
+      apellido: data.apellido,
+      id_bec: data.id_bec,
+      anio_ing_bqef: data.anio_ing_bqef,
+      ci_bec: data.ci_bec,
+      exp_ci_bec: data.exp_ci_bec,
+      fec_nac_bec: data.fec_nac_bec,
+      edad_bec: data.edad_bec,
+      nacio_bec: data.nacio_bec,
+      serv_mil_bec: data.serv_mil_bec,
+      celular: data.celular,
+      email: data.email,
+      dir_bec: data.dir_bec,
+      inst_bec: data.inst_bec,
+      tip_inst_bec: data.tip_inst_bec,
+      anio_grad_bec: data.anio_grad_bec,
+      prom_sec_bec: data.prom_sec_bec,
+      trab_col_bec: data.trab_col_bec,
+      inst_sup_bec: data.inst_sup_bec,
+      dir_sup_bec: data.dir_sup_bec,
+      tip_sup_bec: data.tip_sup_bec,
+      pag_sup_bec: data.pag_sup_bec,
+      anio_sup_bec: data.anio_sup_bec,
+      matri_sup_bec: data.matri_sup_bec,
+      carr_sup_bec: data.carr_sup_bec,
+      semanio_sup_bec: data.semanio_sup_bec,
+      xq_sup_bec: data.xq_sup_bec,
+      quien_sup_bec: data.quien_sup_bec,
+      dura_sup_bec: data.dura_sup_bec,
+      turn_sup_bec: data.turn_sup_bec,
+      dist_sup_bec: data.dist_sup_bec,
+      transp_sup_bec: data.transp_sup_bec,
+      pago_alq_bec: data.pago_alq_bec,
+      otrasact_sup_bec: data.otrasact_sup_bec,
+      nom_pad_bec: data.nom_pad_bec,
+      edad_pad_bec: data.edad_pad_bec,
+      tel_pad_bec: data.tel_pad_bec,
+      ocu_pad_bec: data.ocu_pad_bec,
+      ins_pad_bec: data.ins_pad_bec,
+      act_pad_bec: data.act_pad_bec,
+      hor_pad_bec: data.hor_pad_bec,
+      ing_pad_bec: data.ing_pad_bec,
+      nom_mad_bec: data.nom_mad_bec,
+      edad_mad_bec: data.edad_mad_bec,
+      tel_mad_bec: data.tel_mad_bec,
+      ocu_mad_bec: data.ocu_mad_bec,
+      ins_mad_bec: data.ins_mad_bec,
+      act_mad_bec: data.act_mad_bec,
+      hor_mad_bec: data.hor_mad_bec,
+      ing_mad_bec: data.ing_mad_bec,
+      vive_padres_bec: data.vive_padres_bec,
+      cvive_padres_bec: data.cvive_padres_bec,
+      solo_bec: data.solo_bec,
+      fam_casa_bec: data.fam_casa_bec,
+      fam_alq_bec: data.fam_alq_bec,
+      casa_alq_bec: data.casa_alq_bec,
+      ayu_bec: data.ayu_bec,
+      quie_ayu_bec: data.quie_ayu_bec,
+      num_her_bec: data.num_her_bec,
+      muj_her_bec: data.muj_her_bec,
+      var_her_bec: data.var_her_bec,
+      igle_nac_bec: data.igle_nac_bec,
+      jmen_bec: data.jmen_bec,
+      cdep_bec: data.cdep_bec,
+      dat_pas_bec: data.dat_pas_bec,
+      cel_pas_bec: data.cel_pas_bec,
+      cong_fam_bec: data.cong_fam_bec,
+      dsd_cong_bec: data.dsd_cong_bec,
+      part_igle_bec: data.part_igle_bec,
+      usu_modificacion: data.id_bec,
+    };
+
+    // console.log("id_bec:", data.id_bec);
+    // console.log("Datos a enviar:", dataToSend);
+
+    try {
+      // const response =
+      await axios.put(
+        `${baseUrlB}?action=updateDatosBec
+        `,
+        dataToSend,
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      // console.log("Respuesta del servidor:", response.data);
+
+      // Actualizar el estado dataAdm con la nueva contraseña
+      setData((prevDataAdm) => ({
+        ...prevDataAdm,
+        nombre: data.nombre,
+        apellido: data.apellido,
+        id_bec: data.id_bec,
+        anio_ing_bqef: data.anio_ing_bqef,
+        ci_bec: data.ci_bec,
+        exp_ci_bec: data.exp_ci_bec,
+        fec_nac_bec: data.fec_nac_bec,
+        edad_bec: data.edad_bec,
+        nacio_bec: data.nacio_bec,
+        serv_mil_bec: data.serv_mil_bec,
+        celular: data.celular,
+        email: data.email,
+        dir_bec: data.dir_bec,
+        inst_bec: data.inst_bec,
+        tip_inst_bec: data.tip_inst_bec,
+        anio_grad_bec: data.anio_grad_bec,
+        prom_sec_bec: data.prom_sec_bec,
+        trab_col_bec: data.trab_col_bec,
+        inst_sup_bec: data.inst_sup_bec,
+        dir_sup_bec: data.dir_sup_bec,
+        tip_sup_bec: data.tip_sup_bec,
+        pag_sup_bec: data.pag_sup_bec,
+        anio_sup_bec: data.anio_sup_bec,
+        matri_sup_bec: data.matri_sup_bec,
+        carr_sup_bec: data.carr_sup_bec,
+        semanio_sup_bec: data.semanio_sup_bec,
+        xq_sup_bec: data.xq_sup_bec,
+        quien_sup_bec: data.quien_sup_bec,
+        dura_sup_bec: data.dura_sup_bec,
+        turn_sup_bec: data.turn_sup_bec,
+        dist_sup_bec: data.dist_sup_bec,
+        transp_sup_bec: data.transp_sup_bec,
+        pago_alq_bec: data.pago_alq_bec,
+        otrasact_sup_bec: data.otrasact_sup_bec,
+        nom_pad_bec: data.nom_pad_bec,
+        edad_pad_bec: data.edad_pad_bec,
+        tel_pad_bec: data.tel_pad_bec,
+        ocu_pad_bec: data.ocu_pad_bec,
+        ins_pad_bec: data.ins_pad_bec,
+        act_pad_bec: data.act_pad_bec,
+        hor_pad_bec: data.hor_pad_bec,
+        ing_pad_bec: data.ing_pad_bec,
+        nom_mad_bec: data.nom_mad_bec,
+        edad_mad_bec: data.edad_mad_bec,
+        tel_mad_bec: data.tel_mad_bec,
+        ocu_mad_bec: data.ocu_mad_bec,
+        ins_mad_bec: data.ins_mad_bec,
+        act_mad_bec: data.act_mad_bec,
+        hor_mad_bec: data.hor_mad_bec,
+        ing_mad_bec: data.ing_mad_bec,
+        vive_padres_bec: data.vive_padres_bec,
+        cvive_padres_bec: data.cvive_padres_bec,
+        solo_bec: data.solo_bec,
+        fam_casa_bec: data.fam_casa_bec,
+        fam_alq_bec: data.fam_alq_bec,
+        casa_alq_bec: data.casa_alq_bec,
+        ayu_bec: data.ayu_bec,
+        quie_ayu_bec: data.quie_ayu_bec,
+        num_her_bec: data.num_her_bec,
+        muj_her_bec: data.muj_her_bec,
+        var_her_bec: data.var_her_bec,
+        igle_nac_bec: data.igle_nac_bec,
+        jmen_bec: data.jmen_bec,
+        cdep_bec: data.cdep_bec,
+        dat_pas_bec: data.dat_pas_bec,
+        cel_pas_bec: data.cel_pas_bec,
+        cong_fam_bec: data.cong_fam_bec,
+        dsd_cong_bec: data.dsd_cong_bec,
+        part_igle_bec: data.part_igle_bec,
+        usu_modificacion: data.id_bec,
+      }));
+      peticionGet();
+      mostrarAlertaU();
+    } catch (error) {
+      console.error("Error en peticionPut:", error);
+      mostrarAlertaE();
+    }
   };
+  // ////Modificar datos Becario
+  // const peticionPut = async () => {
+  //   var f = new FormData();
+  //   f.append("nombre", data.nombre);
+  //   f.append("apellido", data.apellido);
+  //   f.append("anio_ing_bqef", data.anio_ing_bqef);
+  //   f.append("ci_bec", data.ci_bec);
+  //   f.append("exp_ci_bec", data.exp_ci_bec);
+  //   f.append("fec_nac_bec", data.fec_nac_bec);
+  //   f.append("edad_bec", data.edad_bec);
+  //   f.append("nacio_bec", data.nacio_bec);
+  //   f.append("serv_mil_bec", data.serv_mil_bec);
+  //   f.append("celular", data.celular);
+  //   f.append("email", data.email);
+  //   f.append("dir_bec", data.dir_bec);
+  //   f.append("inst_bec", data.inst_bec);
+  //   f.append("tip_inst_bec", data.tip_inst_bec);
+  //   f.append("anio_grad_bec", data.anio_grad_bec);
+  //   f.append("prom_sec_bec", data.prom_sec_bec);
+  //   f.append("trab_col_bec", data.trab_col_bec);
+  //   f.append("inst_sup_bec", data.inst_sup_bec);
+  //   f.append("dir_sup_bec", data.dir_sup_bec);
+  //   f.append("tip_sup_bec", data.tip_sup_bec);
+  //   f.append("pag_sup_bec", data.pag_sup_bec);
+  //   f.append("anio_sup_bec", data.anio_sup_bec);
+  //   f.append("matri_sup_bec", data.matri_sup_bec);
+  //   f.append("carr_sup_bec", data.carr_sup_bec);
+  //   f.append("semanio_sup_bec", data.semanio_sup_bec);
+  //   f.append("xq_sup_bec", data.xq_sup_bec);
+  //   f.append("quien_sup_bec", data.quien_sup_bec);
+  //   f.append("dura_sup_bec", data.dura_sup_bec);
+  //   f.append("turn_sup_bec", data.turn_sup_bec);
+  //   f.append("dist_sup_bec", data.dist_sup_bec);
+  //   f.append("transp_sup_bec", data.transp_sup_bec);
+  //   f.append("pago_alq_bec", data.pago_alq_bec);
+  //   f.append("otrasact_sup_bec", data.otrasact_sup_bec);
+  //   f.append("nom_pad_bec", data.nom_pad_bec);
+  //   f.append("edad_pad_bec", data.edad_pad_bec);
+  //   f.append("tel_pad_bec", data.tel_pad_bec);
+  //   f.append("ocu_pad_bec", data.ocu_pad_bec);
+  //   f.append("ins_pad_bec", data.ins_pad_bec);
+  //   f.append("act_pad_bec", data.act_pad_bec);
+  //   f.append("hor_pad_bec", data.hor_pad_bec);
+  //   f.append("ing_pad_bec", data.ing_pad_bec);
+  //   f.append("nom_mad_bec", data.nom_mad_bec);
+  //   f.append("edad_mad_bec", data.edad_mad_bec);
+  //   f.append("tel_mad_bec", data.tel_mad_bec);
+  //   f.append("ocu_mad_bec", data.ocu_mad_bec);
+  //   f.append("ins_mad_bec", data.ins_mad_bec);
+  //   f.append("act_mad_bec", data.act_mad_bec);
+  //   f.append("hor_mad_bec", data.hor_mad_bec);
+  //   f.append("ing_mad_bec", data.ing_mad_bec);
+  //   f.append("vive_padres_bec", data.vive_padres_bec);
+  //   f.append("cvive_padres_bec", data.cvive_padres_bec);
+  //   f.append("solo_bec", data.solo_bec);
+  //   f.append("fam_casa_bec", data.fam_casa_bec);
+  //   f.append("fam_alq_bec", data.fam_alq_bec);
+  //   f.append("casa_alq_bec", data.casa_alq_bec);
+  //   f.append("ayu_bec", data.ayu_bec);
+  //   f.append("quie_ayu_bec", data.quie_ayu_bec);
+  //   f.append("num_her_bec", data.num_her_bec);
+  //   f.append("muj_her_bec", data.muj_her_bec);
+  //   f.append("var_her_bec", data.var_her_bec);
+  //   f.append("igle_nac_bec", data.igle_nac_bec);
+  //   f.append("jmen_bec", data.jmen_bec);
+  //   f.append("cdep_bec", data.cdep_bec);
+  //   f.append("dat_pas_bec", data.dat_pas_bec);
+  //   f.append("cel_pas_bec", data.cel_pas_bec);
+  //   f.append("cong_fam_bec", data.cong_fam_bec);
+  //   f.append("dsd_cong_bec", data.dsd_cong_bec);
+  //   f.append("part_igle_bec", data.part_igle_bec);
+  //   f.append("part_igle_bec", data.part_igle_bec);
+  //   f.append("usu_modificacion", data.id_bec);
+  //   // Añade la señal de método PUT
+  //   f.append("METHOD", "PUT");
+  //   await axios
+  //     .post(`https://bqef-bo.com/api/B/regB.php`, f, {
+  //       params: { id_bec: data.id_bec },
+  //     })
+  //     .then((response) => {
+  //       // console.log(response.data);
+  //       setData(response);
+  //       peticionGet();
+  //       mostrarAlertaU();
+  //     })
+  //     .catch((error) => {
+  //       console.log(error);
+  //       mostrarAlertaE();
+  //     });
+  // };
   useEffect(() => {
     peticionGet();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   ////ALERTAS
+  const mostrarMensajeError = (mensaje) => {
+    Swal.fire({
+      icon: "error",
+      title: "Error",
+      text: mensaje,
+      timer: 5000, // cerrar automáticamente el mensaje de error después de 5 segundos
+    });
+  };
   const mostrarAlertaU = () => {
     Swal.fire({
       confirmButtonColor: "#2E8B57",
