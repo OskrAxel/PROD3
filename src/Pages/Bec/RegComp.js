@@ -40,22 +40,21 @@ const RegComp = () => {
 
   // useEffect para actualizar horario cuando cambian filtros
   useEffect(() => {
-    console.log("Filtros cambiados:", anioSeleccionado, diaSeleccionado);
+    // console.log("Filtros cambiados:", anioSeleccionado, diaSeleccionado);
     peticionGetHorario();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [anioSeleccionado, diaSeleccionado]);
   // Cargar datos desde API con axios
   const peticionGetHorario = async () => {
     try {
       const BecId = sessionStorage.getItem("iduser");
-      const res = await axios.get(`${baseUrlB}?action=getHorario&id=${BecId}`);
-      const infoHorario = res.data.InfoHorario || [];
-
-      const horarioFiltrado = infoHorario.filter(
-        (clase) =>
-          clase.anio.toString() === anioSeleccionado &&
-          clase.dia.toLowerCase() === diaSeleccionado.toLowerCase()
-      );
-      setHorario(horarioFiltrado);
+      const params = {
+        id: BecId,
+        anio: anioSeleccionado,
+        dia: diaSeleccionado,
+      };
+      const res = await axios.get(`${baseUrlB}?action=getHorario`, { params });
+      setHorario(res.data.InfoHorario || []);
     } catch (error) {
       console.error(error);
       Swal.fire("Error", "Error al obtener los datos del horario", "error");
@@ -112,7 +111,7 @@ const RegComp = () => {
 
   // Cambiar día
   const handleDiaChange = (dia) => {
-    console.log("Cambió día a:", dia);
+    // console.log("Cambió día a:", dia);
     setDiaSeleccionado(dia);
   };
 
@@ -148,18 +147,45 @@ const RegComp = () => {
   };
 
   // Agregar nueva clase
-  const handleGuardarNuevaClase = () => {
-    const nuevoHorario = { ...horario };
-    if (!nuevoHorario[anioSeleccionado][diaParaAgregar]) {
-      nuevoHorario[anioSeleccionado][diaParaAgregar] = [];
-    }
-    nuevoHorario[anioSeleccionado][diaParaAgregar].push({
+  const handleGuardarNuevaClase = async () => {
+    const idBec = sessionStorage.getItem("iduser");
+    const data = {
+      id_bec: idBec,
+      anio: anioSeleccionado,
+      dia: diaParaAgregar,
       hora: nuevoHora,
       materia: nuevaMateria,
-    });
-    setHorario(nuevoHorario);
-    guardarHorario(nuevoHorario);
-    Swal.fire("Agregado", "Nueva clase agregada correctamente", "success");
+    };
+
+    try {
+      const res = await axios.post(`${baseUrlB}?action=addClase`, data, {
+        headers: { "Content-Type": "application/json" },
+      });
+
+      if (res.data.success) {
+        Swal.fire("Éxito", "Nueva clase agregada correctamente", "success");
+
+        // Actualizar el horario local sin volver a hacer fetch
+        const nuevoHorario = { ...horario };
+        if (!nuevoHorario[anioSeleccionado])
+          nuevoHorario[anioSeleccionado] = {};
+        if (!nuevoHorario[anioSeleccionado][diaParaAgregar])
+          nuevoHorario[anioSeleccionado][diaParaAgregar] = [];
+
+        nuevoHorario[anioSeleccionado][diaParaAgregar].push({
+          hora: nuevoHora,
+          materia: nuevaMateria,
+        });
+
+        setHorario(nuevoHorario);
+      } else {
+        Swal.fire("Error", "No se pudo agregar la clase", "error");
+      }
+    } catch (error) {
+      console.error(error);
+      Swal.fire("Error", "Error en la solicitud", "error");
+    }
+
     setModal(false);
     setAgregandoClase(false);
   };
