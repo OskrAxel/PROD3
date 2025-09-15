@@ -38,12 +38,6 @@ const RegComp = () => {
   // Estado para horario
   const [horario, setHorario] = useState([]);
 
-  // useEffect para actualizar horario cuando cambian filtros
-  useEffect(() => {
-    // console.log("Filtros cambiados:", anioSeleccionado, diaSeleccionado);
-    peticionGetHorario();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [anioSeleccionado, diaSeleccionado]);
   // Cargar datos desde API con axios
   const peticionGetHorario = async () => {
     try {
@@ -55,27 +49,28 @@ const RegComp = () => {
       };
       const res = await axios.get(`${baseUrlB}?action=getHorario`, { params });
       setHorario(res.data.InfoHorario || []);
+      console.log("Datos Obtenidos:", res.data);
     } catch (error) {
       console.error(error);
       Swal.fire("Error", "Error al obtener los datos del horario", "error");
     }
   };
+  // useEffect para actualizar horario cuando cambian filtros
+  useEffect(() => {
+    // Función para hacer polling
+    const fetchInterval = setInterval(() => {
+      peticionGetHorario();
+    }, 5000); // cada 5 segundos
+
+    // Ejecutar inmediatamente al inicio
+    peticionGetHorario();
+
+    // Limpiar intervalo cuando el componente se desmonta
+    return () => clearInterval(fetchInterval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [anioSeleccionado, diaSeleccionado]); // Si estos cambian, se vuelve a hacer el polling
 
   // Función para guardar en API
-  //   const guardarHorario = (nuevoHorario) => {
-  //     axios
-  //       .post(`${baseUrlB}/saveHorario`, nuevoHorario)
-  //       .then((res) => {
-  //         if (res.data.success) {
-  //           Swal.fire("Éxito", "Horario guardado correctamente", "success");
-  //         } else {
-  //           Swal.fire("Error", "No se pudo guardar el horario", "error");
-  //         }
-  //       })
-  //       .catch(() => {
-  //         Swal.fire("Error", "Error al guardar el horario", "error");
-  //       });
-  //   };
   const guardarHorario = async () => {
     // Aquí puedes validar o preparar los datos que quieres enviar
     const dataToSend = {
