@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import Swal from "sweetalert2";
 import {
-  Container,
   Navbar,
   NavbarBrand,
   Nav,
@@ -49,7 +48,7 @@ const RegComp = () => {
       };
       const res = await axios.get(`${baseUrlB}?action=getHorario`, { params });
       setHorario(res.data.InfoHorario || []);
-      console.log("Datos Obtenidos:", res.data);
+      // console.log("Datos Obtenidos:", res.data);
     } catch (error) {
       console.error(error);
       Swal.fire("Error", "Error al obtener los datos del horario", "error");
@@ -60,7 +59,7 @@ const RegComp = () => {
     // Función para hacer polling
     const fetchInterval = setInterval(() => {
       peticionGetHorario();
-    }, 5000); // cada 5 segundos
+    }, 10000); // cada 10 segundos
 
     // Ejecutar inmediatamente al inicio
     peticionGetHorario();
@@ -158,7 +157,13 @@ const RegComp = () => {
       });
 
       if (res.data.success) {
-        Swal.fire("Éxito", "Nueva clase agregada correctamente", "success");
+        Swal.fire({
+          confirmButtonColor: "#2E8B57",
+          title: "Éxito!",
+          text: "Nuevo usuario registrado correctamente.",
+          timer: 5000,
+          icon: "success",
+        });
 
         // Actualizar el horario local sin volver a hacer fetch
         const nuevoHorario = { ...horario };
@@ -184,142 +189,152 @@ const RegComp = () => {
     setModal(false);
     setAgregandoClase(false);
   };
-  const añosEstudio = ["1", "2", "3", "4"];
+  const añosEstudio = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
 
   const DiasSemana = ["lunes", "martes", "miércoles", "jueves", "viernes"];
   return (
-    <Container fluid className="p-3">
-      {/* Selección de año */}
-      <div className="mb-3">
-        <h5>¿En qué año o semestre estás estudiando?</h5>
-        <ButtonGroup>
-          {añosEstudio.map((año) => (
-            <Button
-              key={año}
-              color={anioSeleccionado === año ? "primary" : "secondary"}
-              onClick={() => handleAnioChange(año)}
-            >
-              {`Año ${año}`}
-            </Button>
-          ))}
-        </ButtonGroup>
-      </div>
+    <div id="main_content">
+      <div className="tra">
+        <div className="tra title-form">
+          <h2>Horario</h2>
+        </div>
+        <div fluid className="frm">
+          {/* Selección de año */}
+          <div className="mb-3">
+            <h5>¿En qué año o semestre estás estudiando?</h5>
+            <ButtonGroup>
+              {añosEstudio.map((año) => (
+                <Button
+                  key={año}
+                  color={anioSeleccionado === año ? "danger" : "secondary"}
+                  onClick={() => handleAnioChange(año)}
+                >
+                  {`Año/Sem ${año}`}
+                </Button>
+              ))}
+            </ButtonGroup>
+          </div>
 
-      {/* Navegación por días */}
-      <Navbar color="light" light expand="md" className="mb-3">
-        <NavbarBrand>Horario</NavbarBrand>
-        <Nav className="ml-auto" navbar>
-          {DiasSemana.map((dia) => (
-            <NavItem key={dia}>
-              <NavLink
-                href="#"
-                active={diaSeleccionado === dia}
-                onClick={() => handleDiaChange(dia)}
-              >
-                {dia.charAt(0).toUpperCase() + dia.slice(1)}
-              </NavLink>
-            </NavItem>
-          ))}
-        </Nav>
-      </Navbar>
-
-      {/* Tabla de clases */}
-      <Table bordered striped>
-        <thead>
-          <tr>
-            <th>Hora</th>
-            <th>Materia</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          {horario.length > 0 ? (
-            horario.map((clase, index) => (
-              <tr key={index}>
-                <td>{clase.hora}</td>
-                <td>{clase.materia}</td>
-                <td>
-                  <Button
-                    color="warning"
-                    size="sm"
-                    onClick={() => handleEditarClase(clase, index)}
+          {/* Navegación por días */}
+          <Navbar color="light" dark expand="md" className="title-form mb-3">
+            <NavbarBrand>Seleccionar día:</NavbarBrand>
+            <Nav className="ml-auto" navbar>
+              {DiasSemana.map((dia) => (
+                <NavItem key={dia}>
+                  <NavLink
+                    href="#"
+                    active={diaSeleccionado === dia}
+                    onClick={() => handleDiaChange(dia)}
                   >
-                    Editar
-                  </Button>
-                </td>
-              </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan={3}>No hay clases en este horario</td>
-            </tr>
-          )}
-        </tbody>
-      </Table>
-
-      {/* Botón para agregar clase */}
-      <Button color="success" onClick={handleAgregarClase} className="mt-2">
-        Agregar Clase
-      </Button>
-
-      {/* Modal para editar o agregar clase */}
-      <Modal isOpen={modal} toggle={() => setModal(false)}>
-        <ModalHeader toggle={() => setModal(false)}>
-          {agregandoClase ? "Agregar Nueva Clase" : "Editar Clase"}
-        </ModalHeader>
-        <ModalBody>
-          {agregandoClase && (
-            <FormGroup>
-              <Label for="dia">Día</Label>
-              <Input
-                type="select"
-                id="dia"
-                value={diaParaAgregar}
-                onChange={(e) => setDiaParaAgregar(e.target.value)}
-              >
-                {DiasSemana.map((dia) => (
-                  <option key={dia} value={dia}>
                     {dia.charAt(0).toUpperCase() + dia.slice(1)}
-                  </option>
-                ))}
-              </Input>
-            </FormGroup>
-          )}
-          <FormGroup>
-            <Label>Hora</Label>
-            <Input
-              type="text"
-              value={nuevoHora}
-              onChange={(e) => setNuevoHora(e.target.value)}
-              placeholder="Ejemplo: 14:00 - 15:30"
-            />
-          </FormGroup>
-          <FormGroup>
-            <Label>Materia</Label>
-            <Input
-              type="text"
-              value={nuevaMateria}
-              onChange={(e) => setNuevaMateria(e.target.value)}
-              placeholder="Nombre de la materia"
-            />
-          </FormGroup>
-        </ModalBody>
-        <ModalFooter>
-          {agregandoClase ? (
-            <Button color="primary" onClick={handleGuardarNuevaClase}>
-              Guardar
-            </Button>
-          ) : (
-            <Button color="primary" onClick={handleGuardarClase}>
-              Guardar Cambios
-            </Button>
-          )}
-          <Button color="secondary" onClick={() => setModal(false)}>
-            Cancelar
+                  </NavLink>
+                </NavItem>
+              ))}
+            </Nav>
+          </Navbar>
+
+          {/* Tabla de clases */}
+          <Table className="frm" responsive="sm" id="tabl">
+            <thead id="stahead">
+              <tr className="text-center">
+                <th>Hora</th>
+                <th>Materia</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {horario.length > 0 ? (
+                horario.map((clase, index) => (
+                  <tr key={index}>
+                    <td>{clase.hora}</td>
+                    <td>{clase.materia}</td>
+                    <td>
+                      <Button
+                        color="warning"
+                        onClick={() => handleEditarClase(clase, index)}
+                      >
+                        Editar
+                      </Button>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={3}>No hay clases en este horario</td>
+                </tr>
+              )}
+            </tbody>
+          </Table>
+
+          {/* Botón para agregar clase */}
+          <Button color="success" size="lg" onClick={handleAgregarClase}>
+            Agregar Clase
           </Button>
-        </ModalFooter>
-      </Modal>
-    </Container>
+
+          {/* Modal para editar o agregar clase */}
+          <Modal isOpen={modal} toggle={() => setModal(false)}>
+            <ModalHeader className="header_mo" toggle={() => setModal(false)}>
+              {agregandoClase ? "Agregar Nueva Clase" : "Editar Clase"}
+            </ModalHeader>
+            <ModalBody>
+              {agregandoClase && (
+                <FormGroup>
+                  <Label for="dia">Día</Label>
+                  <Input
+                    type="select"
+                    id="dia"
+                    value={diaParaAgregar}
+                    onChange={(e) => setDiaParaAgregar(e.target.value)}
+                  >
+                    {DiasSemana.map((dia) => (
+                      <option key={dia} value={dia}>
+                        {dia.charAt(0).toUpperCase() + dia.slice(1)}
+                      </option>
+                    ))}
+                  </Input>
+                </FormGroup>
+              )}
+              <FormGroup>
+                <Label>Hora</Label>
+                <Input
+                  type="text"
+                  value={nuevoHora}
+                  onChange={(e) => setNuevoHora(e.target.value)}
+                  placeholder="Ejemplo: 14:00 - 15:30"
+                />
+              </FormGroup>
+              <FormGroup>
+                <Label>Materia</Label>
+                <Input
+                  type="text"
+                  value={nuevaMateria}
+                  onChange={(e) => setNuevaMateria(e.target.value)}
+                  placeholder="Nombre de la materia"
+                />
+              </FormGroup>
+            </ModalBody>
+            <ModalFooter>
+              {agregandoClase ? (
+                <Button
+                  color="success"
+                  size="lg"
+                  onClick={handleGuardarNuevaClase}
+                >
+                  Guardar
+                </Button>
+              ) : (
+                <Button color="success" size="lg" onClick={handleGuardarClase}>
+                  Guardar Cambios
+                </Button>
+              )}
+              <Button color="danger" size="lg" onClick={() => setModal(false)}>
+                Cancelar
+              </Button>
+            </ModalFooter>
+          </Modal>
+        </div>
+      </div>
+    </div>
   );
 };
 
