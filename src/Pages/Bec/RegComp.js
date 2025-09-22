@@ -160,7 +160,7 @@ const RegComp = () => {
         Swal.fire({
           confirmButtonColor: "#2E8B57",
           title: "Éxito!",
-          text: "Nuevo usuario registrado correctamente.",
+          text: "Nueva clase registrada correctamente.",
           timer: 5000,
           icon: "success",
         });
