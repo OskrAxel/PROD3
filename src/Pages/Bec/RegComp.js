@@ -23,9 +23,11 @@ const RegComp = () => {
   const [modal, setModal] = useState(false);
   const [claseEditar, setClaseEditar] = useState(null);
   const [nuevaMateria, setNuevaMateria] = useState("");
+  const [nuevaNota, setNuevaNota] = useState("");
   const [nuevoHora, setNuevoHora] = useState("");
   const [agregandoClase, setAgregandoClase] = useState(false);
   const [diaParaAgregar, setDiaParaAgregar] = useState("lunes");
+  const [claseIdEditar, setClaseIdEditar] = useState(null);
 
   ///link api php
   const baseUrlB = "https://bqef-bo.com/api/B/apiBecario.php";
@@ -59,7 +61,7 @@ const RegComp = () => {
     // Función para hacer polling
     const fetchInterval = setInterval(() => {
       peticionGetHorario();
-    }, 10000); // cada 10 segundos
+    }, 5000); // cada 10 segundos
 
     // Ejecutar inmediatamente al inicio
     peticionGetHorario();
@@ -69,34 +71,34 @@ const RegComp = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [anioSeleccionado, diaSeleccionado]); // Si estos cambian, se vuelve a hacer el polling
 
-  // Función para guardar en API
-  const guardarHorario = async () => {
-    // Aquí puedes validar o preparar los datos que quieres enviar
-    const dataToSend = {
-      // Asumiendo que quieres guardar toda la estructura del horario
-      horario: horario,
-    };
+  // // Función para guardar en API
+  // const guardarHorario = async () => {
+  //   // Aquí puedes validar o preparar los datos que quieres enviar
+  //   const dataToSend = {
+  //     // Asumiendo que quieres guardar toda la estructura del horario
+  //     horario: horario,
+  //   };
 
-    try {
-      const response = await axios.post(`${baseUrlB}/saveHorario`, dataToSend, {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
+  //   try {
+  //     const response = await axios.post(`${baseUrlB}/saveHorario`, dataToSend, {
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //       },
+  //     });
 
-      // Puedes verificar la respuesta para confirmar éxito
-      if (response.data && response.data.success) {
-        Swal.fire("Éxito", "Horario guardado correctamente", "success");
-      } else {
-        Swal.fire("Error", "No se pudo guardar el horario", "error");
-      }
+  //     // Puedes verificar la respuesta para confirmar éxito
+  //     if (response.data && response.data.success) {
+  //       Swal.fire("Éxito", "Horario guardado correctamente", "success");
+  //     } else {
+  //       Swal.fire("Error", "No se pudo guardar el horario", "error");
+  //     }
 
-      // Opcional: actualizar estado o realizar otras acciones
-    } catch (error) {
-      console.error("Error en peticionPostHorario:", error);
-      Swal.fire("Error", "Error al guardar el horario", "error");
-    }
-  };
+  //     // Opcional: actualizar estado o realizar otras acciones
+  //   } catch (error) {
+  //     console.error("Error en peticionPostHorario:", error);
+  //     Swal.fire("Error", "Error al guardar el horario", "error");
+  //   }
+  // };
 
   // Cambiar año
   const handleAnioChange = (año) => {
@@ -112,8 +114,10 @@ const RegComp = () => {
   // Editar clase
   const handleEditarClase = (clase, index) => {
     setClaseEditar({ ...clase, index });
+    // setIdBecEditar(clase.id_bec); // Asegúrate que en tu data cada clase tenga la propiedad id_bec
     setNuevaMateria(clase.materia);
     setNuevoHora(clase.hora);
+    setNuevaNota(clase.nota);
     setModal(true);
   };
 
@@ -127,17 +131,41 @@ const RegComp = () => {
   };
 
   // Guardar cambios en clase editada
-  const handleGuardarClase = () => {
-    const nuevoHorario = { ...horario };
-    nuevoHorario[anioSeleccionado][diaSeleccionado][claseEditar.index] = {
+  const handleGuardarClase = async () => {
+    const idBeca = sessionStorage.getItem("iduser");
+    const data = {
+      id_bec: idBeca,
       hora: nuevoHora,
       materia: nuevaMateria,
+      nota: nuevaNota, // Incluye nota
     };
-    setHorario(nuevoHorario);
-    guardarHorario(nuevoHorario);
-    Swal.fire("Actualizado", "Clase modificada correctamente", "success");
-    setModal(false);
-    setClaseEditar(null);
+
+    try {
+      const res = await axios.post(`${baseUrlB}?action=editClase`, data, {
+        headers: { "Content-Type": "application/json" },
+      });
+
+      if (res.data.success) {
+        Swal.fire("Actualizado", "Clase modificada correctamente", "success");
+
+        // Actualiza la lista local
+        const nuevoHorario = { ...horario };
+        // Accede a la clase a modificar y actualiza nota
+        nuevoHorario[anioSeleccionado][diaSeleccionado][claseEditar.index] = {
+          ...claseEditar,
+          hora: nuevoHora,
+          materia: nuevaMateria,
+          nota: nuevaNota,
+        };
+        setHorario(nuevoHorario);
+        setModal(false);
+      } else {
+        Swal.fire("Error", "No se pudo editar la clase", "error");
+      }
+    } catch (error) {
+      console.error(error);
+      Swal.fire("Error", "Error al editar la clase", "error");
+    }
   };
 
   // Agregar nueva clase
@@ -178,6 +206,7 @@ const RegComp = () => {
         });
 
         setHorario(nuevoHorario);
+        peticionGetHorario();
       } else {
         Swal.fire("Error", "No se pudo agregar la clase", "error");
       }
@@ -239,6 +268,7 @@ const RegComp = () => {
               <tr className="text-center">
                 <th>Hora</th>
                 <th>Materia</th>
+                <th>Nota</th>
                 <th>Acciones</th>
               </tr>
             </thead>
@@ -248,6 +278,7 @@ const RegComp = () => {
                   <tr key={index}>
                     <td>{clase.hora}</td>
                     <td>{clase.materia}</td>
+                    <td>{clase.nota}</td>
                     <td>
                       <Button
                         color="warning"
@@ -277,6 +308,7 @@ const RegComp = () => {
               {agregandoClase ? "Agregar Nueva Clase" : "Editar Clase"}
             </ModalHeader>
             <ModalBody>
+              {/* Si es para agregar una nueva clase, selecciona el día */}
               {agregandoClase && (
                 <FormGroup>
                   <Label for="dia">Día</Label>
@@ -294,22 +326,43 @@ const RegComp = () => {
                   </Input>
                 </FormGroup>
               )}
+
+              {/* Campo oculto para el ID de la clase */}
+              {claseIdEditar && <Input type="hidden" value={claseIdEditar} />}
+
+              {/* Campo para Hora */}
               <FormGroup>
-                <Label>Hora</Label>
+                <Label for="hora">Hora</Label>
                 <Input
                   type="text"
+                  id="hora"
                   value={nuevoHora}
                   onChange={(e) => setNuevoHora(e.target.value)}
                   placeholder="Ejemplo: 14:00 - 15:30"
                 />
               </FormGroup>
+
+              {/* Campo para Materia */}
               <FormGroup>
-                <Label>Materia</Label>
+                <Label for="materia">Materia</Label>
                 <Input
                   type="text"
+                  id="materia"
                   value={nuevaMateria}
                   onChange={(e) => setNuevaMateria(e.target.value)}
                   placeholder="Nombre de la materia"
+                />
+              </FormGroup>
+
+              {/* Campo para Nota */}
+              <FormGroup>
+                <Label for="nota">Nota</Label>
+                <Input
+                  type="number"
+                  id="nota"
+                  value={nuevaNota}
+                  onChange={(e) => setNuevaNota(e.target.value)}
+                  placeholder="Nota de la materia"
                 />
               </FormGroup>
             </ModalBody>
@@ -327,7 +380,14 @@ const RegComp = () => {
                   Guardar Cambios
                 </Button>
               )}
-              <Button color="danger" size="lg" onClick={() => setModal(false)}>
+              <Button
+                color="danger"
+                size="lg"
+                onClick={() => {
+                  setModal(false);
+                  setClaseIdEditar(null);
+                }}
+              >
                 Cancelar
               </Button>
             </ModalFooter>
