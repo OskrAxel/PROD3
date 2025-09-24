@@ -71,35 +71,6 @@ const RegComp = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [anioSeleccionado, diaSeleccionado]); // Si estos cambian, se vuelve a hacer el polling
 
-  // // Función para guardar en API
-  // const guardarHorario = async () => {
-  //   // Aquí puedes validar o preparar los datos que quieres enviar
-  //   const dataToSend = {
-  //     // Asumiendo que quieres guardar toda la estructura del horario
-  //     horario: horario,
-  //   };
-
-  //   try {
-  //     const response = await axios.post(`${baseUrlB}/saveHorario`, dataToSend, {
-  //       headers: {
-  //         "Content-Type": "application/json",
-  //       },
-  //     });
-
-  //     // Puedes verificar la respuesta para confirmar éxito
-  //     if (response.data && response.data.success) {
-  //       Swal.fire("Éxito", "Horario guardado correctamente", "success");
-  //     } else {
-  //       Swal.fire("Error", "No se pudo guardar el horario", "error");
-  //     }
-
-  //     // Opcional: actualizar estado o realizar otras acciones
-  //   } catch (error) {
-  //     console.error("Error en peticionPostHorario:", error);
-  //     Swal.fire("Error", "Error al guardar el horario", "error");
-  //   }
-  // };
-
   // Cambiar año
   const handleAnioChange = (año) => {
     setAnioSeleccionado(año);
@@ -114,7 +85,6 @@ const RegComp = () => {
   // Editar clase
   const handleEditarClase = (clase, index) => {
     setClaseEditar({ ...clase, index });
-    // setIdBecEditar(clase.id_bec); // Asegúrate que en tu data cada clase tenga la propiedad id_bec
     setNuevaMateria(clase.materia);
     setNuevoHora(clase.hora);
     setNuevaNota(clase.nota);
@@ -133,11 +103,32 @@ const RegComp = () => {
   // Guardar cambios en clase editada
   const handleGuardarClase = async () => {
     const idBeca = sessionStorage.getItem("iduser");
+
+    // Validaciones
+    if (!idBeca) {
+      Swal.fire("Error", "ID de beca no válido", "error");
+      return;
+    }
+    if (!anioSeleccionado) {
+      Swal.fire("Error", "Selecciona un año válido", "error");
+      return;
+    }
+    if (!diaSeleccionado) {
+      Swal.fire("Error", "Selecciona un día válido", "error");
+      return;
+    }
+    if (!nuevoHora || !nuevaMateria || !nuevaNota) {
+      Swal.fire("Error", "Por favor completa todos los campos", "error");
+      return;
+    }
+
     const data = {
       id_bec: idBeca,
+      anio: anioSeleccionado,
+      dia: diaSeleccionado,
       hora: nuevoHora,
       materia: nuevaMateria,
-      nota: nuevaNota, // Incluye nota
+      nota: nuevaNota,
     };
 
     try {
@@ -150,14 +141,19 @@ const RegComp = () => {
 
         // Actualiza la lista local
         const nuevoHorario = { ...horario };
-        // Accede a la clase a modificar y actualiza nota
-        nuevoHorario[anioSeleccionado][diaSeleccionado][claseEditar.index] = {
-          ...claseEditar,
-          hora: nuevoHora,
-          materia: nuevaMateria,
-          nota: nuevaNota,
-        };
-        setHorario(nuevoHorario);
+        if (
+          nuevoHorario[anioSeleccionado] &&
+          nuevoHorario[anioSeleccionado][diaSeleccionado] &&
+          Array.isArray(nuevoHorario[anioSeleccionado][diaSeleccionado])
+        ) {
+          nuevoHorario[anioSeleccionado][diaSeleccionado][claseEditar.index] = {
+            ...claseEditar,
+            hora: nuevoHora,
+            materia: nuevaMateria,
+            nota: nuevaNota,
+          };
+          setHorario(nuevoHorario);
+        }
         setModal(false);
       } else {
         Swal.fire("Error", "No se pudo editar la clase", "error");
