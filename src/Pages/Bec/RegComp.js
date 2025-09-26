@@ -33,7 +33,7 @@ const RegComp = () => {
   const baseUrlB = "https://bqef-bo.com/api/B/apiBecario.php";
 
   // Estado para filtros
-  const [anioSeleccionado, setAnioSeleccionado] = useState("1"); // ejemplo
+  const [anioSeleccionado, setAnioSeleccionado] = useState("PRIMER"); // ejemplo
   const [diaSeleccionado, setDiaSeleccionado] = useState("lunes"); // ejemplo
 
   // Estado para horario
@@ -103,27 +103,16 @@ const RegComp = () => {
   // Guardar cambios en clase editada
   const handleGuardarClase = async () => {
     const idBeca = sessionStorage.getItem("iduser");
+    const idClase = claseEditar.id; // Asegúrate que `claseEditar` tiene `id`
 
-    // Validaciones
-    if (!idBeca) {
-      Swal.fire("Error", "ID de beca no válido", "error");
-      return;
-    }
-    if (!anioSeleccionado) {
-      Swal.fire("Error", "Selecciona un año válido", "error");
-      return;
-    }
-    if (!diaSeleccionado) {
-      Swal.fire("Error", "Selecciona un día válido", "error");
-      return;
-    }
-    if (!nuevoHora || !nuevaMateria || !nuevaNota) {
-      Swal.fire("Error", "Por favor completa todos los campos", "error");
+    if (!idBeca || !idClase) {
+      Swal.fire("Error", "ID de beca o clase no válido", "error");
       return;
     }
 
     const data = {
       id_bec: idBeca,
+      id: idClase, // pasa el ID de la clase
       anio: anioSeleccionado,
       dia: diaSeleccionado,
       hora: nuevoHora,
@@ -155,6 +144,7 @@ const RegComp = () => {
           setHorario(nuevoHorario);
         }
         setModal(false);
+        peticionGetHorario();
       } else {
         Swal.fire("Error", "No se pudo editar la clase", "error");
       }
@@ -214,7 +204,18 @@ const RegComp = () => {
     setModal(false);
     setAgregandoClase(false);
   };
-  const añosEstudio = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
+  const añosEstudio = [
+    "PRIMER",
+    "SEGUNDO",
+    "TERCER",
+    "CUARTO",
+    "QUINTO",
+    "SEXTO",
+    "SEPTIMO",
+    "OCTAVO",
+    "NOVENO",
+    "DECIMO",
+  ];
 
   const DiasSemana = ["lunes", "martes", "miércoles", "jueves", "viernes"];
   return (
@@ -234,7 +235,7 @@ const RegComp = () => {
                   color={anioSeleccionado === año ? "danger" : "secondary"}
                   onClick={() => handleAnioChange(año)}
                 >
-                  {`Año/Sem ${año}`}
+                  {`${año}`}
                 </Button>
               ))}
             </ButtonGroup>
