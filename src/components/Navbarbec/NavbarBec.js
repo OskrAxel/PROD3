@@ -570,7 +570,9 @@ function NavbarBec(args) {
   return (
     <div>
       <Navbar expand="md" {...args}>
+        {/* Sidebar (si aplica) */}
         <SidebarBec />
+        {/* Logo y marca */}
         <NavbarBrand>
           <Link to="/Becario/Becario" className="text-light">
             <img
@@ -584,82 +586,87 @@ function NavbarBec(args) {
             />
           </Link>
         </NavbarBrand>
+
+        {/* Toggler para dispositivos móviles */}
         <NavbarToggler onClick={toggle} />
+
+        {/* Contenido colapsable */}
         <Collapse isOpen={isOpen} navbar>
           <Nav className="ms-auto" navbar>
-            <NavbarText className="text-light">
-              {/* Mostrar el temporizador de inactividad solo si el usuario está autenticado */}
-              {isAuthenticated && (
-                <div>Cierre de sesión en: {formatTime(remainingTime)}</div>
-              )}
-            </NavbarText>
-            <>&nbsp;&nbsp;&nbsp;</>
-            <NavItem>
+            {/* Temporizador de inactividad (solo si está autenticado) */}
+            {isAuthenticated && (
+              <NavbarText className="text-light me-3">
+                Cierre de sesión en: {formatTime(remainingTime)}
+              </NavbarText>
+            )}
+
+            {/* Botón Enviar Información */}
+            <NavItem className="me-3">
               <Button
-                style={{
-                  marginTop: "5px",
-                }}
+                style={{ marginTop: "5px" }}
                 color="warning"
-                onClick={() => abrirCerrarModalInsertar()}
+                onClick={abrirCerrarModalInsertar}
               >
                 <FaIcons.FaPlus /> ENVIAR INF
               </Button>
             </NavItem>
-            <>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</>
-            <NavItem>
+
+            {/* Foto del usuario si existe */}
+            <NavItem className="me-3">
               {dataBec.foto && (
-                <div>
-                  <CardImg
-                    className="rounded-circle"
-                    alt="Card image cap"
-                    src={"data:image/png;base64," + dataBec.foto}
-                    style={{
-                      height: 50,
-                      width: 50,
-                      marginTop: "2px",
-                      border: "5px solid rgba(10, 49, 67, 1)",
-                    }}
-                    width="100%"
-                    onClick={() => abrirCerrarModalFoto()}
-                  />
-                </div>
+                <CardImg
+                  src={"data:image/png;base64," + dataBec.foto}
+                  alt="Foto del Becario"
+                  className="rounded-circle"
+                  style={{
+                    height: 50,
+                    width: 50,
+                    marginTop: "2px",
+                    border: "5px solid rgba(10, 49, 67, 1)",
+                  }}
+                  onClick={abrirCerrarModalFoto}
+                />
               )}
             </NavItem>
-            <>&nbsp;&nbsp;&nbsp;</>
-            {/* //REVISAR */}
-            <NavbarText className="text-light">
+
+            {/* Nombre del usuario */}
+            <NavbarText className="text-light me-3">
               {dataBec.nombre} {dataBec.apellido}
             </NavbarText>
-            <UncontrolledDropdown nav direction="down">
-              <DropdownToggle nav caret className="text-light">
-                MENU
-              </DropdownToggle>
-              <DropdownMenu className="drop-menu">
-                <DropdownItem onClick={() => abrirCerrarModalVerManual()}>
-                  Instrucciones
-                </DropdownItem>
-                {lista.map((item) => (
-                  <DropdownItem
-                    key={item.id_com}
-                    onClick={() => handleSelectItem(item)}
-                  >
-                    Postulacion
+
+            {/* Menú desplegable */}
+            <NavItem>
+              <UncontrolledDropdown nav inNavbar>
+                <DropdownToggle nav caret className="text-light">
+                  MENÚ
+                </DropdownToggle>
+                <DropdownMenu right>
+                  <DropdownItem onClick={abrirCerrarModalVerManual}>
+                    Instrucciones
                   </DropdownItem>
-                ))}
-                <DropdownItem href="http://www.bqef.org/" target="_blank">
-                  Sobre Nosotros...
-                </DropdownItem>
-                <DropdownItem divider />
-                <DropdownItem onClick={() => abrirCerrarModalFoto()}>
-                  Foto
-                </DropdownItem>
-                <DropdownItem onClick={() => abrirCerrarModalContra()}>
-                  Cambiar Contraseña
-                </DropdownItem>
-                <DropdownItem divider />
-                <DropdownItem onClick={logoutSub}>Salir</DropdownItem>
-              </DropdownMenu>
-            </UncontrolledDropdown>
+                  {lista.map((item) => (
+                    <DropdownItem
+                      key={item.id_com}
+                      onClick={() => handleSelectItem(item)}
+                    >
+                      Postulacion
+                    </DropdownItem>
+                  ))}
+                  <DropdownItem href="http://www.bqef.org/" target="_blank">
+                    Sobre Nosotros...
+                  </DropdownItem>
+                  <DropdownItem divider />
+                  <DropdownItem onClick={abrirCerrarModalFoto}>
+                    Foto
+                  </DropdownItem>
+                  <DropdownItem onClick={abrirCerrarModalContra}>
+                    Cambiar Contraseña
+                  </DropdownItem>
+                  <DropdownItem divider />
+                  <DropdownItem onClick={logoutSub}>Salir</DropdownItem>
+                </DropdownMenu>
+              </UncontrolledDropdown>
+            </NavItem>
           </Nav>
         </Collapse>
       </Navbar>
@@ -723,36 +730,36 @@ function NavbarBec(args) {
         </ModalHeader>
         <ModalBody>
           <div className="form-group">
-            <label>Nombre documento: </label>
+            <Label>Nombre documento: </Label>
             <br />
-            <input
+            <Input
               type="text"
               className="form-control"
               value={nombreDocumento}
               onChange={validarNombreDocumento}
             />
             <br />
-            <label>Usuario: </label>
+            <Label>Usuario: </Label>
             <br />
-            <input
+            <Input
               type="text"
               className="form-control"
               value={`${dataBec.nombre} ${dataBec.apellido}`}
               disabled
             />
             <br />
-            <label>ID Usuario: </label>
+            <Label>ID Usuario: </Label>
             <br />
-            <input
+            <Input
               type="text"
               className="form-control"
               value={dataBec.id_bec}
               disabled
             />
             <br />
-            <label>Documento: </label>
+            <Label>Documento: </Label>
             <br />
-            <input
+            <Input
               type="file"
               className="form-control"
               accept="application/*"
@@ -762,16 +769,17 @@ function NavbarBec(args) {
           </div>
         </ModalBody>
         <ModalFooter>
-          <button
-            className="btn btn-success"
+          <Button
+            color="success"
+            size="lg"
             onClick={addDocumento}
             disabled={!isEnabled || !nombreDocumento.trim()}
           >
             Cargar
-          </button>
-          <button className="btn btn-danger" onClick={abrirCerrarModalInsertar}>
+          </Button>
+          <Button color="danger" size="lg" onClick={abrirCerrarModalInsertar}>
             Cancelar
-          </button>
+          </Button>
         </ModalFooter>
       </Modal>
 

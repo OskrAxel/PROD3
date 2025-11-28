@@ -489,11 +489,11 @@ function NavbarBec(args) {
             <NavbarText className="text-light">
               {dataPer.nombre} {dataPer.apellido}
             </NavbarText>
-            <UncontrolledDropdown nav direction="down">
+            <UncontrolledDropdown nav inNavbar>
               <DropdownToggle nav caret className="text-light">
                 MENU
               </DropdownToggle>
-              <DropdownMenu className="drop-menu">
+              <DropdownMenu right>
                 <DropdownItem onClick={() => abrirCerrarModalVerManual()}>
                   Instrucciones
                 </DropdownItem>

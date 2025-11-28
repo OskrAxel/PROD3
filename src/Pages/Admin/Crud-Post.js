@@ -17,7 +17,9 @@ import {
   Spinner,
 } from "reactstrap";
 import * as FaIcons from "react-icons/fa";
-import jsPDF from "jspdf";
+import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
+import "jspdf-autotable";
 import logos from "../../components/img/base/111.png";
 import logos2 from "../../Pages/Admin/documentos/convocatoria/logo.jpeg";
 import DefaultProfileImage from "../../components/img/base/Default.png"; // <-- Importa la imagen
@@ -428,7 +430,7 @@ function ListUserPost() {
   ///GENERAR PDF INFORME
   const generatePDF = () => {
     // Crear un nuevo documento PDF en orientación horizontal (landscape)
-    const doc = new jsPDF("landscape");
+    const doc = new jsPDF({ orientation: "landscape" });
 
     // Propiedades del documento (puedes incluir título, autor, etc.)
     doc.setProperties({
@@ -527,10 +529,12 @@ function ListUserPost() {
     doc.setFont("helvetica", "normal");
 
     // Agregar la tabla al documento PDF
-    doc.autoTable(columns, userData, {
+    autoTable(doc, {
+      columns: columns,
+      body: userData,
       startY: 40,
       margin: { top: 20, bottom: 20 },
-      bodyStyles: { fontSize: 8 },
+      styles: { fontSize: 8 },
       headStyles: { fontSize: 9, fillColor: [10, 49, 67] },
     });
 
@@ -555,82 +559,89 @@ function ListUserPost() {
   };
 
   // Función auxiliar para verificar y asegurar espacio en la página
-  function ensureSpace(doc, requiredSpace) {
-    const pageHeight = doc.internal.pageSize.getHeight();
-    const currentY = doc.autoTable.previous ? doc.autoTable.previous.finalY : 0;
-    if (currentY + requiredSpace > pageHeight - 10) {
-      doc.addPage();
-      return 20;
-    }
-    const minY = 45;
-    return Math.max(currentY, minY);
-  }
+  // function ensureSpace(doc, currentY, requiredSpace) {
+  //   const pageHeight = doc.internal.pageSize.getHeight();
+  //   if (currentY + requiredSpace > pageHeight - 10) {
+  //     doc.addPage();
+  //     return 20; // o el valor inicial de Y después de agregar página
+  //   }
+  //   const minY = 45;
+  //   return Math.max(currentY, minY);
+  // }
 
   // Función para agregar preguntas y respuestas en formato texto simple
-  function addQuestionsAndAnswers(doc, startY, questions) {
-    const lineHeight = 8; // altura de cada línea
-    const maxWidth = 180; // ancho máximo en mm para ajustar el texto (ajusta si es necesario)
-    let currentY = startY;
+  // function addQuestionsAndAnswers(doc, startY, questions) {
+  //   const lineHeight = 8; // altura de cada línea
+  //   const maxWidth = 180; // ancho máximo en mm para ajustar el texto
+  //   let currentY = startY;
 
-    questions.forEach((item) => {
-      // Asegúrate de que los textos sean cadenas
-      const questionText = String(item.pregunta || "");
-      const answerText = String(item.respuesta || "");
+  //   // Función para verificar espacio
+  //   const ensureSpace = (doc, currentY, spaceNeeded) => {
+  //     const pageHeight = doc.internal.pageSize.getHeight();
+  //     const marginBottom = 20; // margen inferior
+  //     if (currentY + spaceNeeded > pageHeight - marginBottom) {
+  //       doc.addPage();
+  //       return 20; // posición inicial en la nueva página
+  //     }
+  //     return currentY;
+  //   };
 
-      // Split question y answer en varias líneas si son muy largos
-      const questionLines = doc.splitTextToSize(questionText, maxWidth);
-      const answerLines = doc.splitTextToSize(answerText, maxWidth);
+  //   questions.forEach((item) => {
+  //     const questionText = String(item.pregunta || "");
+  //     const answerText = String(item.respuesta || "");
 
-      // Calcula altura total que ocuparán esas líneas
-      const totalQuestionHeight = questionLines.length * lineHeight;
-      const totalAnswerHeight = answerLines.length * lineHeight;
+  //     const questionLines = doc.splitTextToSize(questionText, maxWidth);
+  //     const answerLines = doc.splitTextToSize(answerText, maxWidth);
 
-      // Verifica si hay espacio en la página, si no, añade página
-      if (
-        currentY + totalQuestionHeight + totalAnswerHeight + 4 >
-        doc.internal.pageSize.getHeight() - 10
-      ) {
-        doc.addPage();
-        currentY = 20;
-      }
+  //     const totalQuestionHeight = questionLines.length * lineHeight;
+  //     const totalAnswerHeight = answerLines.length * lineHeight;
 
-      // Escribir la pregunta en negrita (puedes poner en bold solo la palabra "Pregunta:" si quieres)
-      doc.setFontSize(10);
-      doc.setFont("Helvetica", "bold");
-      questionLines.forEach((line, index) => {
-        if (index === 0) {
-          // Primera línea en negrita
-          doc.text(line, 10, currentY);
-        } else {
-          // Líneas siguientes en normal o en el mismo estilo
-          doc.setFont("Helvetica", "bold");
-          doc.text(line, 10, currentY);
-        }
-        currentY += lineHeight;
-      });
+  //     // Verificar espacio antes de dibujar
+  //     currentY = ensureSpace(
+  //       currentY,
+  //       totalQuestionHeight + totalAnswerHeight + 4
+  //     );
 
-      // Escribir la respuesta en normal
-      doc.setFontSize(10);
-      doc.setFont("Helvetica", "normal");
-      answerLines.forEach((line) => {
-        doc.text(line, 10, currentY);
-        currentY += lineHeight;
-      });
+  //     // Escribir pregunta
+  //     doc.setFontSize(10);
+  //     doc.setFont("Helvetica", "bold");
+  //     questionLines.forEach((line, index) => {
+  //       doc.text(line, 10, currentY);
+  //       currentY += lineHeight;
+  //     });
 
-      // Añadir un espacio después de cada par
-      currentY += 4;
-    });
-  }
+  //     // Escribir respuesta
+  //     doc.setFontSize(10);
+  //     doc.setFont("Helvetica", "normal");
+  //     answerLines.forEach((line) => {
+  //       doc.text(line, 10, currentY);
+  //       currentY += lineHeight;
+  //     });
+
+  //     // Espacio después de cada par
+  //     currentY += 4;
+  //   });
+  // }
 
   // ==========================
   // Función para generar el PDF
   // ==========================
   const generatePDFPerfil = (usuario) => {
-    // Usa los datos del usuario directamente, por ejemplo:
-    // console.log("Generando PDF con usuario:", usuario);
-    const doc = new jsPDF("portrait");
+    const doc = new jsPDF({ orientation: "portrait" });
+    const pageWidth = doc.internal.pageSize.getWidth();
 
-    // Propiedades del documento (puedes incluir título, autor, etc.)
+    // Función para verificar espacio y agregar página si es necesario
+    const ensureSpace = (doc, currentY, spaceNeeded) => {
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const marginBottom = 20; // margen inferior
+      if (currentY + spaceNeeded > pageHeight - marginBottom) {
+        doc.addPage();
+        return 20; // posición inicial en la nueva página
+      }
+      return currentY;
+    };
+
+    // Propiedades del documento
     doc.setProperties({
       title: " Formulario de Solicitud de Beca",
       author: "BQEF",
@@ -639,11 +650,6 @@ function ListUserPost() {
       creator: "jsPDF",
     });
 
-    const pageWidth = doc.internal.pageSize.getWidth();
-
-    // ==============================
-    // 1. CABECERA: Título, fecha e imágenes
-    // ==============================
     const logoWidth = 30;
     const logoHeight = 30;
     const marginTop = 10;
@@ -652,58 +658,48 @@ function ListUserPost() {
     if (logos2) {
       doc.addImage(logos2, "JPEG", 10, marginTop + 5, logoWidth, logoHeight);
     }
-    // Puedes agregar otra imagen a la derecha si quieres
+
     const margin2Top = 35;
-    // Define las coordenadas y dimensiones
     const x = pageWidth - logoWidth - 10;
     const y = margin2Top;
-    // Opcional: margen en píxeles para el borde negro
-    const borderMargin = 2; // ajusta este valor para el grosor del borde
-    // Define el grosor del borde si quieres
-    // La línea por defecto suele ser de 0.2 mm, pero puedes ajustarla
-    doc.setLineWidth(0.5); // opcional, ajusta según tu preferencia
-
-    // Configura el color del borde a negro
+    const borderMargin = 2;
+    doc.setLineWidth(0.5);
     doc.setDrawColor(0, 0, 0);
-
-    // Dibuja solo el borde (sin relleno)
     doc.rect(
       x - borderMargin,
       y - borderMargin,
       logoWidth + 2 * borderMargin,
       logoHeight + 2 * borderMargin
     );
-
-    // Agrega la imagen encima del borde
+    // Imagen en el borde
     doc.addImage(imageUrl, "PNG", x, y, logoWidth, logoHeight);
 
-    // --- Título centrado "Fundación Cuáquera para la Educación en Bolivia" ---
-    const mainTitle = "Fundación Cuáquera para la Educación en Bolivia"; // Tu título principal
+    // Título centrado
+    const mainTitle = "Fundación Cuáquera para la Educación en Bolivia";
     const titleFontSize = 12;
     doc.setFontSize(titleFontSize);
     const titleWidth = doc.getTextWidth(mainTitle);
     const titleX = (pageWidth - titleWidth) / 2;
     const titleY = marginTop + logoHeight / 2 + 4;
 
-    // Dibujar el título principal
+    // Añadir título
     doc.text(mainTitle, titleX, titleY);
 
-    // Línea debajo del título principal
+    // Línea debajo del título
     doc.setLineWidth(0.5);
     doc.line(titleX, titleY + 1, titleX + titleWidth, titleY + 1);
 
-    // --- Añadir el título "Programa de Becas 2013" con línea subrayada debajo ---
+    // Subtítulo "Programa de Becas 2013"
     const subTitle1 = "Programa de Becas 2013";
     const subTitle1Size = 12;
     doc.setFontSize(subTitle1Size);
     const subTitle1Width = doc.getTextWidth(subTitle1);
     const subTitle1X = (pageWidth - subTitle1Width) / 2;
-    const subTitle1Y = titleY + 7; // Espacio debajo del título principal, ajusta si es necesario
+    const subTitle1Y = titleY + 7;
 
-    // Dibujar el título "Programa de Becas 2013"
+    // Añadir subtítulo
     doc.text(subTitle1, subTitle1X, subTitle1Y);
-
-    // Línea subrayada debajo del "Programa de Becas 2013"
+    // Línea subrayada
     doc.setLineWidth(0.5);
     doc.line(
       subTitle1X,
@@ -712,64 +708,111 @@ function ListUserPost() {
       subTitle1Y + 1
     );
 
-    // --- Añadir el segundo título "Formulario de Solicitud de Beca" sin subrayado ---
+    // Segundo subtítulo "Formulario de Solicitud de Beca"
     const subTitle2 = "Formulario de Solicitud de Beca";
     const subTitle2Size = 12;
     doc.setFontSize(subTitle2Size);
     const subTitle2Width = doc.getTextWidth(subTitle2);
     const subTitle2X = (pageWidth - subTitle2Width) / 2;
-    const subTitle2Y = subTitle1Y + 15; // Espacio debajo del primer subtítulo
+    const subTitle2Y = subTitle1Y + 15;
 
-    // Dibujar "Formulario de Solicitud de Beca"
+    // Añadir segundo subtítulo
     doc.text(subTitle2, subTitle2X, subTitle2Y);
 
-    // --- Posicionar la fecha en la esquina superior izquierda ---
+    // Fecha en esquina superior izquierda
     const fecha = new Date();
     const dia = fecha.getDate().toString().padStart(2, "0");
     const mes = (fecha.getMonth() + 1).toString().padStart(2, "0");
     const año = fecha.getFullYear();
     const fechaTexto = `Fecha: ${dia}/${mes}/${año}`;
 
-    // Posición en la esquina superior izquierda
     const fechaX = marginTop;
-    const fechaY = marginTop + 4; // Ajusta si quieres más espacio
-
-    // Dibujar la fecha
+    const fechaY = marginTop + 4;
     doc.setFontSize(9);
     doc.text(fechaTexto, fechaX, fechaY);
 
     // Control de posición vertical
     let currentY = subTitle2Y + 15;
 
-    // ==============================
-    // Función para agregar sección con subtítulo y tabla
-    // ==============================
+    // Función para agregar secciones con título y tabla
     const addSection = (subtitle, data) => {
-      // Reiniciar autoTable para evitar errores o posiciones incorrectas
-      doc.autoTable.previous = null;
-
-      // Añadir subtítulo centrado
+      currentY = ensureSpace(doc, currentY, 20);
+      // Si se agregó página, reiniciar currentY a posición inicial
+      if (currentY === 20) {
+        // Opcional: agregar un pequeño margen
+      }
+      // Añadir título
       doc.setFontSize(10);
       doc.setFont("Helvetica", "bold");
-      currentY = Math.max(ensureSpace(doc, 20), currentY);
+      currentY = Math.max(ensureSpace(doc, currentY, 20), currentY);
       doc.text(subtitle, 10, currentY);
       currentY += 4;
 
       // Añadir tabla
       const startY = currentY;
-      doc.autoTable({
+      autoTable(doc, {
         startY: startY,
         head: [["Descripción", "Dato", "Descripción", "Dato"]],
         body: data.map((row) => [row.campo, row.valor, row.info3, row.info4]),
         styles: { fontSize: 10 },
         headStyles: { fillColor: [10, 49, 67] },
         margin: { left: 10, right: 10 },
-        // theme: "grid",
       });
-      currentY = doc.autoTable.previous.finalY + 8;
+      currentY = doc.lastAutoTable.finalY + 4;
     };
 
-    // Datos de ejemplo - ajusta según tus datos
+    // Función para agregar preguntas y respuestas
+    function addQuestionsAndAnswers(doc, startY, questions) {
+      const lineHeight = 8;
+      const maxWidth = 180;
+      let currentY = startY;
+
+      const ensureSpaceQA = (currentY, spaceNeeded) => {
+        const pageHeight = doc.internal.pageSize.getHeight();
+        const marginBottom = 10;
+        if (currentY + spaceNeeded > pageHeight - marginBottom) {
+          doc.addPage();
+          currentY = 20; // posición inicial en nueva página
+        }
+        return currentY;
+      };
+
+      questions.forEach((item) => {
+        const questionText = String(item.pregunta || "");
+        const answerText = String(item.respuesta || "");
+
+        const questionLines = doc.splitTextToSize(questionText, maxWidth);
+        const answerLines = doc.splitTextToSize(answerText, maxWidth);
+
+        const totalQuestionHeight = questionLines.length * lineHeight;
+        const totalAnswerHeight = answerLines.length * lineHeight;
+
+        currentY = ensureSpaceQA(
+          currentY,
+          totalQuestionHeight + totalAnswerHeight + 4
+        );
+
+        // Escribir pregunta
+        doc.setFontSize(10);
+        doc.setFont("Helvetica", "bold");
+        questionLines.forEach((line) => {
+          doc.text(line, 10, currentY);
+          currentY += lineHeight;
+        });
+
+        // Escribir respuesta
+        doc.setFontSize(10);
+        doc.setFont("Helvetica", "normal");
+        answerLines.forEach((line) => {
+          doc.text(line, 10, currentY);
+          currentY += lineHeight;
+        });
+
+        currentY += 4; // espacio extra
+      });
+    }
+
+    // Datos de ejemplo
     const {
       nombre_post,
       apellido_post,
@@ -930,19 +973,22 @@ function ListUserPost() {
       { campo: "Lugar:", valor: lug_bec_post, info3: "", info4: "" },
     ];
 
-    // ==============================
-    // Agregar secciones en orden
-    // ==============================
+    // Agregar secciones
+    currentY = ensureSpace(doc, currentY, 20);
     addSection(" 1.- Datos Personales", datosPersonales);
+
+    currentY = ensureSpace(doc, currentY, 20);
     addSection(" 2.- Datos Centro de Estudios", datosCentroEstudios);
+
+    currentY = ensureSpace(doc, currentY, 20);
     addSection(" 3.- Datos Padres", datosPadres);
+
+    currentY = ensureSpace(doc, currentY, 20);
     addSection(" 4.- Obtuvo Alguna Beca Anteriormente", datosBeca);
 
-    // Puedes seguir agregando más secciones aquí
-
-    // --- Aquí agregamos las preguntas y respuestas ---
-    const startY = ensureSpace(doc, 20); // calcular donde empezar después de la última sección
-    const preguntasRespuestas = [
+    // Preguntas y respuestas
+    const startY = ensureSpace(doc, currentY, 20);
+    addQuestionsAndAnswers(doc, startY, [
       {
         pregunta:
           "5.- ¿Por qué solicita usted la Beca a la Fundación Quakera para la Educación en Bolivia? (Detallar)",
@@ -976,14 +1022,10 @@ function ListUserPost() {
         pregunta: "Lugar y fecha de postulación:",
         respuesta: lug_post + ", " + fec_post,
       },
-      // Agrega más preguntas si quieres
-    ];
+    ]);
+    currentY = doc.lastAutoTable.finalY + 8;
 
-    addQuestionsAndAnswers(doc, startY, preguntasRespuestas);
-
-    // ==============================
     // Número de páginas
-    // ==============================
     const totalPages = doc.internal.getNumberOfPages();
     for (let i = 1; i <= totalPages; i++) {
       doc.setPage(i);

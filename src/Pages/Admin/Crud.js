@@ -22,9 +22,10 @@ import { Line } from "react-chartjs-2";
 import * as FaIcons from "react-icons/fa";
 import axios from "axios";
 import "../Bec/bec.scss";
-import jsPDF from "jspdf";
-import html2canvas from "html2canvas";
+import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
 import "jspdf-autotable";
+import html2canvas from "html2canvas";
 import logos from "../../components/img/base/111.png";
 import logos2 from "../../Pages/Admin/documentos/convocatoria/logo.jpeg";
 import DefaultProfileImage from "../../components/img/base/Default.png"; // <-- Importa la imagen
@@ -236,7 +237,15 @@ function ListUser() {
   };
   const toggle = () => setModalVerNot(!modalVerNot);
   const closeBtn2 = (
-    <Button className="close" onClick={() => abrirCerrarModalVerNot()}>
+    <Button
+      className="close"
+      onClick={() => abrirCerrarModalVerNot()}
+      style={{
+        color: "white",
+        position: "absolute",
+        right: "10px",
+      }}
+    >
       &times;
     </Button>
   );
@@ -533,9 +542,9 @@ function ListUser() {
       return;
     }
 
-    const doc = new jsPDF("portrait");
+    const doc = new jsPDF({ orientation: "portrait" });
 
-    // Propiedades del documento (puedes incluir título, autor, etc.)
+    // Propiedades del documento
     doc.setProperties({
       title: "Historial Notas",
       author: "BQEF",
@@ -544,34 +553,27 @@ function ListUser() {
       creator: "jsPDF",
     });
 
-    // Agregar logo
+    // Agregar logo si existe
     if (logos) {
       doc.addImage(logos, "PNG", 10, 10, 20, 10);
     }
 
-    // Establecer la fuente en negrita
+    // Título principal
     doc.setFont("helvetica", "bold");
-
-    // Agregar título "FONDO DE EDUCACIÓN" al documento PDF
     doc.setFontSize(12);
     const title = "FONDO DE EDUCACION DE CUAQUEROS BOLIVIANOS";
     const titleWidth = doc.getTextWidth(title);
-    const x = (doc.internal.pageSize.width - titleWidth) / 2; // Calcular posición X para centrar
-    const y = 20; // Posición Y del título
-
-    // Escribir el título
+    const x = (doc.internal.pageSize.width - titleWidth) / 2;
+    const y = 20;
     doc.text(title, x, y);
+    doc.line(x, y + 1, x + titleWidth, y + 1);
 
-    // Dibujar la línea subrayando el título
-    doc.line(x, y + 1, x + titleWidth, y + 1); // Dibuja la línea
-
-    // Restablecer la fuente a normal
-    doc.setFont("helvetica", "normal");
-
-    // Agregar subtítulo "Reporte" al documento PDF
+    // Subtítulo
     const subtitle = "Historial Notas";
     const subtitleWidth = doc.getTextWidth(subtitle);
-    const subtitleX = (doc.internal.pageSize.width - subtitleWidth) / 2; // Calcular posición X para centrar
+    const subtitleX = (doc.internal.pageSize.width - subtitleWidth) / 2;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(12);
     doc.text(subtitle, subtitleX, 30);
 
     // Fecha
@@ -582,29 +584,25 @@ function ListUser() {
     doc.setFontSize(9);
     doc.text(`Fecha: ${dia}/${mes}/${año}`, 10, 25);
 
-    // Usuario
+    // Datos del usuario
     const usuario = uniqueUsers.find((u) => u.id_bec === selectedUser);
     if (!usuario) {
       alert("Usuario no encontrado");
       return;
     }
-    // Establecer la fuente en negrita
-    doc.setFont("helvetica", "bold");
-
-    // Definir el texto "Usuario: "
+    // Texto "Usuario:"
     const usuarioText = "Usuario: Administrador Sistema";
-
-    // Calcular el ancho del texto
     const usuarioWidth = doc.getTextWidth(usuarioText);
-
-    // Calcular la posición X para alinearlo a la derecha
-    const usuarioX = doc.internal.pageSize.width - usuarioWidth - 10; // 10 mm de margen desde el borde derecho
-
-    // Escribir el texto "Usuario:" en la posición calculada
+    const usuarioX = doc.internal.pageSize.width - usuarioWidth - 10;
+    doc.setFont("helvetica", "bold");
     doc.text(usuarioText, usuarioX, 35);
 
-    // Datos del usuario
-    let yPos = 40;
+    // Posición inicial para los datos
+    let currentY = 40;
+    // const margin = 10;
+    // const pageHeight = doc.internal.pageSize.height;
+    // const footerHeight = 15;
+    // const availableHeight = pageHeight - footerHeight;
 
     // Datos de notas en formato tabla
     const usuarioNotas = filteredNotas.filter((n) => n.id_bec === selectedUser);
@@ -617,7 +615,7 @@ function ListUser() {
       { header: "N. Evaluación", dataKey: "nota_eva" },
     ];
 
-    // Filtrar las notas para eliminar valores null o vacíos
+    // Filtrar y preparar filas
     const filasFiltradas = usuarioNotas.filter(
       (n) =>
         n.promedio_semestre != null &&
@@ -630,7 +628,6 @@ function ListUser() {
         n.nota_eva !== ""
     );
 
-    // Crear los datos de fila para la tabla
     const tableRows = filasFiltradas.map((nota, index) => ({
       n: index + 1,
       nombre: nota.nombre + " " + nota.apellido,
@@ -640,36 +637,39 @@ function ListUser() {
       nota_eva: nota.nota_eva,
     }));
 
-    // Agregar la tabla en la posición actual
-    // Puedes ajustar el margin y altura si quieres más espacio
-    doc.autoTable({
-      startY: yPos,
+    // Dibujar la tabla
+    await autoTable(doc, {
+      startY: currentY,
       head: [tableColumns.map((col) => col.header)],
       body: tableRows.map((row) => Object.values(row)),
-      // theme: "grid",
       styles: { fontSize: 10 },
       headStyles: { fontSize: 9, fillColor: [10, 49, 67] },
     });
 
-    // La posición después de la tabla
-    const finalY = doc.lastAutoTable.finalY + 10; // un poco de margen
+    // Obtener la posición final después de la tabla
+    if (doc.lastAutoTable && typeof doc.lastAutoTable.finalY === "number") {
+      currentY = doc.lastAutoTable.finalY + 10;
+    } else {
+      currentY += 10; // por si acaso
+    }
 
-    // Capturar gráfico y agregarlo debajo de la tabla
+    // Agregar gráfico si existe
     const chartElement = document.getElementById("chartContainer");
     if (chartElement) {
       const canvas = await html2canvas(chartElement);
       const imgData = canvas.toDataURL("image/png");
       const imgWidth = 180;
       const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      // Agregar título del gráfico
+      // Título del gráfico
       doc.setFontSize(14);
       doc.setFont("helvetica", "bold");
-      doc.text("Gráfico de Notas", 10, finalY);
-      // Agregar imagen del gráfico debajo
-      doc.addImage(imgData, "PNG", 10, finalY + 5, imgWidth, imgHeight);
+      doc.text("Gráfico de Notas", 10, currentY);
+      // Imagen del gráfico
+      doc.addImage(imgData, "PNG", 10, currentY + 5, imgWidth, imgHeight);
+      currentY += imgHeight + 10;
     }
 
-    // Número de páginas
+    // Numeración de páginas
     const totalPages = doc.getNumberOfPages();
     for (let i = 1; i <= totalPages; i++) {
       doc.setPage(i);
@@ -681,10 +681,10 @@ function ListUser() {
       );
     }
 
-    // Descargar o mostrar el PDF
-    const pdfArrayBuffer = await doc.output("arraybuffer");
-    const pdfBlob = new Blob([pdfArrayBuffer], { type: "application/pdf" });
-    const url = URL.createObjectURL(pdfBlob);
+    // Output y mostrar
+    const arrayBuffer = await doc.output("arraybuffer");
+    const blob = new Blob([arrayBuffer], { type: "application/pdf" });
+    const url = URL.createObjectURL(blob);
     window.open(url, "_blank");
   };
 
@@ -824,7 +824,7 @@ function ListUser() {
   ///GENERAR PDF INFORME
   const generatePDF = () => {
     // Crear un nuevo documento PDF en orientación horizontal (landscape)
-    const doc = new jsPDF("landscape");
+    const doc = new jsPDF({ orientation: "landscape" });
 
     // Propiedades del documento (puedes incluir título, autor, etc.)
     doc.setProperties({
@@ -923,12 +923,12 @@ function ListUser() {
 
     // Restablecer la fuente a normal
     doc.setFont("helvetica", "normal");
-
-    // Agregar la tabla al documento PDF
-    doc.autoTable(columns, userData, {
+    autoTable(doc, {
+      columns: columns,
+      body: userData,
       startY: 40,
       margin: { top: 20, bottom: 20 },
-      bodyStyles: { fontSize: 8 },
+      styles: { fontSize: 8 },
       headStyles: { fontSize: 9, fillColor: [10, 49, 67] },
     });
 
@@ -953,9 +953,9 @@ function ListUser() {
   };
   ////Generar horarios becarios
   const generateUserProfilePDF = () => {
-    const doc = new jsPDF("portrait"); // Orientación vertical para un perfil de usuario
+    const doc = new jsPDF({ orientation: "portrait" });
 
-    // Propiedades del documento (puedes incluir título, autor, etc.)
+    // Propiedades del documento
     doc.setProperties({
       title: "Reporte Horarios Becarios",
       author: "BQEF",
@@ -964,35 +964,28 @@ function ListUser() {
       creator: "jsPDF",
     });
 
-    // Agregar logo al documento PDF
-    doc.addImage(logos, "PNG", 10, 10, 20, 10);
+    // Agregar logo
+    if (logos) {
+      doc.addImage(logos, "PNG", 10, 10, 20, 10);
+    }
 
-    // Establecer la fuente en negrita
+    // Título principal
     doc.setFont("helvetica", "bold");
-
-    // Agregar título "FONDO DE EDUCACIÓN" al documento PDF
     doc.setFontSize(12);
     const title = "FONDO DE EDUCACION DE CUAQUEROS BOLIVIANOS";
     const titleWidth = doc.getTextWidth(title);
-    const x = (doc.internal.pageSize.width - titleWidth) / 2; // Calcular posición X para centrar
-    const y = 20; // Posición Y del título
-
-    // Escribir el título
+    const x = (doc.internal.pageSize.width - titleWidth) / 2;
+    const y = 20;
     doc.text(title, x, y);
+    doc.line(x, y + 1, x + titleWidth, y + 1);
 
-    // Dibujar la línea subrayando el título
-    doc.line(x, y + 1, x + titleWidth, y + 1); // Dibuja la línea
-
-    // Restablecer la fuente a normal
-    doc.setFont("helvetica", "normal");
-
-    // Agregar subtítulo "Reporte" al documento PDF
+    // Subtítulo
     const subtitle = "Reporte Horarios Becarios";
     const subtitleWidth = doc.getTextWidth(subtitle);
-    const subtitleX = (doc.internal.pageSize.width - subtitleWidth) / 2; // Calcular posición X para centrar
+    const subtitleX = (doc.internal.pageSize.width - subtitleWidth) / 2;
     doc.text(subtitle, subtitleX, 30);
 
-    // Agregar fecha al documento PDF
+    // Fecha
     const fecha = new Date();
     const dia = fecha.getDate();
     const mes = fecha.getMonth() + 1;
@@ -1000,74 +993,61 @@ function ListUser() {
     doc.setFontSize(9);
     doc.text(`Fecha: ${dia}/${mes}/${año}`, 10, 25);
 
-    // Establecer la fuente en negrita
+    // Usuario
     doc.setFont("helvetica", "bold");
-
-    // Definir el texto "Usuario: "
     const usuarioText = "Usuario: Administrador Sistema";
-
-    // Calcular el ancho del texto
     const usuarioWidth = doc.getTextWidth(usuarioText);
-
-    // Calcular la posición X para alinearlo a la derecha
-    const usuarioX = doc.internal.pageSize.width - usuarioWidth - 10; // 10 mm de margen desde el borde derecho
-
-    // Escribir el texto "Usuario:" en la posición calculada
+    const usuarioX = doc.internal.pageSize.width - usuarioWidth - 10;
     doc.text(usuarioText, usuarioX, 35);
 
-    // --- Fin del Encabezado ---
-
-    // --- Datos Personales ---
-    let currentY = 40; // Posición Y inicial para los datos personales
-    const margin = 10; // Margen izquierdo para los datos personales
+    // Datos principales
+    let currentY = 40;
+    const margin = 10;
     const pageHeight = doc.internal.pageSize.height;
-    const footerHeight = 15; // Altura estimada para el pie de página (número de página)
-    const availableHeight = pageHeight - footerHeight; // Altura disponible para contenido
+    const footerHeight = 15;
+    const availableHeight = pageHeight - footerHeight;
 
-    // --- Horario Escolar de Todos los Usuarios ---
-    // Iterar sobre cada usuario en el array 'data'
+    // Iterar sobre usuarios
     data.forEach((usuario, index) => {
-      // Calcular la altura estimada necesaria para el contenido de este usuario (título + tabla)
-      // Esto es una estimación, ya que la altura de la tabla depende del contenido.
-      // Puedes ajustar este valor si es necesario.
+      // Estimación de altura para cada usuario
       const estimatedHeightForUser =
         15 +
         (usuario.horario_semestre ? 5 : 0) +
         (usuario.horario_semestre ? 5 : 0) +
-        10; // Título + Semestre/Año + espacio + espacio para la tabla
+        10;
 
-      // Verificar si el próximo usuario no cabe en la página actual
+      // Verificar si hay espacio en la página
       if (currentY + estimatedHeightForUser > availableHeight && index > 0) {
         doc.addPage();
-        currentY = 10; // Reiniciar la posición Y en la nueva página
+        currentY = 10;
       }
 
-      // Añadir un título para cada usuario
+      // Título del usuario
       doc.setFont("helvetica", "bold");
       doc.text(
         `Horario de ${usuario.nombre} ${usuario.apellido}`,
         margin,
         currentY
       );
-      currentY += 5; // Espacio después del nombre del usuario
+      currentY += 5;
 
+      // Semestre/Año si existe
       if (usuario.horario_semestre) {
         doc.text(`Semestre/Año: ${usuario.horario_semestre}`, margin, currentY);
-        currentY += 5; // Espacio después del semestre
+        currentY += 5;
       } else {
-        currentY += 5; // Espacio para mantener consistencia incluso si no hay semestre
+        currentY += 5;
       }
 
+      // Columnas de la tabla
       const horarioColumns = [
         { header: "Día", dataKey: "dia" },
         { header: "Hora", dataKey: "hora" },
         { header: "Materia", dataKey: "materia" },
       ];
 
-      // Preparar los datos del horario para este usuario
+      // Construir array de horario para cada usuario
       const horarioUsuario = [];
-
-      // Función auxiliar para verificar si un valor de materia es válido
       const isValidMateria = (materia) => {
         return (
           materia &&
@@ -1076,7 +1056,7 @@ function ListUser() {
         );
       };
 
-      // Aquí necesitas construir el array 'horarioUsuario' a partir de los campos del usuario
+      // Agregar filas si las materias son válidas
       if (isValidMateria(usuario.mat_a1)) {
         horarioUsuario.push({
           dia: usuario.dias_a1,
@@ -1126,36 +1106,33 @@ function ListUser() {
           materia: usuario.mat_g1,
         });
       }
-      // ... repite para los demás días (dias_b1, hor_b1, mat_b1, etc.)
+      // Agrega más si es necesario...
 
+      // Si hay datos para la tabla
       if (horarioUsuario.length > 0) {
-        // Solo genera la tabla si hay datos de horario
-        doc.autoTable(horarioColumns, horarioUsuario, {
+        autoTable(doc, {
+          columns: horarioColumns, // en lugar de 'head'
+          body: horarioUsuario,
           startY: currentY,
-          margin: { left: margin, right: 10 }, // Margen izquierdo y derecho
-          bodyStyles: { fontSize: 9 },
+          margin: { left: margin, right: 10 },
+          styles: { fontSize: 9 },
           headStyles: { fontSize: 10, fillColor: [10, 49, 67] },
-          // Puedes ajustar el ancho de las columnas si es necesario
-          // Agrega esta opción para manejar saltos de página dentro de la tabla
-          didDrawPage: (data) => {
-            // Esto se ejecuta después de dibujar cada página de la tabla
-            // Puedes usarlo para agregar encabezados o pies de página si es necesario
-            // Por ahora, no necesitamos hacer nada aquí para el salto de página principal
-          },
         });
-
-        currentY = doc.autoTable.previous.finalY + 10; // Espacio después de la tabla de cada usuario
+        // Actualizar currentY usando lastAutoTable.finalY
+        if (doc.lastAutoTable && typeof doc.lastAutoTable.finalY === "number") {
+          currentY = doc.lastAutoTable.finalY + 10;
+        } else {
+          // fallback
+          currentY += 10;
+        }
       } else {
-        // Si no hay datos de horario para este usuario, simplemente deja un espacio
+        // Sin datos, dejar espacio
         currentY += 10;
       }
     });
 
-    // Después de iterar sobre todos los usuarios, 'currentY' tendrá la posición final
-    // donde puedes continuar agregando más contenido si es necesario.
-
-    // --- Número de página (similar al ejemplo) ---
-    let totalPages = doc.internal.getNumberOfPages();
+    // Agregar numeración de páginas
+    const totalPages = doc.internal.getNumberOfPages();
     for (let i = 1; i <= totalPages; i++) {
       doc.setPage(i);
       doc.setFontSize(9);
@@ -1166,10 +1143,8 @@ function ListUser() {
       );
     }
 
-    // Convertir el documento PDF a blob
+    // Mostrar el PDF en una nueva ventana
     const pdfBlob = doc.output("blob");
-
-    // Abrir el PDF en una nueva ventana
     const url = URL.createObjectURL(pdfBlob);
     window.open(url, "_blank");
   };
@@ -1178,26 +1153,25 @@ function ListUser() {
   const imageUrl = usuarioSeleccionado.foto
     ? `data:image/png;base64,${usuarioSeleccionado.foto}` // Si hay datos en usuarioSeleccionado.foto, úsalos como Base64
     : DefaultProfileImage; // Si no, usa la imagen por defecto importada
-
-  // Función auxiliar para verificar y asegurar espacio en la página
-  function ensureSpace(doc, requiredSpace) {
-    const pageHeight = doc.internal.pageSize.getHeight();
-    const currentY = doc.autoTable.previous ? doc.autoTable.previous.finalY : 0;
-    if (currentY + requiredSpace > pageHeight - 10) {
-      doc.addPage();
-      return 20;
-    }
-    const minY = 45;
-    return Math.max(currentY, minY);
-  }
-
   // ==========================
   // Función para generar el PDF
   // ==========================
   const generatePDFPerfil = (usuario) => {
     // Usa los datos del usuario directamente, por ejemplo:
     // console.log("Generando PDF con usuario:", usuario);
-    const doc = new jsPDF("portrait");
+    const doc = new jsPDF({ orientation: "portrait" });
+    const pageWidth = doc.internal.pageSize.getWidth();
+
+    // Función para verificar espacio y agregar página si es necesario
+    const ensureSpace = (doc, currentY, spaceNeeded) => {
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const marginBottom = 20; // margen inferior
+      if (currentY + spaceNeeded > pageHeight - marginBottom) {
+        doc.addPage();
+        return 20; // posición inicial en la nueva página
+      }
+      return currentY;
+    };
 
     // Propiedades del documento (puedes incluir título, autor, etc.)
     doc.setProperties({
@@ -1208,7 +1182,7 @@ function ListUser() {
       creator: "jsPDF",
     });
 
-    const pageWidth = doc.internal.pageSize.getWidth();
+    // const pageWidth = doc.internal.pageSize.getWidth();
 
     // ==============================
     // 1. CABECERA: Título, fecha e imágenes
@@ -1314,28 +1288,31 @@ function ListUser() {
     // Función para agregar sección con subtítulo y tabla
     // ==============================
     const addSection = (subtitle, data) => {
-      // Reiniciar autoTable para evitar errores o posiciones incorrectas
-      doc.autoTable.previous = null;
-
+      currentY = ensureSpace(doc, currentY, 20);
+      // Si se agregó página, reiniciar currentY a posición inicial
+      if (currentY === 20) {
+        // Opcional: agregar un pequeño margen
+      }
       // Añadir subtítulo centrado
       doc.setFontSize(10);
       doc.setFont("Helvetica", "bold");
-      currentY = Math.max(ensureSpace(doc, 20), currentY);
+      currentY = Math.max(ensureSpace(doc, currentY, 20), currentY);
       doc.text(subtitle, 10, currentY);
       currentY += 4;
 
       // Añadir tabla
       const startY = currentY;
-      doc.autoTable({
+      autoTable(doc, {
         startY: startY,
         head: [["Descripción", "Dato", "Descripción", "Dato"]],
         body: data.map((row) => [row.campo, row.valor, row.info3, row.info4]),
         styles: { fontSize: 10 },
         headStyles: { fillColor: [10, 49, 67] },
         margin: { left: 10, right: 10 },
-        // theme: "grid",
       });
-      currentY = doc.autoTable.previous.finalY + 8;
+
+      // Actualizar currentY usando la posición final de la tabla
+      currentY = doc.lastAutoTable.finalY + 4;
     };
 
     // Datos de ejemplo - ajusta según tus datos
@@ -1689,7 +1666,7 @@ function ListUser() {
     const construirHorario = (usuario) => {
       const horarios = [];
       const dias = [
-        { dia: usuario.dias_a1, hora: usuario.hor_a1, mat: usuario.mat_a1 },
+        { dia: usuario.nom_mad_bec, hora: usuario.hor_a1, mat: usuario.mat_a1 },
         { dia: usuario.dias_b1, hora: usuario.hor_b1, mat: usuario.mat_b1 },
         { dia: usuario.dias_c1, hora: usuario.hor_c1, mat: usuario.mat_c1 },
         { dia: usuario.dias_d1, hora: usuario.hor_d1, mat: usuario.mat_d1 },
@@ -1709,7 +1686,7 @@ function ListUser() {
 
     // Función para agregar una sección con título y tabla
     const agregarSeccionHorario = (usuario) => {
-      // Estimación simple de altura: ajusta si es necesario
+      // Estimación simple de altura
       const estimatedHeight =
         20 +
         (usuario.horario_semestre ? 8 : 0) +
@@ -1749,26 +1726,17 @@ function ListUser() {
       const horarioData = construirHorario(usuario);
 
       if (horarioData.length > 0) {
-        // Definir columnas
-        const columns = [
-          { header: "Día", dataKey: "dia" },
-          { header: "Hora", dataKey: "hora" },
-          { header: "Materia", dataKey: "materia" },
-        ];
-
-        // Dibujar la tabla
-        doc.autoTable(columns, horarioData, {
+        // Dibujar la tabla sin capturar el resultado
+        autoTable(doc, {
+          head: [["Día", "Hora", "Materia"]],
+          body: horarioData,
           startY: currentY,
           margin: { left: marginLeft, right: 10 },
           styles: { fontSize: 9 },
           headStyles: { fillColor: [10, 49, 67] },
-          didDrawPage: () => {
-            // Aquí puedes agregar encabezados o pies si quieres
-          },
         });
-
-        // Actualizar currentY después de la tabla
-        currentY = doc.autoTable.previous.finalY + 10;
+        // Actualizar currentY usando la posición final de la tabla
+        currentY = doc.lastAutoTable.finalY + 10;
       } else {
         // Si no hay horarios, dejar espacio
         currentY += 10;
@@ -1820,7 +1788,7 @@ function ListUser() {
     <div id="main_content">
       <div className="tra">
         <div className="tra title-form">
-          <h2 className>Listado Becarios</h2>
+          <h2>Listado Becarios</h2>
         </div>
         <div className="frm">
           <Button
@@ -1857,7 +1825,7 @@ function ListUser() {
             placeholder="Búsqueda por Nombre, Apellido o Email"
             onChange={handleChangeB}
           />
-          <Button className="btn btn-success" size="lg">
+          <Button color="success" size="lg">
             <FaIcons.FaSearch /> Buscar
           </Button>
         </div>
@@ -1943,7 +1911,7 @@ function ListUser() {
           </thead>
           <tbody>
             {sortedData.map((Usuario, index) => (
-              <tr className="text-center" key={Usuario.id}>
+              <tr className="text-center" key={index}>
                 <td>{index + 1}</td>
                 <td>{Usuario.nombre}</td>
                 <td>{Usuario.apellido}</td>

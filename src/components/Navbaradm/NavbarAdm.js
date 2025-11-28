@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
-import "../navbar.scss";
+// import "../navbar.scss";
 import Logo from "../img/base/111.png";
 import axios from "axios";
 import {
+  // Container,
   Collapse,
   Navbar,
   NavbarToggler,
@@ -54,6 +55,7 @@ function NavbarAdm(args) {
     contrasena_lit: "",
     // otras propiedades si las tienes
   });
+
   ////Datos usuario Administrador
   const peticionGetAdm = async () => {
     setLoading(true);
@@ -268,18 +270,37 @@ function NavbarAdm(args) {
     setSelectedItem(null);
   };
   const cloBtn = (
-    <Button className="close" onClick={closeBtn}>
+    <Button
+      className="close"
+      onClick={closeBtn}
+      style={{
+        color: "white",
+        position: "absolute",
+        right: "10px",
+      }}
+    >
       &times;
     </Button>
   );
   ////Modal VER MANUAL PERSONAL
   const [modalVerManual, setModalVerManual] = useState(false);
-  const abrirCerrarModalVerManual = () => {
-    setModalVerManual(!modalVerManual);
-  };
-  const toggleM = () => setModalVerManual(!modalVerManual);
-  const closeBtn4 = (
-    <Button className="close" onClick={() => abrirCerrarModalVerManual()}>
+  const toggleModal = () => setModalVerManual(!modalVerManual);
+  const cloBtnM = (
+    <Button
+      className="close"
+      onClick={toggleModal}
+      style={{
+        color: "white",
+        position: "absolute",
+        right: "10px",
+        // top: "5%",
+        // transform: "translateY(-50%)",
+        // background: "none",
+        // border: "none",
+        // fontSize: "2rem",
+      }}
+      aria-label="Close"
+    >
       &times;
     </Button>
   );
@@ -323,11 +344,14 @@ function NavbarAdm(args) {
   if (error) {
     return <Alert color="danger">{error}</Alert>;
   }
+
   return (
     <div>
       <Navbar expand="md" {...args}>
         <SidebarAdm />
-        <NavbarBrand>
+        {/* <Container> */}
+        {/* Logo a la izquierda */}
+        <NavbarBrand tag="div">
           <Link to="/Administrador/Administrador" className="text-light">
             <img
               src={Logo}
@@ -340,7 +364,9 @@ function NavbarAdm(args) {
             />
           </Link>
         </NavbarBrand>
+        {/* Toggler para dispositivos móviles */}
         <NavbarToggler onClick={toggle} />
+        {/* Contenido colapsable */}
         <Collapse isOpen={isOpen} navbar>
           <Nav className="ms-auto" navbar>
             <NavbarText className="text-light">
@@ -354,12 +380,13 @@ function NavbarAdm(args) {
             <NavbarText className="text-light">
               {dataAdm.nombre} {dataAdm.apellido}
             </NavbarText>
-            <UncontrolledDropdown nav direction="down">
+            {/* Dropdown a la derecha */}
+            <UncontrolledDropdown nav inNavbar>
               <DropdownToggle nav caret className="text-light">
                 MENU
               </DropdownToggle>
-              <DropdownMenu className="drop-menu">
-                <DropdownItem onClick={() => abrirCerrarModalVerManual()}>
+              <DropdownMenu right>
+                <DropdownItem onClick={() => toggleModal()}>
                   Instrucciones
                 </DropdownItem>
                 {lista.map((item) => (
@@ -387,6 +414,7 @@ function NavbarAdm(args) {
             </UncontrolledDropdown>
           </Nav>
         </Collapse>
+        {/* </Container> */}
       </Navbar>
 
       {/* MODAL CONTRASEÑA */}
@@ -434,8 +462,8 @@ function NavbarAdm(args) {
       </Modal>
 
       {/* Modal VER MANUAL ADMINISTRADOR*/}
-      <Modal isOpen={modalVerManual} size="xl">
-        <ModalHeader className="header_mo" toggle={toggleM} close={closeBtn4}>
+      <Modal isOpen={modalVerManual} toggle={toggleModal} size="xl">
+        <ModalHeader className="header_mo" close={cloBtnM}>
           Manual Usuario Administrador del Sistema
         </ModalHeader>
         <ModalBody>
@@ -480,6 +508,9 @@ function NavbarAdm(args) {
           >
             <FaIcons.FaDownload />
             Download
+          </Button>
+          <Button color="danger" size="lg" onClick={() => toggleModal()}>
+            Cancelar
           </Button>
         </ModalFooter>
       </Modal>
@@ -534,6 +565,9 @@ function NavbarAdm(args) {
                 <FaIcons.FaDownload />
                 Download
               </Button>
+              <Button color="danger" size="lg" onClick={() => closeBtn()}>
+                Cancelar
+              </Button>
             </ModalFooter>
           </>
         )}
@@ -542,5 +576,4 @@ function NavbarAdm(args) {
     </div>
   );
 }
-
 export default NavbarAdm;

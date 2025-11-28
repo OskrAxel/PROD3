@@ -326,7 +326,15 @@ const Administrador = () => {
   };
   const toggle = () => setModalProy(!modalProy);
   const closeBtn2 = (
-    <Button className="close" onClick={() => abrirCerrarModalProyec()}>
+    <Button
+      className="close"
+      onClick={() => abrirCerrarModalProyec()}
+      style={{
+        color: "white",
+        position: "absolute",
+        right: "10px",
+      }}
+    >
       &times;
     </Button>
   );
