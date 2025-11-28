@@ -10,7 +10,7 @@ actualizar directorio:
 git status  //ver situacion
 git add .  //añadir cambios
 git commit -m 'nombre cambio'  //cargar a github
-git push origin master
+git push origin master   ////opcion:    git push origin main
 
 1. Comprobar las conexiones remotas
 Para comprobar las conexiones remotas que tiene nuestro proyecto local abrimos una terminal y escribimos:
