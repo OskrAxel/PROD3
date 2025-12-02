@@ -423,21 +423,65 @@ function ListUserGrad() {
   /////BOTONES DE CIERRE
   const toggle = () => setModalInsertar(!modalInsertar);
   const closeBtn2 = (
-    <Button className="close" onClick={() => abrirCerrarModalInsertar()}>
+    <Button
+      className="close"
+      onClick={() => abrirCerrarModalInsertar()}
+      style={{
+        color: "white",
+        position: "absolute",
+        right: "10px",
+        // top: "5%",
+        // transform: "translateY(-50%)",
+        // background: "none",
+        // border: "none",
+        // fontSize: "2rem",
+      }}
+      aria-label="Close"
+    >
       &times;
     </Button>
   );
   ///
   const toggleE = () => setModalEditar(!modalEditar);
   const closeBtnE = (
-    <Button className="close" onClick={() => abrirCerrarModalEditar()}>
+    <Button
+      className="close"
+      onClick={() => abrirCerrarModalEditar()}
+      style={{
+        color: "white",
+        position: "absolute",
+        right: "10px",
+        // top: "5%",
+        // transform: "translateY(-50%)",
+        // background: "none",
+        // border: "none",
+        // fontSize: "2rem",
+      }}
+      aria-label="Close"
+    >
+      {" "}
       &times;
     </Button>
   );
   ///
   const toggleD = () => setModalEliminar(!modalEliminar);
   const closeBtnD = (
-    <Button className="close" onClick={() => abrirCerrarModalEliminar()}>
+    <Button
+      className="close"
+      onClick={() => abrirCerrarModalEliminar()}
+      style={{
+        color: "white",
+        position: "absolute",
+        right: "10px",
+        // top: "5%",
+        // transform: "translateY(-50%)",
+        // background: "none",
+        // border: "none",
+        // fontSize: "2rem",
+      }}
+      aria-label="Close"
+    >
+      {" "}
       &times;
     </Button>
   );
@@ -771,8 +815,8 @@ function ListUserGrad() {
           </tbody>
         </Table>
         {/* Modal añadir usuario */}
-        <Modal isOpen={modalInsertar}>
-          <ModalHeader className="header_mo" toggle={toggle} close={closeBtn2}>
+        <Modal isOpen={modalInsertar} toggle={toggle}>
+          <ModalHeader className="header_mo" close={closeBtn2}>
             Insertar Becario Graduado
           </ModalHeader>
           <ModalBody>
@@ -998,8 +1042,8 @@ function ListUserGrad() {
           </ModalFooter>
         </Modal>
         {/* Modal Editar */}
-        <Modal isOpen={modalEditar}>
-          <ModalHeader className="header_mo" toggle={toggleE} close={closeBtnE}>
+        <Modal isOpen={modalEditar} toggle={toggleE}>
+          <ModalHeader className="header_mo" close={closeBtnE}>
             Editar Usuario
           </ModalHeader>
           <ModalBody>
@@ -1184,8 +1228,8 @@ function ListUserGrad() {
           </ModalFooter>
         </Modal>
 
-        <Modal isOpen={modalEliminar}>
-          <ModalHeader className="header_mo" toggle={toggleD} close={closeBtnD}>
+        <Modal isOpen={modalEliminar} toggle={toggleD}>
+          <ModalHeader className="header_mo" close={closeBtnD}>
             Eliminar Patrocinador
           </ModalHeader>
           <ModalBody>

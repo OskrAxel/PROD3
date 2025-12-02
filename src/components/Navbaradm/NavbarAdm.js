@@ -277,7 +277,13 @@ function NavbarAdm(args) {
         color: "white",
         position: "absolute",
         right: "10px",
+        // top: "5%",
+        // transform: "translateY(-50%)",
+        // background: "none",
+        // border: "none",
+        // fontSize: "2rem",
       }}
+      aria-label="Close"
     >
       &times;
     </Button>
@@ -516,7 +522,7 @@ function NavbarAdm(args) {
       </Modal>
 
       {/* Modal VER CONVOCATORIA */}
-      <Modal isOpen={selectedItem !== null} size="xl">
+      <Modal isOpen={selectedItem !== null} toggle={closeBtn} size="xl">
         {selectedItem && (
           <>
             <ModalHeader className="header_mo" close={cloBtn}>

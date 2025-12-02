@@ -215,9 +215,28 @@ function ListUser() {
     }
   };
 
-  const abrirCerrarModalInsertar = () => {
-    setModalInsertar(!modalInsertar);
-  };
+  ///
+  const abrirCerrarModalInsertar = () => setModalInsertar(!modalInsertar);
+  const closeBtnA = (
+    <Button
+      className="close"
+      onClick={() => abrirCerrarModalInsertar()}
+      style={{
+        color: "white",
+        position: "absolute",
+        right: "10px",
+        // top: "5%",
+        // transform: "translateY(-50%)",
+        // background: "none",
+        // border: "none",
+        // fontSize: "2rem",
+      }}
+      aria-label="Close"
+    >
+      {" "}
+      &times;
+    </Button>
+  );
 
   const abrirCerrarModalEditar = () => {
     setModalEditar(!modalEditar);
@@ -235,7 +254,6 @@ function ListUser() {
   const abrirCerrarModalVerNot = () => {
     setModalVerNot(!modalVerNot);
   };
-  const toggle = () => setModalVerNot(!modalVerNot);
   const closeBtn2 = (
     <Button
       className="close"
@@ -345,7 +363,7 @@ function ListUser() {
       // console.log(res.data);
       mostrarAlertaN();
       peticionGet();
-      abrirCerrarModalInsertar();
+      // abrirCerrarModalInsertar();
     } catch (error) {
       console.log(error.response?.data || error);
       mostrarAlertaError();
@@ -1974,7 +1992,7 @@ function ListUser() {
           </tbody>
         </Table>
         {/* El Modal REPORTE */}
-        <Modal isOpen={modalOpen} size="lg">
+        <Modal isOpen={modalOpen} toggle={abrirCerrarModalVerPerfil} size="lg">
           {" "}
           {/* size="lg" para un modal más grande */}
           <ModalHeader className="header_mo">Perfil de Usuario</ModalHeader>
@@ -2306,8 +2324,10 @@ function ListUser() {
           </ModalFooter>
         </Modal>
         {/* Modal añadir usuario */}
-        <Modal isOpen={modalInsertar}>
-          <ModalHeader className="header_mo">Insertar Usuario</ModalHeader>
+        <Modal isOpen={modalInsertar} toggle={abrirCerrarModalInsertar}>
+          <ModalHeader className="header_mo" close={closeBtnA}>
+            Insertar Usuario
+          </ModalHeader>
           <ModalBody>
             <Form>
               <FormGroup>
@@ -2451,7 +2471,7 @@ function ListUser() {
           </ModalFooter>
         </Modal>
         {/* Modal Editar */}
-        <Modal isOpen={modalEditar}>
+        <Modal isOpen={modalEditar} toggle={abrirCerrarModalEditar}>
           <ModalHeader className="header_mo">Modificar Usuario</ModalHeader>
           <ModalBody>
             <Form>
@@ -2583,8 +2603,8 @@ function ListUser() {
           </ModalFooter>
         </Modal>
         {/* Modal VER REPORTE CUENTAS BECARIOS*/}
-        <Modal isOpen={modalVerNot} size="lg">
-          <ModalHeader className="header_mo" toggle={toggle} close={closeBtn2}>
+        <Modal isOpen={modalVerNot} toggle={abrirCerrarModalVerNot} size="lg">
+          <ModalHeader className="header_mo" close={closeBtn2}>
             Estado Académico Becarios
           </ModalHeader>
           <ModalBody>
