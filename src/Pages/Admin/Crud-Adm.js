@@ -13,7 +13,9 @@ import {
 } from "reactstrap";
 import { Table, Button } from "reactstrap";
 import * as FaIcons from "react-icons/fa";
-import jsPDF from "jspdf";
+import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
+import "jspdf-autotable";
 import logos from "../../components/img/base/111.png";
 import axios from "axios";
 import "../Bec/bec.scss";
@@ -329,7 +331,7 @@ function ListUserAdm() {
   ///GENERAR PDF INFORME
   const generatePDF = () => {
     // Crear un nuevo documento PDF en orientación horizontal (landscape)
-    const doc = new jsPDF("portrait");
+    const doc = new jsPDF({ orientation: "portrait" });
 
     // Propiedades del documento (puedes incluir título, autor, etc.)
     doc.setProperties({
@@ -420,7 +422,9 @@ function ListUserAdm() {
     doc.setFont("helvetica", "normal");
 
     // Agregar la tabla al documento PDF
-    doc.autoTable(columns, userData, {
+    autoTable(doc, {
+      columns: columns,
+      body: userData,
       startY: 40,
       margin: { top: 20, bottom: 20 },
       bodyStyles: { fontSize: 8 },

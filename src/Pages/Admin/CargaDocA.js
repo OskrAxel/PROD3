@@ -17,7 +17,9 @@ import {
 import * as FaIcons from "react-icons/fa";
 import axios from "axios";
 import Swal from "sweetalert2";
-import jsPDF from "jspdf";
+import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
+import "jspdf-autotable";
 import logos from "../../components/img/base/111.png";
 
 const CargaDocA = () => {
@@ -212,7 +214,15 @@ const CargaDocA = () => {
   };
   ////
   const closeBtn = (
-    <Button className="close" onClick={() => abrirCerrarModalVer()}>
+    <Button
+      className="close"
+      onClick={() => abrirCerrarModalVer()}
+      style={{
+        color: "white",
+        position: "absolute",
+        right: "10px",
+      }}
+    >
       &times;
     </Button>
   );
@@ -357,7 +367,9 @@ const CargaDocA = () => {
     ];
 
     // Agregar la tabla al documento PDF
-    doc.autoTable(columns, userData, {
+    autoTable(doc, {
+      columns: columns,
+      body: userData,
       startY: 40,
       margin: { top: 20, bottom: 20 },
       bodyStyles: { fontSize: 8 },
@@ -501,7 +513,7 @@ const CargaDocA = () => {
         </Table>
         {/* Modal agregar comunicado */}
         <Modal isOpen={modalInsertar}>
-          <ModalHeader className="header_m">Cargar documento</ModalHeader>
+          <ModalHeader className="header_mo">Cargar documento</ModalHeader>
           <ModalBody>
             <div className="form-group">
               {/* Nuevo select para "Convocatoria" o "Comunicado" */}
@@ -594,7 +606,7 @@ const CargaDocA = () => {
         </Modal>
         {/* Modal Eliminar */}
         <Modal isOpen={modalEliminar}>
-          <ModalHeader className="header_m">Eliminar comunicado</ModalHeader>
+          <ModalHeader className="header_mo">Eliminar comunicado</ModalHeader>
           <ModalBody>
             ¿Estás seguro que deseas eliminar el documento{" "}
             {usuarioSeleccionado && usuarioSeleccionado.nom_doc}?
@@ -619,7 +631,11 @@ const CargaDocA = () => {
 
         {/* Modal VER */}
         <Modal isOpen={modalVer} size="xl">
-          <ModalHeader className="header_m" close={closeBtn}>
+          <ModalHeader
+            className="header_mo"
+            toggle={abrirCerrarModalVer}
+            close={closeBtn}
+          >
             {usuarioSeleccionado && usuarioSeleccionado.nom_doc}
           </ModalHeader>
           <ModalBody>
@@ -664,6 +680,13 @@ const CargaDocA = () => {
             >
               <FaIcons.FaDownload />
               Download
+            </Button>
+            <Button
+              color="danger"
+              size="lg"
+              onClick={() => abrirCerrarModalVer()}
+            >
+              Cancelar
             </Button>
           </ModalFooter>
         </Modal>

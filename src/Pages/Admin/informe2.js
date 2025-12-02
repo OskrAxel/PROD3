@@ -13,7 +13,9 @@ import {
 } from "reactstrap";
 import { Table, Button, Label, Input, Row } from "reactstrap";
 import * as FaIcons from "react-icons/fa";
-import jsPDF from "jspdf";
+import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
+import "jspdf-autotable";
 import logos from "../../components/img/base/111.png";
 import axios from "axios";
 import "../Bec/bec.scss";
@@ -84,7 +86,15 @@ function Informe2() {
   };
   const toggleI = () => setModalVerInf(!modalVerInf);
   const closeBtn3 = (
-    <Button className="close" onClick={() => abrirCerrarModalVerInf()}>
+    <Button
+      className="close"
+      onClick={() => abrirCerrarModalVerInf()}
+      style={{
+        color: "white",
+        position: "absolute",
+        right: "10px",
+      }}
+    >
       &times;
     </Button>
   );
@@ -455,7 +465,7 @@ function Informe2() {
     ];
 
     // Agregar encabezados y datos a la tabla
-    doc.autoTable({
+    autoTable(doc, {
       head: [headers],
       body: userData,
       didParseCell: (data) => {
@@ -602,7 +612,9 @@ function Informe2() {
     doc.setFont("helvetica", "normal");
 
     // Agregar la tabla al documento PDF
-    doc.autoTable(columns, userData, {
+    autoTable(doc, {
+      columns: columns,
+      body: userData,
       startY: 40,
       margin: { top: 20, bottom: 20 },
       bodyStyles: { fontSize: 8 },

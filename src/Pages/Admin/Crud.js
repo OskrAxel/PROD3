@@ -372,8 +372,8 @@ function ListUser() {
       usu_modificacion: idAdm,
     };
 
-    console.log("id_bec:", usuarioSeleccionado.id_bec);
-    console.log("Datos a enviar:", dataToSend);
+    // console.log("id_bec:", usuarioSeleccionado.id_bec);
+    // console.log("Datos a enviar:", dataToSend);
 
     try {
       const response = await axios.put(
@@ -1182,8 +1182,6 @@ function ListUser() {
       creator: "jsPDF",
     });
 
-    // const pageWidth = doc.internal.pageSize.getWidth();
-
     // ==============================
     // 1. CABECERA: Título, fecha e imágenes
     // ==============================
@@ -1314,7 +1312,6 @@ function ListUser() {
       // Actualizar currentY usando la posición final de la tabla
       currentY = doc.lastAutoTable.finalY + 4;
     };
-
     // Datos de ejemplo - ajusta según tus datos
     const {
       nombre,
@@ -1385,7 +1382,6 @@ function ListUser() {
       dsd_cong_bec,
       part_igle_bec,
     } = usuario;
-
     const datosPersonales = [
       {
         campo: "Apellido(s):",
@@ -1632,6 +1628,7 @@ function ListUser() {
         info4: "",
       },
     ];
+
     // ==============================
     // Agregar secciones en orden
     // ==============================
@@ -1644,54 +1641,77 @@ function ListUser() {
     addSection(" IV. DATOS DE LA FAMILIA", datosFamilia);
     addSection(" V. DATOS DE SU CONGREGACION", datosCongre);
 
-    // Puedes seguir agregando más secciones aquí
-
-    const pageHeight = doc.internal.pageSize.getHeight();
     // ==============================
     // Posición inicial para contenido
     // ==============================
     const marginLeft = 10;
-    const availableHeight = pageHeight - 20; // margen inferior para pie de página
+    const availableHeight = doc.internal.pageSize.getHeight() - 20; // margen inferior para pie de página
 
-    // Función auxiliar para validar materias
-    const isValidMateria = (materia) => {
-      return (
-        materia &&
-        typeof materia === "string" &&
-        materia.toLowerCase() !== "null"
-      );
+    // Función auxiliar para concatenar horas (como en el modal original)
+    const getHoras = (hor1, hor2, hor3) => {
+      const horas = [hor1, hor2, hor3].filter((h) => h && h !== "null");
+      return horas.join(" - ");
     };
 
-    // Función para construir la lista de horarios
+    // Función para construir la lista de horarios (corregida para usar campos correctos del modal)
     const construirHorario = (usuario) => {
       const horarios = [];
-      const dias = [
-        { dia: usuario.nom_mad_bec, hora: usuario.hor_a1, mat: usuario.mat_a1 },
-        { dia: usuario.dias_b1, hora: usuario.hor_b1, mat: usuario.mat_b1 },
-        { dia: usuario.dias_c1, hora: usuario.hor_c1, mat: usuario.mat_c1 },
-        { dia: usuario.dias_d1, hora: usuario.hor_d1, mat: usuario.mat_d1 },
-        { dia: usuario.dias_e1, hora: usuario.hor_e1, mat: usuario.mat_e1 },
-        { dia: usuario.dias_f1, hora: usuario.hor_f1, mat: usuario.mat_f1 },
-        { dia: usuario.dias_g1, hora: usuario.hor_g1, mat: usuario.mat_g1 },
-        // Añade más si tienes más días
+      // Usar los campos correctos: dias_a1, mat_a1, etc., y concatenar horas
+      const materias = [
+        {
+          materia: usuario.mat_a1,
+          dia: usuario.dias_a1,
+          horas: getHoras(usuario.hor_a1, usuario.hor_a2, usuario.hor_a3),
+        },
+        {
+          materia: usuario.mat_b1,
+          dia: usuario.dias_b1,
+          horas: getHoras(usuario.hor_b1, usuario.hor_b2, usuario.hor_b3),
+        },
+        {
+          materia: usuario.mat_c1,
+          dia: usuario.dias_c1,
+          horas: getHoras(usuario.hor_c1, usuario.hor_c2, usuario.hor_c3),
+        },
+        {
+          materia: usuario.mat_d1,
+          dia: usuario.dias_d1,
+          horas: getHoras(usuario.hor_d1, usuario.hor_d2, usuario.hor_d3),
+        },
+        {
+          materia: usuario.mat_e1,
+          dia: usuario.dias_e1,
+          horas: getHoras(usuario.hor_e1, usuario.hor_e2, usuario.hor_e3),
+        },
+        {
+          materia: usuario.mat_f1,
+          dia: usuario.dias_f1,
+          horas: getHoras(usuario.hor_f1, usuario.hor_f2, usuario.hor_f3),
+        },
+        {
+          materia: usuario.mat_g1,
+          dia: usuario.dias_g1,
+          horas: getHoras(usuario.hor_g1, usuario.hor_g2, usuario.hor_g3),
+        },
       ];
 
-      dias.forEach(({ dia, hora, mat }) => {
-        if (isValidMateria(mat)) {
-          horarios.push({ dia, hora, materia: mat });
+      // Filtrar solo las materias válidas (no null o "null")
+      materias.forEach(({ materia, dia, horas }) => {
+        if (materia && materia !== "null") {
+          horarios.push({ materia, dia, horas });
         }
       });
       return horarios;
     };
 
-    // Función para agregar una sección con título y tabla
+    // Función para agregar una sección con título y tabla (adaptada para tabla más grande y correcta)
     const agregarSeccionHorario = (usuario) => {
-      // Estimación simple de altura
+      // Estimación de altura aumentada para tabla más grande
       const estimatedHeight =
         20 +
         (usuario.horario_semestre ? 8 : 0) +
         (construirHorario(usuario).length > 0
-          ? 10 + construirHorario(usuario).length * 8
+          ? 15 + construirHorario(usuario).length * 10 // Aumentado para filas más altas
           : 0);
 
       // Ver si hay espacio en la página actual, si no, agregar página
@@ -1726,14 +1746,20 @@ function ListUser() {
       const horarioData = construirHorario(usuario);
 
       if (horarioData.length > 0) {
-        // Dibujar la tabla sin capturar el resultado
+        // Dibujar la tabla con columnas como en el modal: Materia, Día, Hora
+        // Aumentar el tamaño de la tabla ajustando estilos (fontSize mayor, cellPadding mayor)
         autoTable(doc, {
-          head: [["Día", "Hora", "Materia"]],
-          body: horarioData,
+          head: [["Materia", "Día", "Hora"]],
+          body: horarioData.map((item) => [item.materia, item.dia, item.horas]),
           startY: currentY,
           margin: { left: marginLeft, right: 10 },
-          styles: { fontSize: 9 },
+          styles: { fontSize: 10, cellPadding: 5 }, // Aumentado para tabla más grande
           headStyles: { fillColor: [10, 49, 67] },
+          columnStyles: {
+            0: { cellWidth: 60 }, // Ancho fijo para Materia
+            1: { cellWidth: 40 }, // Ancho fijo para Día
+            2: { cellWidth: "auto" }, // Hora ajusta automáticamente
+          },
         });
         // Actualizar currentY usando la posición final de la tabla
         currentY = doc.lastAutoTable.finalY + 10;
@@ -1747,6 +1773,7 @@ function ListUser() {
     // Aquí llamamos a la función para cada usuario
     // ==============================
     agregarSeccionHorario(usuario);
+
     // ==============================
     // Número de páginas
     // ==============================
@@ -1766,6 +1793,7 @@ function ListUser() {
     const url = URL.createObjectURL(pdfBlob);
     window.open(url, "_blank");
   };
+
   /////
   const handleVerClick = (usuario) => {
     // console.log("Usuario para generar PDF:", usuario);
