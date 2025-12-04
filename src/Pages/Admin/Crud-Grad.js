@@ -420,71 +420,7 @@ function ListUserGrad() {
     }
     return 0;
   });
-  /////BOTONES DE CIERRE
-  const toggle = () => setModalInsertar(!modalInsertar);
-  const closeBtn2 = (
-    <Button
-      className="close"
-      onClick={() => abrirCerrarModalInsertar()}
-      style={{
-        color: "white",
-        position: "absolute",
-        right: "10px",
-        // top: "5%",
-        // transform: "translateY(-50%)",
-        // background: "none",
-        // border: "none",
-        // fontSize: "2rem",
-      }}
-      aria-label="Close"
-    >
-      &times;
-    </Button>
-  );
-  ///
-  const toggleE = () => setModalEditar(!modalEditar);
-  const closeBtnE = (
-    <Button
-      className="close"
-      onClick={() => abrirCerrarModalEditar()}
-      style={{
-        color: "white",
-        position: "absolute",
-        right: "10px",
-        // top: "5%",
-        // transform: "translateY(-50%)",
-        // background: "none",
-        // border: "none",
-        // fontSize: "2rem",
-      }}
-      aria-label="Close"
-    >
-      {" "}
-      &times;
-    </Button>
-  );
-  ///
-  const toggleD = () => setModalEliminar(!modalEliminar);
-  const closeBtnD = (
-    <Button
-      className="close"
-      onClick={() => abrirCerrarModalEliminar()}
-      style={{
-        color: "white",
-        position: "absolute",
-        right: "10px",
-        // top: "5%",
-        // transform: "translateY(-50%)",
-        // background: "none",
-        // border: "none",
-        // fontSize: "2rem",
-      }}
-      aria-label="Close"
-    >
-      {" "}
-      &times;
-    </Button>
-  );
+
   ///GENERAR PDF INFORME
   const generatePDF = () => {
     // Crear un nuevo documento PDF en orientación horizontal (landscape)
@@ -638,7 +574,7 @@ function ListUserGrad() {
     <div id="main_content">
       <div className="tra">
         <div className="tra title-form">
-          <h2 className>Listado Becarios Graduados</h2>
+          <h2>Listado Becarios Graduados</h2>
         </div>
         <div className="frm">
           <Button
@@ -656,7 +592,7 @@ function ListUserGrad() {
         <div className="frm containerInput">
           <Input
             className="form-control inputBuscar"
-            size="lg"
+            bsSize="lg"
             value={busqueda}
             placeholder="Búsqueda por Email, tipo carrera, etc..."
             onChange={handleChangeB}
@@ -815,8 +751,8 @@ function ListUserGrad() {
           </tbody>
         </Table>
         {/* Modal añadir usuario */}
-        <Modal isOpen={modalInsertar} toggle={toggle}>
-          <ModalHeader className="header_mo" close={closeBtn2}>
+        <Modal isOpen={modalInsertar} toggle={abrirCerrarModalInsertar}>
+          <ModalHeader className="header_mo">
             Insertar Becario Graduado
           </ModalHeader>
           <ModalBody>
@@ -1042,10 +978,8 @@ function ListUserGrad() {
           </ModalFooter>
         </Modal>
         {/* Modal Editar */}
-        <Modal isOpen={modalEditar} toggle={toggleE}>
-          <ModalHeader className="header_mo" close={closeBtnE}>
-            Editar Usuario
-          </ModalHeader>
+        <Modal isOpen={modalEditar} toggle={abrirCerrarModalEditar}>
+          <ModalHeader className="header_mo">Editar Usuario</ModalHeader>
           <ModalBody>
             <Form>
               <FormGroup>
@@ -1228,10 +1162,8 @@ function ListUserGrad() {
           </ModalFooter>
         </Modal>
 
-        <Modal isOpen={modalEliminar} toggle={toggleD}>
-          <ModalHeader className="header_mo" close={closeBtnD}>
-            Eliminar Patrocinador
-          </ModalHeader>
+        <Modal isOpen={modalEliminar} toggle={abrirCerrarModalEliminar}>
+          <ModalHeader className="header_mo">Eliminar Patrocinador</ModalHeader>
           <ModalBody>
             ¿Estás seguro que deseas eliminar el Graduado{" "}
             {usuarioSeleccionado && usuarioSeleccionado.nombre}{" "}

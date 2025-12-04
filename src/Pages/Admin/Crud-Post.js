@@ -1068,7 +1068,7 @@ function ListUserPost() {
     <div id="main_content">
       <div className="tra">
         <div className="tra title-form">
-          <h2 className>Listado Postulantes</h2>
+          <h2>Listado Postulantes</h2>
         </div>
         <div className="frm">
           <Button
@@ -1086,7 +1086,7 @@ function ListUserPost() {
         <div className="frm containerInput">
           <Input
             className="form-control inputBuscar"
-            size="lg"
+            bsSize="lg"
             value={busqueda}
             placeholder="Búsqueda por Nombre, Apellido o Email"
             onChange={handleChangeB}
@@ -1211,7 +1211,7 @@ function ListUserPost() {
           </tbody>
         </Table>
         {/* El Modal REPORTE */}
-        <Modal isOpen={modalOpen} size="lg">
+        <Modal isOpen={modalOpen} toggle={abrirCerrarModalVerPerfil} size="lg">
           {" "}
           {/* size="lg" para un modal más grande */}
           <ModalHeader className="header_mo">Perfil de Usuario</ModalHeader>
@@ -1291,7 +1291,7 @@ function ListUserPost() {
           </ModalFooter>
         </Modal>
         {/* Modal añadir postulante */}
-        <Modal isOpen={modalInsertar}>
+        <Modal isOpen={modalInsertar} toggle={abrirCerrarModalInsertar}>
           <ModalHeader className="header_mo">Insertar Postulante</ModalHeader>
           <ModalBody>
             <Form>
@@ -1502,7 +1502,7 @@ function ListUserPost() {
           </ModalFooter>
         </Modal>
         {/* Modal Editar */}
-        <Modal isOpen={modalEditar}>
+        <Modal isOpen={modalEditar} toggle={abrirCerrarModalEditar}>
           <ModalHeader className="header_mo">Editar Usuario</ModalHeader>
           <ModalBody>
             <Form>
@@ -1731,7 +1731,7 @@ function ListUserPost() {
           </ModalFooter>
         </Modal>
         {/* Modal Eliminar */}
-        <Modal isOpen={modalEliminar}>
+        <Modal isOpen={modalEliminar} toggle={abrirCerrarModalEliminar}>
           <ModalHeader className="header_mo">Eliminar Postulante</ModalHeader>
           <ModalBody>
             ¿Estás seguro que deseas eliminar el Postulante{" "}

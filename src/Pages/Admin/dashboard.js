@@ -324,20 +324,6 @@ const Administrador = () => {
     // Aquí va el código para abrir el modalProy
     setModalProy(!modalProy);
   };
-  const toggle = () => setModalProy(!modalProy);
-  const closeBtn2 = (
-    <Button
-      className="close"
-      onClick={() => abrirCerrarModalProyec()}
-      style={{
-        color: "white",
-        position: "absolute",
-        right: "10px",
-      }}
-    >
-      &times;
-    </Button>
-  );
 
   return (
     <div id="main_content">
@@ -609,38 +595,32 @@ const Administrador = () => {
       </Alert>
 
       {/* Modal proyección*/}
-      <Modal isOpen={modalProy} size="">
-        <ModalHeader className="header_mo" toggle={toggle} close={closeBtn2}>
+      <Modal isOpen={modalProy} toggle={abrirCerrarModalProyec}>
+        <ModalHeader className="header_mo">
           Proyección poblacional de becarios
         </ModalHeader>
         <ModalBody>
           <Card body>
-            <CardText
-              className="text-center"
-              style={{ color: "rgb(33 33 185)" }}
-            >
-              {/* Gráfico de tasas de crecimiento */}
-              <div id="chartContainer" style={{ width: "100%", height: "" }}>
-                <Line data={graficoTasas} options={opcionesTasas} />
+            {/* Gráfico de tasas de crecimiento */}
+            <div id="chartContainer" style={{ width: "100%", height: "" }}>
+              <Line data={graficoTasas} options={opcionesTasas} />
+            </div>
+            {/* Mostrar tasa promedio y predicción */}
+            {tasaPromedio !== null && (
+              <div style={{ marginTop: "10px" }}>
+                Tasa de crecimiento promedio: {(tasaPromedio * 100).toFixed(2)}%
               </div>
-              {/* Mostrar tasa promedio y predicción */}
-              {tasaPromedio !== null && (
-                <h5>
-                  Tasa de crecimiento promedio:{" "}
-                  {(tasaPromedio * 100).toFixed(2)}%
-                </h5>
-              )}
-              {/* Gráfico de valores con predicción */}
-              <div id="chartContainer" style={{ width: "100%", height: "" }}>
-                <Line data={graficoValores} options={opcionesValores} />
+            )}
+            {/* Gráfico de valores con predicción */}
+            <div id="chartContainer" style={{ width: "100%", height: "" }}>
+              <Line data={graficoValores} options={opcionesValores} />
+            </div>
+            {/* Mostrar predicción */}
+            {prediccion !== null && (
+              <div style={{ marginTop: "10px" }}>
+                Predicción para el siguiente año: {prediccion.toFixed(0)}
               </div>
-              {/* Mostrar tasa promedio y predicción */}
-              {prediccion !== null && (
-                <h5>
-                  Predicción para el siguiente año: {prediccion.toFixed(0)}
-                </h5>
-              )}
-            </CardText>
+            )}
           </Card>
         </ModalBody>
         <ModalFooter>

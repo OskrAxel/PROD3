@@ -1866,7 +1866,7 @@ function ListUser() {
         <div className="frm containerInput">
           <Input
             className="form-control inputBuscar"
-            size="lg"
+            bsSize="lg" // cambia size por bsSize
             value={busqueda}
             placeholder="Búsqueda por Nombre, Apellido o Email"
             onChange={handleChangeB}
@@ -2579,7 +2579,7 @@ function ListUser() {
           </ModalFooter>
         </Modal>
 
-        <Modal isOpen={modalEliminar}>
+        <Modal isOpen={modalEliminar} toggle={abrirCerrarModalEliminar}>
           <ModalHeader className="header_mo">Eliminar Becario</ModalHeader>
           <ModalBody>
             ¿Estás seguro que deseas eliminar el Usuario{" "}

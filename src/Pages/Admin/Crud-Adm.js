@@ -467,7 +467,7 @@ function ListUserAdm() {
     <div id="main_content">
       <div className="tra">
         <div className="tra title-form">
-          <h2 className>Listado Administrativos</h2>
+          <h2>Listado Administrativos</h2>
         </div>
         <div className="frm">
           <Button
@@ -485,7 +485,7 @@ function ListUserAdm() {
         <div className="frm containerInput">
           <Input
             className="form-control inputBuscar"
-            size="lg"
+            bsSize="lg"
             value={busqueda}
             placeholder="Búsqueda por Nombre, Apellido o Email"
             onChange={handleChangeB}
@@ -575,7 +575,7 @@ function ListUserAdm() {
           </thead>
           <tbody>
             {sortedData.map((Usuario, index) => (
-              <tr className="text-center" key={Usuario.id}>
+              <tr className="text-center" key={Usuario.id || index}>
                 <td>{index + 1}</td>
                 <td>{Usuario.nombre}</td>
                 <td>{Usuario.apellido}</td>
@@ -603,7 +603,7 @@ function ListUserAdm() {
           </tbody>
         </Table>
         {/* Modal añadir usuario */}
-        <Modal isOpen={modalInsertar}>
+        <Modal isOpen={modalInsertar} toggle={abrirCerrarModalInsertar}>
           <ModalHeader className="header_mo">Insertar Usuario</ModalHeader>
           <ModalBody>
             <Form>
@@ -722,7 +722,7 @@ function ListUserAdm() {
           </ModalFooter>
         </Modal>
         {/* Modal Editar */}
-        <Modal isOpen={modalEditar}>
+        <Modal isOpen={modalEditar} toggle={abrirCerrarModalEditar}>
           <ModalHeader className="header_mo">Editar Usuario</ModalHeader>
           <ModalBody>
             <Form>
@@ -826,7 +826,7 @@ function ListUserAdm() {
             </Button>
           </ModalFooter>
         </Modal>
-        <Modal isOpen={modalEliminar}>
+        <Modal isOpen={modalEliminar} toggle={abrirCerrarModalEliminar}>
           <ModalHeader className="header_mo">
             Eliminar Personal Administrativo
           </ModalHeader>

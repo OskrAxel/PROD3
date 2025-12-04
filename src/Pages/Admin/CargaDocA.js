@@ -212,20 +212,6 @@ const CargaDocA = () => {
     link.setAttribute("download", usuarioSeleccionado.nom_doc);
     link.click();
   };
-  ////
-  const closeBtn = (
-    <Button
-      className="close"
-      onClick={() => abrirCerrarModalVer()}
-      style={{
-        color: "white",
-        position: "absolute",
-        right: "10px",
-      }}
-    >
-      &times;
-    </Button>
-  );
   useEffect(() => {
     getComunicado();
     peticionGetAdm();
@@ -412,7 +398,7 @@ const CargaDocA = () => {
     <div id="main_content">
       <div className="tra">
         <div className="tra title-form">
-          <h2 className>Gestión Documentos</h2>
+          <h2>Gestión Documentos</h2>
         </div>
         <div className="frm">
           <Button
@@ -430,7 +416,7 @@ const CargaDocA = () => {
         <div className="frm containerInput">
           <Input
             className="form-control inputBuscar"
-            size="lg"
+            bsSize="lg"
             value={busqueda}
             placeholder="Búsqueda por Nombre o ID Usuario"
             onChange={handleChangeB}
@@ -512,7 +498,7 @@ const CargaDocA = () => {
           </tbody>
         </Table>
         {/* Modal agregar comunicado */}
-        <Modal isOpen={modalInsertar}>
+        <Modal isOpen={modalInsertar} toggle={abrirCerrarModalInsertar}>
           <ModalHeader className="header_mo">Cargar documento</ModalHeader>
           <ModalBody>
             <div className="form-group">
@@ -605,7 +591,7 @@ const CargaDocA = () => {
           </ModalFooter>
         </Modal>
         {/* Modal Eliminar */}
-        <Modal isOpen={modalEliminar}>
+        <Modal isOpen={modalEliminar} toggle={abrirCerrarModalEliminar}>
           <ModalHeader className="header_mo">Eliminar comunicado</ModalHeader>
           <ModalBody>
             ¿Estás seguro que deseas eliminar el documento{" "}
@@ -630,12 +616,8 @@ const CargaDocA = () => {
         </Modal>
 
         {/* Modal VER */}
-        <Modal isOpen={modalVer} size="xl">
-          <ModalHeader
-            className="header_mo"
-            toggle={abrirCerrarModalVer}
-            close={closeBtn}
-          >
+        <Modal isOpen={modalVer} toggle={abrirCerrarModalVer} size="xl">
+          <ModalHeader className="header_mo">
             {usuarioSeleccionado && usuarioSeleccionado.nom_doc}
           </ModalHeader>
           <ModalBody>

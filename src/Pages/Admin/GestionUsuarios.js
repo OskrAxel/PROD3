@@ -361,7 +361,7 @@ const GestionUsuarios = () => {
     <div id="main_content">
       <div className="tra">
         <div className="tra title-form">
-          <h2 className>Gestión Cuentas Becarios</h2>
+          <h2>Gestión Cuentas Becarios</h2>
         </div>
         <div className="frm">
           <Button color="primary" size="lg" onClick={generatePDF}>
@@ -372,7 +372,7 @@ const GestionUsuarios = () => {
         <div className="frm containerInput">
           <Input
             className="form-control inputBuscar"
-            size="lg"
+            bsSize="lg"
             value={busqueda}
             placeholder="Búsqueda por Nombre, Apellido o Email"
             onChange={handleChangeB}
@@ -483,9 +483,7 @@ const GestionUsuarios = () => {
 
         {/* Modal de confirmación */}
         <Modal isOpen={modal} toggle={handleCloseModal}>
-          <ModalHeader className="header_mo" toggle={handleCloseModal}>
-            Confirmación
-          </ModalHeader>
+          <ModalHeader className="header_mo">Confirmación</ModalHeader>
           <ModalBody>
             {usuarioSeleccionado && (
               <p>

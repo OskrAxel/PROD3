@@ -84,20 +84,7 @@ function Informe2() {
   const abrirCerrarModalVerInf = () => {
     setModalVerInf(!modalVerInf);
   };
-  const toggleI = () => setModalVerInf(!modalVerInf);
-  const closeBtn3 = (
-    <Button
-      className="close"
-      onClick={() => abrirCerrarModalVerInf()}
-      style={{
-        color: "white",
-        position: "absolute",
-        right: "10px",
-      }}
-    >
-      &times;
-    </Button>
-  );
+
   const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
   ////Datos usuario Administrador
   const [dataAdm, setDataAdm] = useState({});
@@ -218,11 +205,6 @@ function Informe2() {
     link.setAttribute("download", usuarioSeleccionado.nom_doc);
     link.click();
   };
-  const closeBtn = (
-    <Button className="close" onClick={() => abrirCerrarModalVer()}>
-      &times;
-    </Button>
-  );
 
   useEffect(() => {
     peticionGet();
@@ -657,7 +639,7 @@ function Informe2() {
     <div id="main_content">
       <div className="tra">
         <div className="tra title-form">
-          <h2 className>Listado Informes</h2>
+          <h2>Listado Informes</h2>
         </div>
         <div className="frm">
           <Button
@@ -687,7 +669,7 @@ function Informe2() {
         <div className="frm containerInput">
           <Input
             className="form-control inputBuscar"
-            size="lg"
+            bsSize="lg"
             value={busqueda}
             placeholder="Búsqueda por Nombre documento o Nombre usuario"
             onChange={handleChangeB}
@@ -769,7 +751,7 @@ function Informe2() {
           </thead>
           <tbody>
             {filteredAndSortedData.map((item, index) => (
-              <tr key={item.id}>
+              <tr key={item.id || index}>
                 <td>{index + 1}</td>
                 <td>{item.nom_usu}</td>
                 <td>{item.nom_doc}</td>
@@ -795,7 +777,7 @@ function Informe2() {
           </tbody>
         </Table>
         {/* Modal añadir informe */}
-        <Modal isOpen={modalInsertar}>
+        <Modal isOpen={modalInsertar} toggle={abrirCerrarModalInsertar}>
           <ModalHeader className="header_mo">Cargar documento</ModalHeader>
           <ModalBody>
             <Form>
@@ -876,8 +858,8 @@ function Informe2() {
             </Button>
           </ModalFooter>
         </Modal>
-
-        <Modal isOpen={modalEliminar}>
+        {/* Modal eliminar informe */}
+        <Modal isOpen={modalEliminar} toggle={abrirCerrarModalEliminar}>
           <ModalHeader className="header_mo">
             Eliminar informe becario
           </ModalHeader>
@@ -904,8 +886,13 @@ function Informe2() {
         </Modal>
 
         {/* Modal VER */}
-        <Modal isOpen={modalVer} size="lg" className="modal-responsive">
-          <ModalHeader close={closeBtn} className="header_mo">
+        <Modal
+          isOpen={modalVer}
+          toggle={abrirCerrarModalVer}
+          size="lg"
+          className="modal-responsive"
+        >
+          <ModalHeader className="header_mo">
             {usuarioSeleccionado && usuarioSeleccionado.nom_doc}
           </ModalHeader>
           <ModalBody className="p-0">
@@ -953,8 +940,8 @@ function Informe2() {
           </ModalFooter>
         </Modal>
         {/* Modal VER REPORTE INFORMES*/}
-        <Modal isOpen={modalVerInf} size="xl">
-          <ModalHeader className="header_mo" toggle={toggleI} close={closeBtn3}>
+        <Modal isOpen={modalVerInf} toggle={abrirCerrarModalVerInf} size="xl">
+          <ModalHeader className="header_mo">
             Estado Informes Entregados
           </ModalHeader>
           <div className="frm">

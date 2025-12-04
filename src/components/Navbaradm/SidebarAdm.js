@@ -82,9 +82,10 @@ const SidebarAdm = () => {
         <OffcanvasBody>
           {menuItem.map((item, index) => (
             <NavLink
-              exact
-              className="link text-light py-3 w-100  px-2"
-              activeClassName="active"
+              end
+              className={({ isActive }) =>
+                `link text-light py-3 w-100 px-2 ${isActive ? "active" : ""}`
+              }
               to={item.path}
               key={index}
             >
