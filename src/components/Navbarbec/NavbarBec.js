@@ -7,7 +7,6 @@ import {
   Collapse,
   Navbar,
   NavbarToggler,
-  NavbarBrand,
   Nav,
   NavItem,
   NavbarText,
@@ -466,41 +465,6 @@ function NavbarBec(args) {
   const closeBtn = () => {
     setSelectedItem(null);
   };
-  const cloBtn = (
-    <Button className="close" onClick={closeBtn}>
-      &times;
-    </Button>
-  );
-  // Función para cerrar el modal
-  const cloBtn2 = (
-    <Button className="close" onClick={() => abrirModalDesdeAlert()}>
-      &times;
-    </Button>
-  );
-  // Función para cerrar el modal fecha
-  const cloBtn3 = (
-    <Button className="close" onClick={() => abrirCerrarModalFecha()}>
-      &times;
-    </Button>
-  );
-  // Función para cerrar el modal Foto
-  const cloBtn4 = (
-    <Button className="close" onClick={() => abrirCerrarModalFoto()}>
-      &times;
-    </Button>
-  );
-  // Función para cerrar el modal Contraseña
-  const cloBtn5 = (
-    <Button className="close" onClick={() => abrirCerrarModalContra()}>
-      &times;
-    </Button>
-  );
-  // Función para cerrar el modal Documento
-  const cloBtn6 = (
-    <Button className="close" onClick={() => abrirCerrarModalInsertar()}>
-      &times;
-    </Button>
-  );
   /////
   const [alertVisible, setAlertVisible] = useState(true);
   const onDismiss = () => setAlertVisible(false);
@@ -521,12 +485,6 @@ function NavbarBec(args) {
   const abrirCerrarModalVerManual = () => {
     setModalVerManual(!modalVerManual);
   };
-  const toggleM = () => setModalVerManual(!modalVerManual);
-  const closeBtn4 = (
-    <Button className="close" onClick={() => abrirCerrarModalVerManual()}>
-      &times;
-    </Button>
-  );
   ///pdf ver manual
   const handleDownloadPdf = () => {
     const link = document.createElement("a");
@@ -572,9 +530,10 @@ function NavbarBec(args) {
       <Navbar expand="md" {...args}>
         {/* Sidebar (si aplica) */}
         <SidebarBec />
+
         {/* Logo y marca */}
-        <NavbarBrand>
-          <Link to="/Becario/Becario" className="text-light">
+        <Nav>
+          <Link to="/Becario/Becario" className="navbar-brand text-light">
             <img
               src={Logo}
               alt="logo"
@@ -585,8 +544,7 @@ function NavbarBec(args) {
               }}
             />
           </Link>
-        </NavbarBrand>
-
+        </Nav>
         {/* Toggler para dispositivos móviles */}
         <NavbarToggler onClick={toggle} />
 
@@ -623,6 +581,7 @@ function NavbarBec(args) {
                     width: 50,
                     marginTop: "2px",
                     border: "5px solid rgba(10, 49, 67, 1)",
+                    cursor: "pointer", // Añadido para indicar que es clickeable
                   }}
                   onClick={abrirCerrarModalFoto}
                 />
@@ -635,60 +594,59 @@ function NavbarBec(args) {
             </NavbarText>
 
             {/* Menú desplegable */}
-            <NavItem>
-              <UncontrolledDropdown nav inNavbar>
-                <DropdownToggle nav caret className="text-light">
-                  MENÚ
-                </DropdownToggle>
-                <DropdownMenu right>
-                  <DropdownItem onClick={abrirCerrarModalVerManual}>
-                    Instrucciones
+
+            <UncontrolledDropdown nav inNavbar>
+              <DropdownToggle nav caret className="text-light">
+                MENÚ
+              </DropdownToggle>
+              <DropdownMenu right>
+                <DropdownItem onClick={abrirCerrarModalVerManual}>
+                  Instrucciones
+                </DropdownItem>
+                {lista.map((item) => (
+                  <DropdownItem
+                    key={item.id_com}
+                    onClick={() => handleSelectItem(item)}
+                  >
+                    Postulacion
                   </DropdownItem>
-                  {lista.map((item) => (
-                    <DropdownItem
-                      key={item.id_com}
-                      onClick={() => handleSelectItem(item)}
-                    >
-                      Postulacion
-                    </DropdownItem>
-                  ))}
-                  <DropdownItem href="http://www.bqef.org/" target="_blank">
-                    Sobre Nosotros...
-                  </DropdownItem>
-                  <DropdownItem divider />
-                  <DropdownItem onClick={abrirCerrarModalFoto}>
-                    Foto
-                  </DropdownItem>
-                  <DropdownItem onClick={abrirCerrarModalContra}>
-                    Cambiar Contraseña
-                  </DropdownItem>
-                  <DropdownItem divider />
-                  <DropdownItem onClick={logoutSub}>Salir</DropdownItem>
-                </DropdownMenu>
-              </UncontrolledDropdown>
-            </NavItem>
+                ))}
+                <DropdownItem href="http://www.bqef.org/" target="_blank">
+                  Sobre Nosotros...
+                </DropdownItem>
+                <DropdownItem divider />
+                <DropdownItem onClick={abrirCerrarModalFoto}>Foto</DropdownItem>
+                <DropdownItem onClick={abrirCerrarModalContra}>
+                  Cambiar Contraseña
+                </DropdownItem>
+                <DropdownItem divider />
+                <DropdownItem onClick={logoutSub}>Salir</DropdownItem>
+              </DropdownMenu>
+            </UncontrolledDropdown>
           </Nav>
         </Collapse>
       </Navbar>
+
+      {/* Primer alerta */}
       <Alert
         color="danger"
         isOpen={alertVisible}
         toggle={onDismiss}
         style={{
-          maxWidth: "80vw", // utiliza unidad relativa vw para ancho
+          maxWidth: "80vw",
           position: "absolute",
           top: "50%",
           right: "0%",
           transform: "translate(-50%, -50%)",
           animation: "slideIn 1s forwards",
-          zIndex: 1000, // Agregamos z-index para que el Alert esté al frente
+          zIndex: 1000,
         }}
       >
         <span
           style={{
             cursor: "pointer",
-            display: "flex", // Agregamos display: flex para alinear elementos
-            alignItems: "center", // Centramos verticalmente los elementos
+            display: "flex",
+            alignItems: "center",
           }}
           onClick={() => abrirCerrarModalProyec()}
         >
@@ -696,6 +654,8 @@ function NavbarBec(args) {
           &nbsp; F. Entrega &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
         </span>
       </Alert>
+
+      {/* Segunda alerta */}
       <Alert
         color="info"
         isOpen={alertVisible2}
@@ -724,10 +684,8 @@ function NavbarBec(args) {
       </Alert>
 
       {/* MODAL INFORME */}
-      <Modal isOpen={modalInsertar}>
-        <ModalHeader className="header_mo" close={cloBtn6}>
-          Cargar documento
-        </ModalHeader>
+      <Modal isOpen={modalInsertar} toggle={abrirCerrarModalInsertar}>
+        <ModalHeader className="header_mo">Cargar documento</ModalHeader>
         <ModalBody>
           <div className="form-group">
             <Label>Nombre documento: </Label>
@@ -784,10 +742,8 @@ function NavbarBec(args) {
       </Modal>
 
       {/* MODAL CONTRASEÑA */}
-      <Modal isOpen={modalContra}>
-        <ModalHeader className="header_mo" close={cloBtn5}>
-          Editar Contraseña
-        </ModalHeader>
+      <Modal isOpen={modalContra} toggle={abrirCerrarModalContra}>
+        <ModalHeader className="header_mo">Editar Contraseña</ModalHeader>
         <ModalBody>
           <Label>Clave Actual:</Label>
           <Input
@@ -831,10 +787,8 @@ function NavbarBec(args) {
       </Modal>
 
       {/* MODAL FOTO */}
-      <Modal isOpen={modalFoto}>
-        <ModalHeader className="header_mo" close={cloBtn4}>
-          Modificar Foto Perfil
-        </ModalHeader>
+      <Modal isOpen={modalFoto} toggle={abrirCerrarModalFoto}>
+        <ModalHeader className="header_mo">Modificar Foto Perfil</ModalHeader>
         <ModalBody>
           <div className="form-group">
             <label>Nombre documento: </label>
@@ -891,10 +845,8 @@ function NavbarBec(args) {
         </ModalFooter>
       </Modal>
       {/* MODAL FECHA */}
-      <Modal isOpen={modalFecha}>
-        <ModalHeader className="header_mo" close={cloBtn3}>
-          Entrega Informes
-        </ModalHeader>
+      <Modal isOpen={modalFecha} toggle={abrirCerrarModalFecha}>
+        <ModalHeader className="header_mo">Entrega Informes</ModalHeader>
         <ModalBody>
           <div className="form-group">
             <Label>Fecha Establecida: </Label>
@@ -912,10 +864,10 @@ function NavbarBec(args) {
         </ModalFooter>
       </Modal>
       {/* Modal para mostrar el comunicado */}
-      <Modal isOpen={modalCom} size="xl">
+      <Modal isOpen={modalCom} toggle={abrirModalDesdeAlert} size="xl">
         {comunicadoMostrado && (
           <>
-            <ModalHeader className="header_mo" close={cloBtn2}>
+            <ModalHeader className="header_mo">
               {comunicadoMostrado.nom_doc}
             </ModalHeader>
             <ModalBody>
@@ -953,6 +905,7 @@ function NavbarBec(args) {
             <ModalFooter>
               <Button
                 color="success"
+                size="lg"
                 onClick={() => {
                   const link = document.createElement("a");
                   link.href =
@@ -964,7 +917,11 @@ function NavbarBec(args) {
               >
                 <FaIcons.FaDownload /> Descargar
               </Button>
-              <Button color="secondary" onClick={() => abrirModalDesdeAlert()}>
+              <Button
+                color="danger"
+                size="lg"
+                onClick={() => abrirModalDesdeAlert()}
+              >
                 Cerrar
               </Button>
             </ModalFooter>
@@ -972,10 +929,12 @@ function NavbarBec(args) {
         )}
       </Modal>
       {/* Modal VER MANUAL USUARIO*/}
-      <Modal isOpen={modalVerManual} size="xl">
-        <ModalHeader className="header_mo" toggle={toggleM} close={closeBtn4}>
-          Manual Usuario Becario
-        </ModalHeader>
+      <Modal
+        isOpen={modalVerManual}
+        toggle={abrirCerrarModalVerManual}
+        size="xl"
+      >
+        <ModalHeader className="header_mo">Manual Usuario Becario</ModalHeader>
         <ModalBody>
           <Card>
             <CardBody className="p-0">
@@ -1017,15 +976,22 @@ function NavbarBec(args) {
             onClick={handleDownloadPdf}
           >
             <FaIcons.FaDownload />
-            Download
+            Descargar
+          </Button>
+          <Button
+            color="danger"
+            size="lg"
+            onClick={() => abrirCerrarModalVerManual()}
+          >
+            Cerrar
           </Button>
         </ModalFooter>
       </Modal>
       {/* Modal VER CONVOCATORIA */}
-      <Modal isOpen={selectedItem !== null} size="xl">
+      <Modal isOpen={selectedItem !== null} toggle={closeBtn} size="xl">
         {selectedItem && (
           <>
-            <ModalHeader className="header_mo" close={cloBtn}>
+            <ModalHeader className="header_mo">
               {selectedItem.nom_doc}
             </ModalHeader>
             <ModalBody>
@@ -1069,7 +1035,10 @@ function NavbarBec(args) {
                 onClick={handleDescargarPdf}
               >
                 <FaIcons.FaDownload />
-                Download
+                Descargar
+              </Button>
+              <Button color="danger" size="lg" onClick={() => closeBtn()}>
+                Cerrar
               </Button>
             </ModalFooter>
           </>

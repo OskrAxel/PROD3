@@ -117,7 +117,7 @@ function Regper() {
     <div id="main_content">
       <div className="tra">
         <div className="tra title-form">
-          <h2 className>Datos Personales</h2>
+          <h2>Datos Personales</h2>
         </div>
         <Form className="frm">
           <Row>
@@ -256,7 +256,8 @@ function Regper() {
               !isValid.carrera ||
               !isValid.celular ||
               !isValid.anio_inicio
-            }>
+            }
+          >
             Modificar
           </Button>
         </Form>

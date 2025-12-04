@@ -15,7 +15,9 @@ import {
 import * as FaIcons from "react-icons/fa";
 import axios from "axios";
 import Swal from "sweetalert2";
-import jsPDF from "jspdf";
+import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
+import "jspdf-autotable";
 import logos from "../../components/img/base/111.png";
 
 const CargaDoc = () => {
@@ -133,11 +135,6 @@ const CargaDoc = () => {
     link.click();
   };
   ////
-  const closeBtn = (
-    <Button className="close" onClick={() => abrirCerrarModalVer()}>
-      &times;
-    </Button>
-  );
   useEffect(() => {
     getComunicado();
     peticionGet();
@@ -270,7 +267,9 @@ const CargaDoc = () => {
     ];
 
     // Agregar la tabla al documento PDF
-    doc.autoTable(columns, userData, {
+    autoTable(doc, {
+      columns: columns,
+      body: userData,
       startY: 40,
       margin: { top: 20, bottom: 20 },
       bodyStyles: { fontSize: 8 },
@@ -300,7 +299,7 @@ const CargaDoc = () => {
     <div id="main_content">
       <div className="tra">
         <div className="tra title-form">
-          <h2 className>Gestion Comunicados</h2>
+          <h2>Gestion Comunicados</h2>
         </div>
         <div className="frm">
           <Button color="primary" size="lg" onClick={generatePDF}>
@@ -310,14 +309,15 @@ const CargaDoc = () => {
           <Button
             color="success"
             size="lg"
-            onClick={() => abrirCerrarModalInsertar()}>
+            onClick={() => abrirCerrarModalInsertar()}
+          >
             <FaIcons.FaPlus /> Añadir
           </Button>
         </div>
         <div className="frm containerInput">
           <Input
             className="form-control inputBuscar"
-            size="lg"
+            bsSize="lg"
             value={busqueda}
             placeholder="Búsqueda por Nombre o ID Usuario"
             onChange={handleChangeB}
@@ -348,14 +348,16 @@ const CargaDoc = () => {
                 <td>
                   <Button
                     color="warning"
-                    onClick={() => seleccionarUsuario(item, "Editar")}>
+                    onClick={() => seleccionarUsuario(item, "Editar")}
+                  >
                     <FaIcons.FaRegEye />
                     &nbsp;&nbsp;Visualizar
                   </Button>
                   &nbsp;&nbsp;&nbsp;
                   <Button
                     color="danger"
-                    onClick={() => seleccionarUsuario(item, "Eliminar")}>
+                    onClick={() => seleccionarUsuario(item, "Eliminar")}
+                  >
                     Eliminar
                   </Button>
                 </td>
@@ -364,8 +366,8 @@ const CargaDoc = () => {
           </tbody>
         </Table>
         {/* Modal agregar comunicado */}
-        <Modal isOpen={modalInsertar}>
-          <ModalHeader className="header_m">Cargar documento</ModalHeader>
+        <Modal isOpen={modalInsertar} toggle={abrirCerrarModalInsertar}>
+          <ModalHeader className="header_mo">Cargar documento</ModalHeader>
           <ModalBody>
             <div className="form-group">
               <Label>Nombre documento: </Label>
@@ -426,20 +428,22 @@ const CargaDoc = () => {
               color="success"
               size="lg"
               onClick={(e) => addComunicado(e)}
-              disabled={!isValid.nom_doc || !isValid.detalle}>
+              disabled={!isValid.nom_doc || !isValid.detalle}
+            >
               Guardar
             </Button>
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalInsertar()}>
+              onClick={() => abrirCerrarModalInsertar()}
+            >
               Cancelar
             </Button>
           </ModalFooter>
         </Modal>
         {/* Modal Eliminar */}
-        <Modal isOpen={modalEliminar}>
-          <ModalHeader className="header_m">Eliminar comunicado</ModalHeader>
+        <Modal isOpen={modalEliminar} toggle={abrirCerrarModalEliminar}>
+          <ModalHeader className="header_mo">Eliminar comunicado</ModalHeader>
           <ModalBody>
             ¿Estás seguro que deseas eliminar el documento{" "}
             {usuarioSeleccionado && usuarioSeleccionado.nom_doc}?
@@ -448,21 +452,23 @@ const CargaDoc = () => {
             <Button
               color="success"
               size="lg"
-              onClick={() => deleteComunicado(usuarioSeleccionado.id_com)}>
+              onClick={() => deleteComunicado(usuarioSeleccionado.id_com)}
+            >
               Sí
             </Button>
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalEliminar()}>
+              onClick={() => abrirCerrarModalEliminar()}
+            >
               No
             </Button>
           </ModalFooter>
         </Modal>
 
         {/* Modal VER */}
-        <Modal isOpen={modalVer} size="xl">
-          <ModalHeader className="header_m" close={closeBtn}>
+        <Modal isOpen={modalVer} toggle={abrirCerrarModalVer} size="xl">
+          <ModalHeader className="header_mo">
             {usuarioSeleccionado && usuarioSeleccionado.nom_doc}
           </ModalHeader>
           <ModalBody>
@@ -477,7 +483,8 @@ const CargaDoc = () => {
                     type="application/pdf"
                     alt="archivo_per"
                     width="400"
-                    height="600">
+                    height="600"
+                  >
                     <p>
                       Tu navegador no puede mostrar este archivo PDF. Puedes
                       descargarlo
@@ -486,7 +493,8 @@ const CargaDoc = () => {
                           "data:application/pdf;base64," +
                           usuarioSeleccionado.archivo_com
                         }
-                        download>
+                        download
+                      >
                         aquí
                       </a>
                       .
@@ -501,9 +509,17 @@ const CargaDoc = () => {
               style={{ float: "right" }}
               color="success"
               size="lg"
-              onClick={handleDescargarPdf}>
+              onClick={handleDescargarPdf}
+            >
               <FaIcons.FaDownload />
-              Download
+              Descargar
+            </Button>
+            <Button
+              color="danger"
+              size="lg"
+              onClick={() => abrirCerrarModalVer()}
+            >
+              Cancelar
             </Button>
           </ModalFooter>
         </Modal>

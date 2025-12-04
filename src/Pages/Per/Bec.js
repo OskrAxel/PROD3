@@ -4,7 +4,9 @@ import { Table, Button } from "reactstrap";
 import * as FaIcons from "react-icons/fa";
 import axios from "axios";
 import "../Bec/bec.scss";
-import jsPDF from "jspdf";
+import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
+import "jspdf-autotable";
 import logos from "../../components/img/base/111.png";
 
 function ListBe() {
@@ -169,7 +171,9 @@ function ListBe() {
     doc.setFont("helvetica", "normal");
 
     // Agregar la tabla al documento PDF
-    doc.autoTable(columns, userData, {
+    autoTable(doc, {
+      columns: columns,
+      body: userData,
       startY: 40,
       margin: { top: 20, bottom: 20 },
       bodyStyles: { fontSize: 8 },
@@ -199,7 +203,7 @@ function ListBe() {
     <div id="main_content">
       <div className="tra">
         <div className="tra title-form">
-          <h2 className>Listado Becarios</h2>
+          <h2>Listado Becarios</h2>
         </div>
         <div className="frm">
           <Button color="primary" size="lg" onClick={generatePDF}>
@@ -209,7 +213,7 @@ function ListBe() {
         <div className="frm containerInput">
           <Input
             className="form-control inputBuscar"
-            size="lg"
+            bsSize="lg"
             value={busqueda}
             placeholder="Búsqueda por Nombre, Apellido o Email"
             onChange={handleChangeB}

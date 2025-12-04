@@ -10,6 +10,7 @@ import {
   Button,
   Table,
   Modal,
+  Container,
   ModalHeader,
   ModalBody,
   ModalFooter,
@@ -224,7 +225,7 @@ const RegComp = () => {
         <div className="tra title-form">
           <h2>Horario</h2>
         </div>
-        <div fluid className="frm">
+        <Container fluid className="frm">
           {/* Selección de año */}
           <div className="mb-3">
             <h5>¿En qué año o semestre estás estudiando?</h5>
@@ -389,7 +390,7 @@ const RegComp = () => {
               </Button>
             </ModalFooter>
           </Modal>
-        </div>
+        </Container>
       </div>
     </div>
   );

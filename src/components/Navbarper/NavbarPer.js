@@ -6,7 +6,6 @@ import {
   Collapse,
   Navbar,
   NavbarToggler,
-  NavbarBrand,
   Nav,
   NavbarText,
   UncontrolledDropdown,
@@ -384,17 +383,6 @@ function NavbarBec(args) {
   const closeBtn = () => {
     setSelectedItem(null);
   };
-  const cloBtn = (
-    <Button className="close" onClick={closeBtn}>
-      &times;
-    </Button>
-  );
-  // Función para cerrar el modal
-  const cloBtn2 = (
-    <Button className="close" onClick={() => abrirModalDesdeAlert()}>
-      &times;
-    </Button>
-  );
   // Función para abrir el modal desde el alert
   const [alertVisible2, setAlertVisible] = useState(true);
   const onDismiss2 = () => setAlertVisible(false);
@@ -406,18 +394,7 @@ function NavbarBec(args) {
   const abrirCerrarModalVerManual = () => {
     setModalVerManual(!modalVerManual);
   };
-  const toggleM = () => setModalVerManual(!modalVerManual);
-  const closeBtn4 = (
-    <Button className="close" onClick={() => abrirCerrarModalVerManual()}>
-      &times;
-    </Button>
-  );
-  // Función para cerrar el modal Contraseña
-  const cloBtn5 = (
-    <Button className="close" onClick={() => abrirCerrarModalContra()}>
-      &times;
-    </Button>
-  );
+
   ///pdf ver manual
   const handleDownloadPdf = () => {
     const link = document.createElement("a");
@@ -462,7 +439,7 @@ function NavbarBec(args) {
     <div>
       <Navbar expand="md" {...args}>
         <SidebarPer />
-        <NavbarBrand>
+        <Nav>
           <Link to="/Personal/Personal" className="text-light">
             <img
               src={Logo}
@@ -474,7 +451,7 @@ function NavbarBec(args) {
               }}
             />
           </Link>
-        </NavbarBrand>
+        </Nav>
         <NavbarToggler onClick={toggle} />
         <Collapse isOpen={isOpen} navbar>
           <Nav className="ms-auto" navbar>
@@ -550,10 +527,8 @@ function NavbarBec(args) {
       </Alert>
 
       {/* MODAL CONTRASEÑA */}
-      <Modal isOpen={modalContra}>
-        <ModalHeader className="header_mo" close={cloBtn5}>
-          Editar Contraseña
-        </ModalHeader>
+      <Modal isOpen={modalContra} toggle={abrirCerrarModalContra}>
+        <ModalHeader className="header_mo">Editar Contraseña</ModalHeader>
         <ModalBody>
           <Label>Clave Actual:</Label>
           <Input
@@ -597,7 +572,7 @@ function NavbarBec(args) {
       </Modal>
 
       {/* MODAL FECHA */}
-      <Modal isOpen={modalFecha}>
+      <Modal isOpen={modalFecha} toggle={abrirCerrarModalFecha}>
         <ModalHeader className="header_mo">
           Establecer Fecha Entrega
         </ModalHeader>
@@ -637,8 +612,12 @@ function NavbarBec(args) {
       </Modal>
 
       {/* Modal VER MANUAL PERSONAL*/}
-      <Modal isOpen={modalVerManual} size="xl">
-        <ModalHeader className="header_mo" toggle={toggleM} close={closeBtn4}>
+      <Modal
+        isOpen={modalVerManual}
+        toggle={abrirCerrarModalVerManual}
+        size="xl"
+      >
+        <ModalHeader className="header_mo">
           Manual Usuario Personal Administrativo
         </ModalHeader>
         <ModalBody>
@@ -682,15 +661,22 @@ function NavbarBec(args) {
             onClick={handleDownloadPdf}
           >
             <FaIcons.FaDownload />
-            Download
+            Descargar
+          </Button>
+          <Button
+            color="danger"
+            size="lg"
+            onClick={() => abrirCerrarModalVerManual()}
+          >
+            Cerrar
           </Button>
         </ModalFooter>
       </Modal>
       {/* Modal para mostrar el comunicado */}
-      <Modal isOpen={modalCom} size="xl">
+      <Modal isOpen={modalCom} toggle={abrirModalDesdeAlert} size="xl">
         {comunicadoMostrado && (
           <>
-            <ModalHeader className="header_mo" close={cloBtn2}>
+            <ModalHeader className="header_mo">
               {comunicadoMostrado.nom_doc}
             </ModalHeader>
             <ModalBody>
@@ -728,6 +714,7 @@ function NavbarBec(args) {
             <ModalFooter>
               <Button
                 color="success"
+                size="lg"
                 onClick={() => {
                   const link = document.createElement("a");
                   link.href =
@@ -739,7 +726,11 @@ function NavbarBec(args) {
               >
                 <FaIcons.FaDownload /> Descargar
               </Button>
-              <Button color="secondary" onClick={() => abrirModalDesdeAlert()}>
+              <Button
+                color="danger"
+                size="lg"
+                onClick={() => abrirModalDesdeAlert()}
+              >
                 Cerrar
               </Button>
             </ModalFooter>
@@ -747,10 +738,10 @@ function NavbarBec(args) {
         )}
       </Modal>
       {/* Modal VER CONVOCATORIA */}
-      <Modal isOpen={selectedItem !== null} size="xl">
+      <Modal isOpen={selectedItem !== null} toggle={closeBtn} size="xl">
         {selectedItem && (
           <>
-            <ModalHeader className="header_mo" close={cloBtn}>
+            <ModalHeader className="header_mo">
               {selectedItem.nom_doc}
             </ModalHeader>
             <ModalBody>
@@ -794,7 +785,10 @@ function NavbarBec(args) {
                 onClick={handleDescargarPdf}
               >
                 <FaIcons.FaDownload />
-                Download
+                Descargar
+              </Button>
+              <Button color="danger" size="lg" onClick={() => closeBtn()}>
+                Cerrar
               </Button>
             </ModalFooter>
           </>

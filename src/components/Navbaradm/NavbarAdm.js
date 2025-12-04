@@ -357,7 +357,7 @@ function NavbarAdm(args) {
         <SidebarAdm />
         {/* <Container> */}
         {/* Logo a la izquierda */}
-        <NavbarBrand tag="div">
+        <NavbarBrand>
           <Link to="/Administrador/Administrador" className="text-light">
             <img
               src={Logo}
