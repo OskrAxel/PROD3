@@ -4,6 +4,8 @@ import {
   Container,
   FormGroup,
   Input,
+  Spinner,
+  Alert,
   Label,
   Modal,
   ModalBody,
@@ -17,11 +19,17 @@ import * as FaIcons from "react-icons/fa";
 import axios from "axios";
 import "../Bec/bec.scss";
 import Swal from "sweetalert2";
-import jsPDF from "jspdf";
+import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
+import "jspdf-autotable";
 import logos from "../../components/img/base/111.png";
 
 function Evalua() {
-  const baseUrl = `https://bqef-bo.com/api/A/dashNotBec.php`;
+  const baseUrl = "https://bqef-bo.com/api/P/apiDashP.php";
+  // const baseUrl = `https://bqef-bo.com/api/A/dashNotBec.php`;
+  ////
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [modalEditar, setModalEditar] = useState(false);
   const [usuarioSeleccionado, setusuarioSeleccionado] = useState({
     id: "",
@@ -81,34 +89,40 @@ function Evalua() {
   };
   ////Listar datos becarios
   const [dataBE, setDataBE] = useState([]);
-
   const peticionGet = async () => {
-    await axios
-      .get(baseUrl)
-      .then((response) => {
-        //console.log(response.data);;
-        setDataBE(response.data);
-        setTablaUsuarios(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
+    setLoading(true);
+    setError("");
+    try {
+      const res = await axios.get(`${baseUrl}?action=getResumen`);
+      const receivedData =
+        res.data.becarios && Array.isArray(res.data.becarios)
+          ? res.data.becarios
+          : [];
+      // console.log(res.data);
+      setTablaUsuarios(receivedData);
+      setDataBE(receivedData);
+    } catch (error) {
+      console.error(error);
+      setError("Error al cargar los datos");
+    } finally {
+      setLoading(false);
+    }
   };
-  ////Listar Notas Gestión Becarios
-  const [dataNG, setDataNG] = useState([]);
+  // ////Listar Notas Gestión Becarios
+  // const [dataNG, setDataNG] = useState([]);
 
-  useEffect(() => {
-    // Cargar datos desde un API o un archivo JSON
-    fetch("https://bqef-bo.com/api/A/dashNotBec.php")
-      .then((res) => res.json())
-      .then((data) => {
-        setDataNG(data); // Establecer los datos en el estado
-        console.log(data); // Mostrar los datos por consola
-      })
-      .catch((error) => {
-        console.error("Error al cargar los datos:", error); // Manejo de errores
-      });
-  }, []);
+  // useEffect(() => {
+  //   // Cargar datos desde un API o un archivo JSON
+  //   fetch("https://bqef-bo.com/api/A/dashNotBec.php")
+  //     .then((res) => res.json())
+  //     .then((data) => {
+  //       setDataNG(data); // Establecer los datos en el estado
+  //       console.log(data); // Mostrar los datos por consola
+  //     })
+  //     .catch((error) => {
+  //       console.error("Error al cargar los datos:", error); // Manejo de errores
+  //     });
+  // }, []);
   ////Evaluacion becarios
   const peticionPut = async () => {
     var f = new FormData();
@@ -181,7 +195,7 @@ function Evalua() {
     Swal.fire({
       confirmButtonColor: "#2E8B57",
       title: "Éxito!",
-      text: "Registro Guardado.",
+      text: "Evaluación Guardada.",
       timer: 5000,
       icon: "success",
     });
@@ -264,7 +278,7 @@ function Evalua() {
     doc.text(usuarioText, usuarioX, 35);
 
     // Definir los datos de la tabla
-    const userData = dataNG
+    const userData = dataBE
       .map((iteb) => {
         // Asegurarse de convertir las notas a números
         const notaEva = parseFloat(iteb.nota_eva) || 0; // Convierte a número, si no es válido, usa 0
@@ -300,7 +314,9 @@ function Evalua() {
     ];
 
     // Agregar la tabla al documento PDF
-    doc.autoTable(columns, userData, {
+    autoTable(doc, {
+      columns: columns,
+      body: userData,
       startY: 40,
       margin: { top: 20, bottom: 20 },
       bodyStyles: { fontSize: 8 },
@@ -326,11 +342,24 @@ function Evalua() {
     const url = URL.createObjectURL(pdfBlob);
     window.open(url, "_blank");
   };
+  ////Carga
+  if (loading) {
+    return (
+      <div className="text-center my-5">
+        <Spinner color="primary" />
+        Cargando...
+      </div>
+    );
+  }
+
+  if (error) {
+    return <Alert color="danger">{error}</Alert>;
+  }
   return (
     <div id="main_content">
       <div className="tra">
         <div className="tra title-form">
-          <h2 className>Listado Becarios</h2>
+          <h2>Listado Becarios</h2>
         </div>
         <div className="frm">
           <Button color="primary" size="lg" onClick={generatePDF}>
@@ -340,7 +369,7 @@ function Evalua() {
         <div className="frm containerInput">
           <Input
             className="form-control inputBuscar"
-            size="lg"
+            bsSize="lg"
             value={busqueda}
             placeholder="Búsqueda por Nombre, Apellido o Email"
             onChange={handleChangeB}
@@ -431,7 +460,7 @@ function Evalua() {
             </tr>
           </thead>
           <tbody>
-            {sortedData.map((item, num2) => {
+            {sortedData.map((item, index) => {
               // Asegurarse de convertir las notas a números
               const notaEva = parseFloat(item.nota_eva) || 0; // Convierte a número, si no es válido, usa 0
               const promedioSemestre = parseFloat(item.promedio_semestre) || 0; // Convierte a número, si no es válido, usa 0
@@ -440,8 +469,8 @@ function Evalua() {
               const notaFinal = (notaEva + promedioSemestre) / 2;
 
               return (
-                <tr className="text-center" key={item.id}>
-                  <td>{num2 + 1}</td>
+                <tr className="text-center" key={item.id || index}>
+                  <td>{index + 1}</td>
                   <td>
                     {item.nombre} {item.apellido}
                   </td>
@@ -450,7 +479,8 @@ function Evalua() {
                   <td>
                     <Button
                       className="btn btn-secondary"
-                      onClick={() => seleccionarUsuario(item)}>
+                      onClick={() => seleccionarUsuario(item)}
+                    >
                       <FaIcons.FaClipboardCheck />
                       &nbsp;EVALUAR
                     </Button>
@@ -467,7 +497,7 @@ function Evalua() {
           </tbody>
         </Table>
         {/*MODAL EVALUAR */}
-        <Modal isOpen={modalEditar}>
+        <Modal isOpen={modalEditar} toggle={abrirCerrarModalEditar} size="xl">
           <ModalHeader className="header_mo">Evaluar Becario</ModalHeader>
           <ModalBody>
             <div className="form-group">
@@ -688,14 +718,16 @@ function Evalua() {
               color="success"
               size="lg"
               onClick={peticionPut}
-              disabled={!fram1 || !fram2 || !fram3 || !fram4}>
+              disabled={!fram1 || !fram2 || !fram3 || !fram4}
+            >
               EVALUAR
             </Button>
             {"   "}
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalEditar()}>
+              onClick={() => abrirCerrarModalEditar()}
+            >
               Cancelar
             </Button>
           </ModalFooter>

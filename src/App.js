@@ -27,7 +27,6 @@ import NavbarAdm from "./components/Navbaradm/NavbarAdm";
 import NavbarPer from "./components/Navbarper/NavbarPer";
 import RegComp from "./Pages/Bec/RegComp";
 import ListBe from "./Pages/Per/Bec";
-import ListPat from "./Pages/Per/Pat";
 import Evalua from "./Pages/Per/Evalua";
 import CargaDoc from "./Pages/Per/CargaDoc";
 import Analisis from "./Pages/Per/Analisis";
@@ -180,7 +179,6 @@ function App() {
               element={<Protected Component={Personal} />}
             />
             <Route path="becarios" element={<Protected Component={ListBe} />} />
-            <Route path="patro" element={<Protected Component={ListPat} />} />
             <Route path="evaluar" element={<Protected Component={Evalua} />} />
             <Route path="cargar" element={<Protected Component={CargaDoc} />} />
             <Route

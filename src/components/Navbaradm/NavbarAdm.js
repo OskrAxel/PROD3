@@ -7,7 +7,6 @@ import {
   Collapse,
   Navbar,
   NavbarToggler,
-  NavbarBrand,
   Nav,
   NavbarText,
   UncontrolledDropdown,
@@ -357,7 +356,7 @@ function NavbarAdm(args) {
         <SidebarAdm />
         {/* <Container> */}
         {/* Logo a la izquierda */}
-        <NavbarBrand>
+        <Nav>
           <Link to="/Administrador/Administrador" className="text-light">
             <img
               src={Logo}
@@ -369,7 +368,7 @@ function NavbarAdm(args) {
               }}
             />
           </Link>
-        </NavbarBrand>
+        </Nav>
         {/* Toggler para dispositivos móviles */}
         <NavbarToggler onClick={toggle} />
         {/* Contenido colapsable */}

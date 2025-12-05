@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { Input } from "reactstrap";
-import { Table, Button } from "reactstrap";
+import { Table, Button, Spinner, Alert } from "reactstrap";
 import * as FaIcons from "react-icons/fa";
 import axios from "axios";
 import "../Bec/bec.scss";
@@ -10,22 +10,32 @@ import "jspdf-autotable";
 import logos from "../../components/img/base/111.png";
 
 function ListBe() {
-  const baseUrl = `https://bqef-bo.com/api/P/cruB.php`;
+  const baseUrl = "https://bqef-bo.com/api/P/apiDashP.php";
+  ////
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   /////Listado usuarios becarios
   const [dataB, setDataB] = useState([]);
 
   useEffect(() => {
     const peticionGet = async () => {
-      await axios
-        .get(baseUrl)
-        .then((response) => {
-          //console.log(response.data);;
-          setDataB(response.data);
-          setTablaUsuarios(response.data);
-        })
-        .catch((error) => {
-          console.log(error);
-        });
+      setLoading(true);
+      setError("");
+      try {
+        const res = await axios.get(`${baseUrl}?action=getResumen`);
+        const receivedData =
+          res.data.becarios && Array.isArray(res.data.becarios)
+            ? res.data.becarios
+            : [];
+        // console.log(res.data);
+        setTablaUsuarios(receivedData);
+        setDataB(receivedData);
+      } catch (error) {
+        console.error(error);
+        setError("Error al cargar los datos");
+      } finally {
+        setLoading(false);
+      }
     };
     peticionGet();
   }, []);
@@ -137,14 +147,14 @@ function ListBe() {
       .map((iteb) => ({
         nom_b: `${iteb.nombre} ${iteb.apellido}`,
         email: iteb.email,
-        institucion: iteb.institucion,
-        carrera: iteb.carrera,
-        anio: iteb.anio,
+        institucion: iteb.inst_sup_bec,
+        carrera: iteb.carr_sup_bec,
+        anio: iteb.anio_sup_bec,
         celular: iteb.celular,
-        ciudad: iteb.ciudad,
-        direccion: iteb.direccion,
-        nom_pad: iteb.nom_pad,
-        nom_mad: iteb.nom_mad,
+        ciudad: iteb.exp_ci_bec,
+        direccion: iteb.dir_bec,
+        nom_pad: iteb.nom_pad_bec,
+        nom_mad: iteb.nom_mad_bec,
       }))
       .sort((a, b) => a.nom_b.localeCompare(b.nom_b)) // Ordenar por nombre en orden alfabético ascendente
       .map((iteb, nb) => ({
@@ -199,6 +209,19 @@ function ListBe() {
     const url = URL.createObjectURL(pdfBlob);
     window.open(url, "_blank");
   };
+  ////Carga
+  if (loading) {
+    return (
+      <div className="text-center my-5">
+        <Spinner color="primary" />
+        Cargando...
+      </div>
+    );
+  }
+
+  if (error) {
+    return <Alert color="danger">{error}</Alert>;
+  }
   return (
     <div id="main_content">
       <div className="tra">
@@ -265,11 +288,11 @@ function ListBe() {
                 </span>
               </th>
               <th>
-                <span onClick={() => handleSortingChange("universidad")}>
+                <span onClick={() => handleSortingChange("inst_sup_bec")}>
                   Universidad
-                  {sortField === "universidad" && order === "asc" ? (
+                  {sortField === "inst_sup_bec" && order === "asc" ? (
                     <FaIcons.FaSortUp />
-                  ) : sortField === "universidad" && order === "desc" ? (
+                  ) : sortField === "inst_sup_bec" && order === "desc" ? (
                     <FaIcons.FaSortDown />
                   ) : (
                     <FaIcons.FaSort />
@@ -277,11 +300,11 @@ function ListBe() {
                 </span>
               </th>
               <th>
-                <span onClick={() => handleSortingChange("carrera")}>
+                <span onClick={() => handleSortingChange("carr_sup_bec")}>
                   Carrera
-                  {sortField === "carrera" && order === "asc" ? (
+                  {sortField === "carr_sup_bec" && order === "asc" ? (
                     <FaIcons.FaSortUp />
-                  ) : sortField === "carrera" && order === "desc" ? (
+                  ) : sortField === "carr_sup_bec" && order === "desc" ? (
                     <FaIcons.FaSortDown />
                   ) : (
                     <FaIcons.FaSort />
@@ -289,11 +312,11 @@ function ListBe() {
                 </span>
               </th>
               <th>
-                <span onClick={() => handleSortingChange("anio")}>
+                <span onClick={() => handleSortingChange("anio_sup_bec")}>
                   Año
-                  {sortField === "anio" && order === "asc" ? (
+                  {sortField === "anio_sup_bec" && order === "asc" ? (
                     <FaIcons.FaSortUp />
-                  ) : sortField === "anio" && order === "desc" ? (
+                  ) : sortField === "anio_sup_bec" && order === "desc" ? (
                     <FaIcons.FaSortDown />
                   ) : (
                     <FaIcons.FaSort />
@@ -313,11 +336,11 @@ function ListBe() {
                 </span>
               </th>
               <th>
-                <span onClick={() => handleSortingChange("ciudad")}>
+                <span onClick={() => handleSortingChange("exp_ci_bec")}>
                   Ciudad
-                  {sortField === "ciudad" && order === "asc" ? (
+                  {sortField === "exp_ci_bec" && order === "asc" ? (
                     <FaIcons.FaSortUp />
-                  ) : sortField === "ciudad" && order === "desc" ? (
+                  ) : sortField === "exp_ci_bec" && order === "desc" ? (
                     <FaIcons.FaSortDown />
                   ) : (
                     <FaIcons.FaSort />
@@ -325,11 +348,11 @@ function ListBe() {
                 </span>
               </th>
               <th>
-                <span onClick={() => handleSortingChange("direccion")}>
+                <span onClick={() => handleSortingChange("dir_bec")}>
                   Dirección
-                  {sortField === "direccion" && order === "asc" ? (
+                  {sortField === "dir_bec" && order === "asc" ? (
                     <FaIcons.FaSortUp />
-                  ) : sortField === "direccion" && order === "desc" ? (
+                  ) : sortField === "dir_bec" && order === "desc" ? (
                     <FaIcons.FaSortDown />
                   ) : (
                     <FaIcons.FaSort />
@@ -337,11 +360,11 @@ function ListBe() {
                 </span>
               </th>
               <th>
-                <span onClick={() => handleSortingChange("nom_pad")}>
+                <span onClick={() => handleSortingChange("nom_pad_bec")}>
                   Nombre Padre
-                  {sortField === "nom_pad" && order === "asc" ? (
+                  {sortField === "nom_pad_bec" && order === "asc" ? (
                     <FaIcons.FaSortUp />
-                  ) : sortField === "nom_pad" && order === "desc" ? (
+                  ) : sortField === "nom_pad_bec" && order === "desc" ? (
                     <FaIcons.FaSortDown />
                   ) : (
                     <FaIcons.FaSort />
@@ -349,11 +372,11 @@ function ListBe() {
                 </span>
               </th>
               <th>
-                <span onClick={() => handleSortingChange("nom_mad")}>
+                <span onClick={() => handleSortingChange("nom_mad_bec")}>
                   Nombre Madre
-                  {sortField === "nom_mad" && order === "asc" ? (
+                  {sortField === "nom_mad_bec" && order === "asc" ? (
                     <FaIcons.FaSortUp />
-                  ) : sortField === "nom_mad" && order === "desc" ? (
+                  ) : sortField === "nom_mad_bec" && order === "desc" ? (
                     <FaIcons.FaSortDown />
                   ) : (
                     <FaIcons.FaSort />
@@ -363,20 +386,20 @@ function ListBe() {
             </tr>
           </thead>
           <tbody>
-            {sortedData.map((item, nu3) => (
-              <tr className="text-center" key={item.id}>
-                <td>{nu3 + 1}</td>
+            {sortedData.map((item, index) => (
+              <tr className="text-center" key={item.id || index}>
+                <td>{index + 1}</td>
                 <td>{item.nombre}</td>
                 <td>{item.apellido}</td>
                 <td>{item.email}</td>
-                <td>{item.institucion}</td>
-                <td>{item.carrera}</td>
-                <td>{item.anio}</td>
+                <td>{item.inst_sup_bec}</td>
+                <td>{item.carr_sup_bec}</td>
+                <td>{item.anio_sup_bec}</td>
                 <td>{item.celular}</td>
-                <td>{item.ciudad}</td>
-                <td>{item.direccion}</td>
-                <td>{item.nom_pad}</td>
-                <td>{item.nom_mad}</td>
+                <td>{item.exp_ci_bec}</td>
+                <td>{item.dir_bec}</td>
+                <td>{item.nom_pad_bec}</td>
+                <td>{item.nom_mad_bec}</td>
               </tr>
             ))}
           </tbody>

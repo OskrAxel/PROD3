@@ -31,11 +31,6 @@ const SidebarPer = () => {
       icon: <FaIcons.FaUserGraduate />,
     },
     {
-      path: "patro",
-      name: "Patrocinadores",
-      icon: <FaIcons.FaBuilding />,
-    },
-    {
       path: "evaluar",
       name: "Evaluar Becario",
       icon: <FaIcons.FaUserCheck />,

@@ -1,200 +1,129 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import "../Bec/bec.scss";
+
 import {
-  Button,
   Card,
-  CardBody,
   CardTitle,
   CardText,
   CardSubtitle,
   CardGroup,
   Row,
   Col,
-  Modal,
-  ModalBody,
-  ModalHeader,
+  Table,
 } from "reactstrap";
 import {
   Chart as ChartJS,
   CategoryScale,
   LinearScale,
+  LineElement,
   BarElement,
+  PointElement,
   Title,
   Tooltip,
   Legend,
   ArcElement,
 } from "chart.js";
+
 import { Bar, Doughnut } from "react-chartjs-2";
 import axios from "axios";
 import * as FaIcons from "react-icons/fa";
-//
+
+const calcularTasaYPrediccion = (aniosB) => {
+  const tasas = [];
+
+  // Añadimos una tasa de 0 para el primer año
+  tasas.push(0);
+
+  // Calcula tasas año a año desde el segundo
+  for (let i = 1; i < aniosB.length; i++) {
+    const valorAnterior = aniosB[i - 1];
+    const valorActual = aniosB[i];
+    if (valorAnterior !== 0) {
+      const tasa = (valorActual - valorAnterior) / valorAnterior;
+      tasas.push(tasa);
+    } else {
+      tasas.push(0);
+    }
+  }
+};
 
 const Analisis = () => {
-  ////GET BECARIOS AÑOS
-  const [anio, setAnio] = useState([]);
-  const [anioB, setAnioB] = useState([]);
-
-  const baseUrl = `https://bqef-bo.com/api/P/ana.php`;
-
-  const peticionGet1bec = async () => {
-    var f = new FormData();
-    f.append("METHOD", "1BEC");
-    await axios
-      .post(baseUrl, f)
-      .then((response) => {
-        //console.log(response.data);;
-        var respuesta = response.data;
-        var auxAnio = [],
-          auxAnioB = [];
-        respuesta.map((elemento) => {
-          auxAnio.push(elemento.anio);
-          auxAnioB.push(elemento.Incritos);
-        });
-        setAnio(auxAnio);
-        setAnioB(auxAnioB);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-
-  ////GET BECARIOS CIUDADES
+  // Estado
+  const [dataRes, setDataRes] = useState([]);
+  // const [dataRes2, setDataRes2] = useState([]);
+  const [anios, setAnios] = useState([]);
+  const [aniosB, setAniosB] = useState([]);
   const [ciudad, setCiudad] = useState([]);
   const [region, setRegion] = useState([]);
+  const [pruLoData, setPruLoData] = useState([]);
 
-  const peticionGetbecC = async () => {
-    var f = new FormData();
-    f.append("METHOD", "CIUBEC");
-    await axios
-      .post(baseUrl, f)
-      .then((response) => {
-        //console.log(response.data);;
-        var respuesta = response.data;
-        var auxCiu = [],
-          auxReg = [];
-        respuesta.map((elemento) => {
-          auxCiu.push(elemento.ciudad);
-          auxReg.push(elemento.region);
-        });
-        setCiudad(auxCiu);
-        setRegion(auxReg);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
+  // Función para obtener datos
+  const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
+  async function peticionResumenDatos() {
+    try {
+      const res = await axios.get(`${baseUrl}?action=getResumen`);
+      // console.log("Datos recibidos:", res.data);
+      setDataRes(res.data);
+      // Años y conteos
+      if (res.data.anios && Array.isArray(res.data.anios)) {
+        const aniosArray = res.data.anios.map((item) => item.anio_sup_bec);
+        const conteoArray = res.data.anios.map((item) =>
+          parseInt(item.conteo, 10)
+        );
+        setAnios(aniosArray);
+        setAniosB(conteoArray);
+      }
 
-  ////GET BECARIOS
-  const [dataB, setDataB] = useState([]);
+      // Ciudades y regiones
+      if (res.data.ciudades && Array.isArray(res.data.ciudades)) {
+        setCiudad(res.data.ciudades.map((item) => item.ciu_sup_bec));
+        setRegion(res.data.ciudades.map((item) => parseInt(item.conteo, 10)));
+      }
 
-  const peticionGetB = async () => {
-    var f = new FormData();
-    f.append("METHOD", "BEC");
-    await axios
-      .post(baseUrl, f)
-      .then((response) => {
-        //console.log(response.data);;
-        setDataB(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-  ////GET PERSONAL
-  const [dataP, setDataP] = useState([]);
-  const peticionGetP = async () => {
-    var f = new FormData();
-    f.append("METHOD", "PAT");
-    await axios
-      .post(baseUrl, f)
-      .then((response) => {
-        //console.log(response.data);;
-        setDataP(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-  ////GET FECHA
-  const [dataF, setDataF] = useState([]);
+      // Datos pru_lo
+      if (res.data.pru_lo && Array.isArray(res.data.pru_lo)) {
+        setPruLoData(res.data.pru_lo);
+      }
+    } catch (error) {
+      console.error("Error al obtener los datos:", error);
+    }
+  }
 
-  const peticionGetF = async () => {
-    var f = new FormData();
-    f.append("METHOD", "FEC");
-    await axios
-      .post(baseUrl, f)
-      .then((response) => {
-        //console.log(response.data);;
-        setDataF(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-  ////GET FECHA INFORMES
-  const [dataFI, setDataFI] = useState([]);
-
-  const peticionGetFI = async () => {
-    var f = new FormData();
-    f.append("METHOD", "FINF");
-    await axios
-      .post(baseUrl, f)
-      .then((response) => {
-        //console.log(response.data);;
-        setDataFI(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-  ////GET INFORMES
-  const [dataI, setDataI] = useState([]);
-
-  const peticionGetI = async () => {
-    var f = new FormData();
-    f.append("METHOD", "INF");
-    await axios
-      .post(baseUrl, f)
-      .then((response) => {
-        //console.log(response.data);;
-        setDataI(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-  ////
+  // Ejecutar al cargar
   useEffect(() => {
-    peticionGet1bec();
-    peticionGetbecC();
-    peticionGetB();
-    peticionGetP();
-    peticionGetF();
-    peticionGetI();
-    peticionGetFI();
+    peticionResumenDatos();
   }, []);
+  useEffect(() => {
+    if (anios.length > 1 && aniosB.length === anios.length) {
+      calcularTasaYPrediccion(anios, aniosB);
+    }
+  }, [anios, aniosB]);
   ////GRAFICO BARRAS
   ChartJS.register(
     CategoryScale,
     LinearScale,
     BarElement,
+    PointElement,
     Title,
     Tooltip,
     ArcElement,
+    LineElement,
     Tooltip,
     Legend
   );
+
+  /////
   const data = {
-    labels: anio,
+    labels: anios,
     datasets: [
       {
-        label: "Incritos",
-        backgroundColor: "rgba(153, 102, 255, 0.5)",
-        borderColor: "rgb(153, 102, 255, 0.7)",
+        label: "Inscritos",
+        backgroundColor: "rgba(49, 51, 124, 0.7)",
+        borderColor: "rgb(49, 51, 124)",
         borderWidth: 3,
-        hoverBackgroundColor: "rgba(153, 102, 255, 0.8)",
-        hoverBorderColor: "rgba(153, 102, 255)",
-        data: anioB,
+        hoverBackgroundColor: "rgba(49, 51, 124, 0.8)",
+        hoverBorderColor: "rgba(49, 51, 124)",
+        data: aniosB,
       },
     ],
   };
@@ -275,183 +204,127 @@ const Analisis = () => {
       },
     },
   };
-  /////dataFI
-  const [modalVer, setModalVer] = useState(false);
-  const abrirCerrarModalVer = () => {
-    setModalVer(!modalVer);
-  };
-  ////
-  const closeBtn = (
-    <Button className="close" onClick={() => abrirCerrarModalVer()}>
-      &times;
-    </Button>
-  );
+
   return (
     <div id="main_content">
       <div className="tra">
-        <CardGroup>
-          <Card
-            color=""
-            style={{
-              color: "black",
-              width: "18rem",
-            }}>
-            <div className="row g-0">
-              <CardBody className="col-md-4">
-                <CardTitle tag="h5">Cuentas</CardTitle>
-                <CardSubtitle className="mb-2 text-muted" tag="h6">
-                  Becarios
-                </CardSubtitle>
-                <CardText>
-                  {dataB.map((item) => (
-                    <b key={item.id} style={{ color: "rgb(33 33 185)" }}>
-                      {item.CBec}
-                    </b>
-                  ))}
-                </CardText>
-                <Button className="btn-success" href="/personal/becarios">
-                  Ver
-                </Button>
-              </CardBody>
-              <CardBody
-                className="col-md-8"
-                style={{
-                  width: "70px",
-                  backgroundColor: "rgba(217, 83, 79, 0.7)",
-                  alignItems: "center",
-                  display: "flex",
-                  justifyContent: "center",
-                  fontSize: "8rem",
-                  boxSizing: "border-box",
-                }}>
-                <FaIcons.FaUserGraduate />
-              </CardBody>
-            </div>
-          </Card>
-
-          <Card
-            color=""
-            style={{
-              color: "black",
-              width: "18rem",
-            }}>
-            <div className="row g-0">
-              <CardBody className="col-md-4">
-                <CardTitle tag="h5">Cuentas</CardTitle>
-                <CardSubtitle className="mb-2 text-muted" tag="h6">
-                  Patrocinadores
-                </CardSubtitle>
-                <CardText>
-                  {dataP.map((item) => (
-                    <b key={item.id} style={{ color: "rgb(33 33 185)" }}>
-                      {item.CPat}
-                    </b>
-                  ))}
-                </CardText>
-                <Button className="btn-success" href="/personal/patro">
-                  Ver
-                </Button>
-              </CardBody>
-              <CardBody
-                className="col-md-8"
-                style={{
-                  width: "70px",
-                  backgroundColor: "rgba(217, 83, 79, 0.7)",
-                  alignItems: "center",
-                  display: "flex",
-                  justifyContent: "center",
-                  fontSize: "8rem",
-                  boxSizing: "border-box",
-                }}>
-                <FaIcons.FaUserTie />
-              </CardBody>
-            </div>
-          </Card>
-          <Card
-            color=""
-            style={{
-              color: "black",
-              width: "18rem",
-            }}>
-            <div className="row g-0">
-              <CardBody className="col-md-4">
-                <CardTitle tag="h5">Informes</CardTitle>
-                <CardSubtitle className="mb-2 text-muted" tag="h6">
-                  Cargados
-                </CardSubtitle>
-                <CardText>
-                  {dataI.map((item) => (
-                    <b key={item.id_doc} style={{ color: "rgb(33 33 185)" }}>
-                      {item.CInf}
-                    </b>
-                  ))}
-                </CardText>
-                <Button className="btn-success" href="./informe2">
-                  Ver
-                </Button>
-              </CardBody>
-              <CardBody
-                className="col-md-8"
-                style={{
-                  width: "70px",
-                  backgroundColor: "rgba(217, 83, 79, 0.7)",
-                  alignItems: "center",
-                  display: "flex",
-                  justifyContent: "center",
-                  fontSize: "8rem",
-                  boxSizing: "border-box",
-                }}>
-                <FaIcons.FaReadme />
-              </CardBody>
-            </div>
-          </Card>
-          <Card
-            color=""
-            style={{
-              color: "black",
-              width: "18rem",
-            }}>
-            <div className="row g-0">
-              <CardBody className="col-md-4">
-                <CardTitle tag="h5">Fecha Entrega</CardTitle>
-                <CardSubtitle className="mb-2 text-muted" tag="h6">
-                  Informes
-                </CardSubtitle>
-                <CardText>
-                  {dataF.map((item) => (
-                    <b key={item.id_fech} style={{ color: "rgb(33 33 185)" }}>
-                      {item.fecha}
-                    </b>
-                  ))}
-                </CardText>
-                <Button disabled className="btn-success">
-                  Ver
-                </Button>
-              </CardBody>
-              <CardBody
-                className="col-md-8"
-                style={{
-                  width: "70px",
-                  backgroundColor: "rgba(217, 83, 79, 0.7)",
-                  alignItems: "center",
-                  display: "flex",
-                  justifyContent: "center",
-                  fontSize: "8rem",
-                  boxSizing: "border-box",
-                }}>
-                <FaIcons.FaRegCalendarCheck />
-              </CardBody>
-            </div>
-          </Card>
+        <CardGroup className="row g-3">
+          {/* Primera tarjeta */}
+          <div className="col-12 col-sm-6 col-md-4 col-lg-3">
+            <Card className="h-100" style={{ color: "black" }}>
+              <div className="row g-0 h-100">
+                {/* Contenido principal */}
+                <div className="col-8 d-flex flex-column justify-content-between p-2">
+                  <CardTitle tag="h5">Cuentas</CardTitle>
+                  <CardSubtitle className="mb-2 text-muted" tag="h6">
+                    Becarios
+                  </CardSubtitle>
+                  <CardText>
+                    {Object.keys(dataRes).length > 0 &&
+                    dataRes.total_usuarios !== undefined ? (
+                      <b style={{ color: "rgb(33 33 185)" }}>
+                        {dataRes.total_usuarios}
+                      </b>
+                    ) : (
+                      <span>No hay datos disponibles</span>
+                    )}
+                  </CardText>
+                </div>
+                <div className="icono-tarjeta">
+                  <FaIcons.FaUserGraduate />
+                </div>
+              </div>
+            </Card>
+          </div>
+          {/* Segunda tarjeta */}
+          <div className="col-12 col-sm-6 col-md-4 col-lg-3">
+            <Card className="h-100" style={{ color: "black" }}>
+              <div className="row g-0 h-100">
+                <div className="col-8 d-flex flex-column justify-content-between p-2">
+                  <CardTitle tag="h5">Cuentas</CardTitle>
+                  <CardSubtitle className="mb-2 text-muted" tag="h6">
+                    Personal
+                  </CardSubtitle>
+                  <CardText>
+                    {Object.keys(dataRes).length > 0 &&
+                    dataRes.total_personal !== undefined ? (
+                      <b style={{ color: "rgb(33 33 185)" }}>
+                        {dataRes.total_personal}
+                      </b>
+                    ) : (
+                      <span>No hay datos disponibles</span>
+                    )}
+                  </CardText>
+                </div>
+                <div className="icono-tarjeta">
+                  <FaIcons.FaUserTie />
+                </div>
+              </div>
+            </Card>
+          </div>
+          {/* Tercera tarjeta */}
+          <div className="col-12 col-sm-6 col-md-4 col-lg-3">
+            <Card className="h-100" style={{ color: "black" }}>
+              <div className="row g-0 h-100">
+                {/* Contenido principal */}
+                <div className="col-8 d-flex flex-column justify-content-between p-2">
+                  <CardTitle tag="h5">Datos</CardTitle>
+                  <CardSubtitle className="mb-2 text-muted" tag="h6">
+                    Postulantes
+                  </CardSubtitle>
+                  <CardText>
+                    {Object.keys(dataRes).length > 0 &&
+                    dataRes.total_postulantes !== undefined ? (
+                      <b style={{ color: "rgb(33 33 185)" }}>
+                        {dataRes.total_postulantes}
+                      </b>
+                    ) : (
+                      <span>No hay datos disponibles</span>
+                    )}
+                  </CardText>
+                </div>
+                <div className="icono-tarjeta">
+                  <FaIcons.FaLevelDownAlt />
+                </div>
+              </div>
+            </Card>
+          </div>
+          {/* Cuarta tarjeta */}
+          <div className="col-12 col-sm-6 col-md-4 col-lg-3">
+            <Card className="h-100" style={{ color: "black" }}>
+              <div className="row g-0 h-100">
+                <div className="col-8 d-flex flex-column justify-content-between p-2">
+                  <CardTitle tag="h5">Informes</CardTitle>
+                  <CardSubtitle className="mb-2 text-muted" tag="h6">
+                    Entregados
+                  </CardSubtitle>
+                  <CardText>
+                    {Object.keys(dataRes).length > 0 &&
+                    dataRes.total_informes !== undefined ? (
+                      <b style={{ color: "rgb(33 33 185)" }}>
+                        {dataRes.total_informes}
+                      </b>
+                    ) : (
+                      <span>No hay datos disponibles</span>
+                    )}
+                  </CardText>
+                </div>
+                <div className="icono-tarjeta">
+                  <FaIcons.FaReadme />
+                </div>
+              </div>
+            </Card>
+          </div>
         </CardGroup>
         {/* // */}
         <Row>
-          <Col sm="6">
+          <Col sm="4">
             <Card body>
               <CardTitle tag="h5">Histórico de registros:</CardTitle>
               <CardText
                 className="text-center"
-                style={{ color: "rgb(33 33 185)" }}>
+                style={{ color: "rgb(33 33 185)" }}
+              >
                 <b>Becarios</b>
               </CardText>
               <div style={{ width: "100%", height: "400px" }}>
@@ -459,12 +332,13 @@ const Analisis = () => {
               </div>
             </Card>
           </Col>
-          <Col sm="6">
+          <Col sm="4">
             <Card body>
               <CardTitle tag="h5">Registro según región:</CardTitle>
               <CardText
                 className="text-center"
-                style={{ color: "rgb(33 33 185)" }}>
+                style={{ color: "rgb(33 33 185)" }}
+              >
                 <b>Becarios</b>
               </CardText>
               <div style={{ width: "100%", height: "400px" }}>
@@ -472,49 +346,43 @@ const Analisis = () => {
               </div>
             </Card>
           </Col>
+          <Col sm="4">
+            <Card body>
+              <CardTitle tag="h5">Actividades recientes:</CardTitle>
+              <div className="table-responsive" style={{ height: "450px" }}>
+                <Table id="tabl">
+                  <thead id="stahead">
+                    <tr className="text-center">
+                      <th>#</th>
+                      <th>Usuario</th>
+                      <th>Detalle</th>
+                      <th>Fecha</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pruLoData.length > 0 ? (
+                      pruLoData.map((usr, nu) => (
+                        <tr className="text-center" key={usr.id_l}>
+                          <td>{nu + 1}</td>
+                          <td>{usr.usr_mod}</td>
+                          <td>{usr.detalle}</td>
+                          <td>{usr.fechaA}</td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan="4" className="text-center">
+                          No hay actividades recientes
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </Table>
+              </div>
+            </Card>
+          </Col>
         </Row>
       </div>
-      <Button
-        className="btn btn-danger btn-lg b-seg"
-        style={{
-          fontSize: 18,
-          bottom: "14%",
-          right: 0,
-          position: "absolute",
-          border: 0,
-          borderRadius: 10,
-        }}
-        onClick={() => abrirCerrarModalVer()}>
-        <FaIcons.FaExclamationCircle />
-        &nbsp; AVISO
-      </Button>
-
-      {/* Modal VER */}
-      <Modal isOpen={modalVer} size="xl">
-        <ModalHeader className="header_m" close={closeBtn}>
-          Reporte Entrega Informes
-        </ModalHeader>
-        <ModalBody>
-          <Card>
-            <CardBody className="p-0">
-              <Row className="justify-content-center">
-                <object
-                  data={"https://bqef-bo.com/api/PDF/reporte_pdf_Informes.php"}
-                  type="application/pdf"
-                  width="400"
-                  height="600">
-                  <div
-                    style={{
-                      position: "absolute",
-                      width: "100%",
-                      height: "100%",
-                    }}></div>
-                </object>
-              </Row>
-            </CardBody>
-          </Card>
-        </ModalBody>
-      </Modal>
     </div>
   );
 };

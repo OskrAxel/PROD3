@@ -122,6 +122,7 @@ function ListUserGrad() {
     setModalEliminar(!modalEliminar);
   };
   const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
+  // const baseUrlE = "https://bqef-bo.com/api/A/importar_excel.php";
   ////Datos usuario Administrador
   const [dataAdm, setDataAdm] = useState({});
   const peticionGetAdm = async () => {
@@ -557,6 +558,41 @@ function ListUserGrad() {
     const url = URL.createObjectURL(pdfBlob);
     window.open(url, "_blank");
   };
+
+  ////excel
+  const [modal, setModal] = useState(false);
+  const [file, setFile] = useState(null);
+
+  const toggle = () => setModal(!modal);
+
+  const handleFileChange = (e) => {
+    setFile(e.target.files[0]);
+  };
+
+  const handleImport = () => {
+    if (!file) {
+      alert("Por favor, selecciona un archivo Excel");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("excelFile", file);
+
+    axios
+      .post("https://bqef-bo.com/api/A/importar_excel.php", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      })
+      .then((response) => {
+        alert("Archivo importado correctamente");
+        toggle(); // Cierra el modal tras importar
+      })
+      .catch((error) => {
+        alert("Error al importar el archivo");
+        console.error(error);
+      });
+  };
   ////Carga
   if (loading) {
     return (
@@ -587,6 +623,11 @@ function ListUserGrad() {
           &nbsp;&nbsp;
           <Button color="primary" size="lg" onClick={generatePDF}>
             <FaIcons.FaFileDownload /> Reporte
+          </Button>
+          &nbsp;&nbsp;
+          {/* Botón para abrir el modal */}
+          <Button color="secondary" size="lg" onClick={toggle}>
+            <FaIcons.FaFileImport /> Importar Excel
           </Button>
         </div>
         <div className="frm containerInput">
@@ -1183,6 +1224,29 @@ function ListUserGrad() {
               onClick={() => abrirCerrarModalEliminar()}
             >
               No
+            </Button>
+          </ModalFooter>
+        </Modal>
+        {/* Modal Importar */}
+        <Modal isOpen={modal} toggle={toggle}>
+          <ModalHeader className="header_mo">
+            Importar Archivo Excel
+          </ModalHeader>
+          <ModalBody>
+            <Form>
+              <Input
+                type="file"
+                accept=".xls,.xlsx,.csv"
+                onChange={handleFileChange}
+              />
+            </Form>
+          </ModalBody>
+          <ModalFooter>
+            <Button color="success" size="lg" onClick={handleImport}>
+              Importar
+            </Button>{" "}
+            <Button color="danger" size="lg" onClick={toggle}>
+              Cancelar
             </Button>
           </ModalFooter>
         </Modal>
