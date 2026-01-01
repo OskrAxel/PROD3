@@ -571,12 +571,19 @@ function ListUserGrad() {
 
   const handleImport = () => {
     if (!file) {
-      alert("Por favor, selecciona un archivo Excel");
+      alert("Por favor, selecciona un archivo CSV");
+      return;
+    }
+
+    // Validar que sea un CSV (opcional, pero recomendado)
+    const allowedExtensions = /(\.csv)$/i;
+    if (!allowedExtensions.exec(file.name)) {
+      alert("Por favor, selecciona un archivo CSV válido");
       return;
     }
 
     const formData = new FormData();
-    formData.append("excelFile", file);
+    formData.append("excelFile", file); // Mantén "excelFile" (lo cambiamos en el backend)
 
     axios
       .post("https://bqef-bo.com/api/A/importar_excel.php", formData, {
@@ -587,9 +594,13 @@ function ListUserGrad() {
       .then((response) => {
         alert("Archivo importado correctamente");
         toggle(); // Cierra el modal tras importar
+        peticionGet();
       })
       .catch((error) => {
-        alert("Error al importar el archivo");
+        alert(
+          "Error al importar el archivo: " + error.response?.data ||
+            error.message
+        );
         console.error(error);
       });
   };

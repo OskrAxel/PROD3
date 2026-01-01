@@ -58,6 +58,7 @@ function ListUser() {
   const [modalEditar, setModalEditar] = useState(false);
   const [modalEliminar, setModalEliminar] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const [modalGraduado, setModalGraduado] = useState(false);
   const [usuarioSeleccionado, setUsuarioSeleccionado] = useState({
     id: "",
     nombre: "",
@@ -132,6 +133,8 @@ function ListUser() {
     cong_fam_bec: "",
     dsd_cong_bec: "",
     part_igle_bec: "",
+    tipcarr_sup_bec: "",
+    anio_egre_bqef: "",
     dias_a1: "",
     dias_b1: "",
     dias_c1: "",
@@ -246,6 +249,10 @@ function ListUser() {
     setModalOpen(!modalOpen);
   };
 
+  const abrirCerrarModalGraduado = () => {
+    setModalGraduado(!modalGraduado);
+  };
+
   const abrirCerrarModalEliminar = () => {
     setModalEliminar(!modalEliminar);
   };
@@ -306,7 +313,7 @@ function ListUser() {
         res.data.becarios && Array.isArray(res.data.becarios)
           ? res.data.becarios
           : [];
-      // console.log(res.data);
+      console.log(res.data);
       setTablaUsuarios(receivedData);
       setData(receivedData);
     } catch (error) {
@@ -446,6 +453,45 @@ function ListUser() {
     }
   }
 
+  /////Graduar Usuario
+  const peticionGrad = async () => {
+    // Verifica que dataAdm tiene datos
+    const idAdm =
+      Array.isArray(dataAdm) && dataAdm.length > 0 ? dataAdm[0].id_adm : null;
+
+    if (!idAdm) {
+      console.error("No se encontró id_adm para modificar");
+      return; // O maneja el error de otra forma
+    }
+
+    const data = {
+      id_bec: usuarioSeleccionado.id_bec,
+      nombre: usuarioSeleccionado.nombre,
+      apellido: usuarioSeleccionado.apellido,
+      email: usuarioSeleccionado.email,
+      tipcarr_sup_bec: usuarioSeleccionado.tipcarr_sup_bec,
+      anio_ing_bqef: usuarioSeleccionado.anio_ing_bqef,
+      igle_nac_bec: usuarioSeleccionado.igle_nac_bec,
+      celular: usuarioSeleccionado.celular,
+      patro_bec: usuarioSeleccionado.patro_bec,
+      usu_modificacion: idAdm,
+    };
+
+    axios
+      .post(`${baseUrl}?action=AdddGrad`, data, {
+        headers: { "Content-Type": "application/json" },
+      })
+      .then((response) => {
+        console.log(response.data);
+        abrirCerrarModalGraduado();
+        mostrarAlertaN();
+        peticionGet();
+      })
+      .catch((error) => {
+        console.error(error);
+      });
+  };
+
   const seleccionarUsuario = (Usuario, caso) => {
     setUsuarioSeleccionado(Usuario);
 
@@ -458,6 +504,9 @@ function ListUser() {
         break;
       case "Perfil":
         abrirCerrarModalVerPerfil();
+        break;
+      case "Graduado":
+        abrirCerrarModalGraduado();
         break;
       default:
         // Opcional: maneja un caso por defecto si 'caso' no coincide con ninguno
@@ -1985,6 +2034,13 @@ function ListUser() {
                     onClick={() => seleccionarUsuario(Usuario, "Eliminar")}
                   >
                     Eliminar
+                  </Button>{" "}
+                  {"  "}
+                  <Button
+                    color="success"
+                    onClick={() => seleccionarUsuario(Usuario, "Graduado")}
+                  >
+                    Graduado
                   </Button>
                 </td>
               </tr>
@@ -2578,7 +2634,7 @@ function ListUser() {
             </Button>
           </ModalFooter>
         </Modal>
-
+        {/* Modal Eliminar Usuario*/}
         <Modal isOpen={modalEliminar} toggle={abrirCerrarModalEliminar}>
           <ModalHeader className="header_mo">Eliminar Becario</ModalHeader>
           <ModalBody>
@@ -2667,6 +2723,30 @@ function ListUser() {
               </div>
             </Card>
           </ModalBody>
+        </Modal>
+        {/* Modal Graduar Usuario*/}
+        <Modal isOpen={modalGraduado} toggle={abrirCerrarModalGraduado}>
+          <ModalHeader className="header_mo">Graduar Becario</ModalHeader>
+          <ModalBody>
+            ¿Estás seguro que deseas realizar la operación para el usuario:{" "}
+            {usuarioSeleccionado && usuarioSeleccionado.nombre}?
+          </ModalBody>
+          <ModalFooter>
+            <Button
+              color="success"
+              size="lg"
+              onClick={() => peticionGrad(usuarioSeleccionado.id_bec)}
+            >
+              Sí
+            </Button>
+            <Button
+              color="danger"
+              size="lg"
+              onClick={() => abrirCerrarModalGraduado()}
+            >
+              No
+            </Button>
+          </ModalFooter>
         </Modal>
       </div>
     </div>
