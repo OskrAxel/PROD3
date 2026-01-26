@@ -1,6 +1,7 @@
 import { Routes, Route, useLocation } from "react-router-dom";
 import { Button } from "reactstrap";
 import ListUser from "./Pages/Admin/Crud";
+import AdmSis from "./Pages/Admin/Crud_Admsis";
 import Administrador from "./Pages/Admin/dashboard";
 import ListUserAdm from "./Pages/Admin/Crud-Adm";
 import ListUserGrad from "./Pages/Admin/Crud-Grad";
@@ -95,6 +96,10 @@ function App() {
             <Route
               path="usuarios-grad"
               element={<Protected Component={ListUserGrad} />}
+            />
+            <Route
+              path="Administrador-Sistema"
+              element={<Protected Component={AdmSis} />}
             />
             <Route
               path="postulantes"

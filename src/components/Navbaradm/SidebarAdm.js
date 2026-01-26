@@ -41,6 +41,11 @@ const SidebarAdm = () => {
       icon: <FaIcons.FaUserGraduate />,
     },
     {
+      path: "Administrador-Sistema",
+      name: "Adm-Sistema",
+      icon: <FaIcons.FaUsersCog />,
+    },
+    {
       path: "informe2",
       name: "Informes",
       icon: <FaIcons.FaEnvelopeOpenText />,
