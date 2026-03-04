@@ -287,30 +287,13 @@ function AdmSis() {
       setLoading(false);
     }
   };
-  // Estado
-  const [dataRes, setDataRes] = useState([]);
 
-  // Función para obtener datos
-  async function peticionResumenDatos() {
-    try {
-      const res = await axios.get(`${baseUrl}?action=getResumen`);
-      // console.log("Datos recibidos:", res.data);
-      setDataRes(res.data);
-    } catch (error) {
-      console.error("Error al obtener los datos:", error);
-    }
-  }
-
-  // Ejecutar al cargar
-  useEffect(() => {
-    peticionResumenDatos();
-  }, []);
   ///funcion ver contraseña
   const [mostrarContrasena, setMostrarContrasena] = useState(false);
   const toggleMostrarContrasena = () => {
     setMostrarContrasena(!mostrarContrasena);
   };
-  /////Crear Usuario becario
+  /////Crear Usuario administrador sistema
   async function peticionPost(e) {
     e.preventDefault();
     let fd = new FormData();
@@ -342,7 +325,7 @@ function AdmSis() {
       mostrarAlertaError();
     }
   }
-  /////Modificar Usuario becario
+  /////Modificar Usuario administrador sistema
   const peticionPut = async () => {
     // Verifica que dataAdm tiene datos
     const idAdm =
@@ -396,7 +379,7 @@ function AdmSis() {
       console.error("Error en peticionPut:", error);
     }
   };
-  /////Eliminar Usuario becario
+  /////Eliminar Usuario administrador sistema
   async function peticionDelete(id_adm2) {
     const idAdm =
       Array.isArray(dataAdm) && dataAdm.length > 0 ? dataAdm[0].id_adm : null;

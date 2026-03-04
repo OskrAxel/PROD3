@@ -18,7 +18,7 @@ export default function Protected(props) {
   const mostrarAlertaIni = () => {
     Swal.fire({
       showConfirmButton: false,
-      title: "Error!",
+      title: "Sesión Finalizada!",
       text: "Por favor inicie sesión!",
       timer: 5000,
       icon: "error",

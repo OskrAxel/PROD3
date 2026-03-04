@@ -73,8 +73,23 @@ function ListUserAdm() {
     setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
   };
 
+  ///
   const abrirCerrarModalInsertar = () => {
+    if (!modalInsertar) {
+      limpiarCampos();
+    }
     setModalInsertar(!modalInsertar);
+  };
+  ////limpiar modal
+  const limpiarCampos = () => {
+    setUsuarioSeleccionado({
+      nombre: "",
+      apellido: "",
+      id_bec: "",
+      email: "",
+      contrasena_lit: "",
+      celular: "",
+    });
   };
 
   const abrirCerrarModalEditar = () => {
@@ -129,6 +144,11 @@ function ListUserAdm() {
     } finally {
       setLoading(false);
     }
+  };
+  ///funcion ver contraseña
+  const [mostrarContrasena, setMostrarContrasena] = useState(false);
+  const toggleMostrarContrasena = () => {
+    setMostrarContrasena(!mostrarContrasena);
   };
   /////Crear Usuario personal administrativo
   async function peticionPost(e) {
@@ -193,7 +213,7 @@ function ListUserAdm() {
           headers: {
             "Content-Type": "application/json",
           },
-        }
+        },
       );
       console.log(response.data);
 
@@ -227,7 +247,7 @@ function ListUserAdm() {
 
     try {
       const res = await axios.delete(
-        `${baseUrl}?action=deletePer&id_per=${id_per}&usu_modificacion=${idAdm}`
+        `${baseUrl}?action=deletePer&id_per=${id_per}&usu_modificacion=${idAdm}`,
       );
       abrirCerrarModalEliminar();
       peticionGet();
@@ -439,7 +459,7 @@ function ListUserAdm() {
       doc.text(
         `Página ${i} de ${totalPages}`,
         10,
-        doc.internal.pageSize.height - 10
+        doc.internal.pageSize.height - 10,
       );
     }
 
@@ -667,13 +687,32 @@ function ListUserAdm() {
               </FormGroup>
               <FormGroup>
                 <Label>Clave: </Label>
-                <Input
-                  type="password"
-                  className="form-control"
-                  name="contrasena_lit"
-                  value={usuarioSeleccionado.contrasena_lit}
-                  onChange={handleChange}
-                />
+                <div style={{ position: "relative" }}>
+                  <Input
+                    type={mostrarContrasena ? "text" : "password"}
+                    className="form-control"
+                    name="contrasena_lit"
+                    value={usuarioSeleccionado.contrasena_lit}
+                    onChange={handleChange}
+                  />
+                  {/* Icono para mostrar/ocultar */}
+                  <span
+                    onClick={toggleMostrarContrasena}
+                    style={{
+                      position: "absolute",
+                      right: "10px",
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {mostrarContrasena ? (
+                      <FaIcons.FaEyeSlash /> // icono de ocultar
+                    ) : (
+                      <FaIcons.FaEye /> // icono de mostrar
+                    )}
+                  </span>
+                </div>
                 {!isValid.contrasena_lit && (
                   <span style={{ color: "red" }}>
                     La contraseña debe tener al menos 8 caracteres, incluyendo
@@ -771,15 +810,33 @@ function ListUserAdm() {
               </FormGroup>
               <FormGroup>
                 <Label>Clave: </Label>
-                <Input
-                  type="text"
-                  className="form-control"
-                  name="contrasena_lit"
-                  onChange={handleChange}
-                  value={
-                    usuarioSeleccionado && usuarioSeleccionado.contrasena_lit
-                  }
-                />
+                <div style={{ position: "relative" }}>
+                  <Input
+                    type={mostrarContrasena ? "text" : "password"}
+                    className="form-control"
+                    name="contrasena_lit"
+                    onChange={handleChange}
+                    value={
+                      usuarioSeleccionado && usuarioSeleccionado.contrasena_lit
+                    }
+                  />
+                  <span
+                    onClick={toggleMostrarContrasena}
+                    style={{
+                      position: "absolute",
+                      right: "10px",
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {mostrarContrasena ? (
+                      <FaIcons.FaEyeSlash />
+                    ) : (
+                      <FaIcons.FaEye />
+                    )}
+                  </span>
+                </div>
                 {!isValid.contrasena_lit && (
                   <span style={{ color: "red" }}>
                     La contraseña debe tener al menos 8 caracteres, incluyendo

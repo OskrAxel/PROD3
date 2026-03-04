@@ -219,7 +219,23 @@ function ListUser() {
   };
 
   ///
-  const abrirCerrarModalInsertar = () => setModalInsertar(!modalInsertar);
+  const abrirCerrarModalInsertar = () => {
+    if (!modalInsertar) {
+      limpiarCampos();
+    }
+    setModalInsertar(!modalInsertar);
+  };
+  ////limpiar modal
+  const limpiarCampos = () => {
+    setUsuarioSeleccionado({
+      nombre: "",
+      apellido: "",
+      id_bec: "",
+      email: "",
+      contrasena_lit: "",
+      celular: "",
+    });
+  };
   const closeBtnA = (
     <Button
       className="close"
@@ -341,7 +357,11 @@ function ListUser() {
   useEffect(() => {
     peticionResumenDatos();
   }, []);
-
+  ///funcion ver contraseña
+  const [mostrarContrasena, setMostrarContrasena] = useState(false);
+  const toggleMostrarContrasena = () => {
+    setMostrarContrasena(!mostrarContrasena);
+  };
   /////Crear Usuario becario
   async function peticionPost(e) {
     e.preventDefault();
@@ -370,7 +390,7 @@ function ListUser() {
       // console.log(res.data);
       mostrarAlertaN();
       peticionGet();
-      // abrirCerrarModalInsertar();
+      abrirCerrarModalInsertar();
     } catch (error) {
       console.log(error.response?.data || error);
       mostrarAlertaError();
@@ -408,7 +428,7 @@ function ListUser() {
           headers: {
             "Content-Type": "application/json",
           },
-        }
+        },
       );
       console.log(response.data);
 
@@ -442,7 +462,7 @@ function ListUser() {
 
     try {
       const res = await axios.delete(
-        `${baseUrl}?action=deleteBec&id_bec=${id_bec}&usu_modificacion=${idAdm}`
+        `${baseUrl}?action=deleteBec&id_bec=${id_bec}&usu_modificacion=${idAdm}`,
       );
       abrirCerrarModalEliminar();
       peticionGet();
@@ -539,7 +559,7 @@ function ListUser() {
         elemento.apellido.toLowerCase().includes(searchTermLower) ||
         elemento.id_bec.toString().toLowerCase().includes(searchTermLower) ||
         elemento.celular.toString().toLowerCase().includes(searchTermLower) ||
-        elemento.email.toLowerCase().includes(searchTermLower)
+        elemento.email.toLowerCase().includes(searchTermLower),
     );
 
     // Set the data to the filtered array
@@ -692,7 +712,7 @@ function ListUser() {
         n.semestre != null &&
         n.semestre !== "" &&
         n.nota_eva != null &&
-        n.nota_eva !== ""
+        n.nota_eva !== "",
     );
 
     const tableRows = filasFiltradas.map((nota, index) => ({
@@ -744,7 +764,7 @@ function ListUser() {
       doc.text(
         `Página ${i} de ${totalPages}`,
         10,
-        doc.internal.pageSize.getHeight() - 10
+        doc.internal.pageSize.getHeight() - 10,
       );
     }
 
@@ -791,7 +811,7 @@ function ListUser() {
       (nota) =>
         nota.promedio_semestre !== null &&
         nota.promedio_semestre !== undefined &&
-        !isNaN(nota.promedio_semestre)
+        !isNaN(nota.promedio_semestre),
     );
 
     // Agrupar por año y semestre
@@ -823,7 +843,7 @@ function ListUser() {
         const semNumA = parseInt(semA) || 0;
         const semNumB = parseInt(semB) || 0;
         return semNumA - semNumB;
-      }
+      },
     );
 
     const labelsArray = sortedEtiquetas;
@@ -1007,7 +1027,7 @@ function ListUser() {
       doc.text(
         `Página ${i} de ${totalPages}`,
         10,
-        doc.internal.pageSize.height - 10
+        doc.internal.pageSize.height - 10,
       );
     }
 
@@ -1094,7 +1114,7 @@ function ListUser() {
       doc.text(
         `Horario de ${usuario.nombre} ${usuario.apellido}`,
         margin,
-        currentY
+        currentY,
       );
       currentY += 5;
 
@@ -1206,7 +1226,7 @@ function ListUser() {
       doc.text(
         `Página ${i} de ${totalPages}`,
         10,
-        doc.internal.pageSize.height - 10
+        doc.internal.pageSize.height - 10,
       );
     }
 
@@ -1279,7 +1299,7 @@ function ListUser() {
       x - borderMargin,
       y - borderMargin,
       logoWidth + 2 * borderMargin,
-      logoHeight + 2 * borderMargin
+      logoHeight + 2 * borderMargin,
     );
 
     // Agrega la imagen encima del borde
@@ -1317,7 +1337,7 @@ function ListUser() {
       subTitle1X,
       subTitle1Y + 1,
       subTitle1X + subTitle1Width,
-      subTitle1Y + 1
+      subTitle1Y + 1,
     );
 
     // --- Añadir el segundo título "Formulario de Solicitud de Beca" sin subrayado ---
@@ -1703,7 +1723,7 @@ function ListUser() {
     addSection(" II. FORMACION PRIMARIA Y SECUNDARIA", datosCentroEstudios);
     addSection(
       " III. PROCESO DE FORMACION EN EDUCACION SUPERIOR",
-      datosEstudioSuperior
+      datosEstudioSuperior,
     );
     addSection(" IV. DATOS DE LA FAMILIA", datosFamilia);
     addSection(" V. DATOS DE SU CONGREGACION", datosCongre);
@@ -1793,7 +1813,7 @@ function ListUser() {
       doc.text(
         `Horario de ${usuario.nombre} ${usuario.apellido}`,
         marginLeft,
-        currentY
+        currentY,
       );
       currentY += 6;
 
@@ -1804,7 +1824,7 @@ function ListUser() {
         doc.text(
           `Semestre/Año: ${usuario.horario_semestre}`,
           marginLeft,
-          currentY
+          currentY,
         );
         currentY += 6;
       }
@@ -1851,7 +1871,7 @@ function ListUser() {
       doc.text(
         `Página ${i} de ${totalPages}`,
         10,
-        doc.internal.pageSize.getHeight() - 10
+        doc.internal.pageSize.getHeight() - 10,
       );
     }
 
@@ -2459,26 +2479,47 @@ function ListUser() {
                   <option value="bloqueado">Bloqueado</option>
                 </Input>
               </FormGroup>
-              <Label>Correo: </Label>
-              <Input
-                type="text"
-                className="form-control"
-                name="email"
-                value={usuarioSeleccionado.email}
-                onChange={handleChange}
-              />
-              {!isValid.email && (
-                <span style={{ color: "red" }}>Correo no válido</span>
-              )}
               <FormGroup>
-                <Label>Clave: </Label>
+                <Label>Correo: </Label>
                 <Input
-                  type="password"
+                  type="text"
                   className="form-control"
-                  name="contrasena_lit"
-                  value={usuarioSeleccionado.contrasena_lit}
+                  name="email"
+                  value={usuarioSeleccionado.email}
                   onChange={handleChange}
                 />
+                {!isValid.email && (
+                  <span style={{ color: "red" }}>Correo no válido</span>
+                )}
+              </FormGroup>
+              <FormGroup>
+                <Label>Clave: </Label>
+                <div style={{ position: "relative" }}>
+                  <Input
+                    type={mostrarContrasena ? "text" : "password"}
+                    className="form-control"
+                    name="contrasena_lit"
+                    value={usuarioSeleccionado.contrasena_lit}
+                    onChange={handleChange}
+                  />
+                  {/* Icono para mostrar/ocultar */}
+                  <span
+                    onClick={toggleMostrarContrasena}
+                    style={{
+                      position: "absolute",
+                      right: "10px",
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {mostrarContrasena ? (
+                      <FaIcons.FaEyeSlash /> // icono de ocultar
+                    ) : (
+                      <FaIcons.FaEye /> // icono de mostrar
+                    )}
+                  </span>
+                </div>
                 {!isValid.contrasena_lit && (
                   <span style={{ color: "red" }}>
                     La contraseña debe tener al menos 8 caracteres, incluyendo
@@ -2578,15 +2619,33 @@ function ListUser() {
               </FormGroup>
               <FormGroup>
                 <Label>Clave: </Label>
-                <Input
-                  type="password"
-                  className="form-control"
-                  name="contrasena_lit"
-                  onChange={handleChange}
-                  value={
-                    usuarioSeleccionado && usuarioSeleccionado.contrasena_lit
-                  }
-                />
+                <div style={{ position: "relative" }}>
+                  <Input
+                    type={mostrarContrasena ? "text" : "password"}
+                    className="form-control"
+                    name="contrasena_lit"
+                    onChange={handleChange}
+                    value={
+                      usuarioSeleccionado && usuarioSeleccionado.contrasena_lit
+                    }
+                  />
+                  <span
+                    onClick={toggleMostrarContrasena}
+                    style={{
+                      position: "absolute",
+                      right: "10px",
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {mostrarContrasena ? (
+                      <FaIcons.FaEyeSlash />
+                    ) : (
+                      <FaIcons.FaEye />
+                    )}
+                  </span>
+                </div>
                 {!isValid.contrasena_lit && (
                   <span style={{ color: "red" }}>
                     La contraseña debe tener al menos 8 caracteres, incluyendo

@@ -104,9 +104,8 @@ function NavbarAdm(args) {
   };
   //
   const navigate = useNavigate();
-  // LOGOUT
+  // Función para cerrar sesión
   const logoutSub = () => {
-    // Mostrar alerta de confirmación
     Swal.fire({
       title: "¿Está seguro?",
       text: "¿Desea cerrar sesión?",
@@ -119,7 +118,7 @@ function NavbarAdm(args) {
       if (result.isConfirmed) {
         sessionStorage.clear(); // Limpia la sesión
         logoutSubmit(); // Actualiza el estado de autenticación
-        navigate("/"); // Redirige a la página de inicio
+        navigate("/"); // Redirige a la página principal
       }
     });
   };
@@ -177,7 +176,7 @@ function NavbarAdm(args) {
 
       // Filtrar solo los archivos de tipo 'convocatoria'
       const convocatorias = receivedData.filter(
-        (item) => item.tipo_archivo === "convocatoria"
+        (item) => item.tipo_archivo === "convocatoria",
       );
 
       // Obtener el último archivo de convocatoria
@@ -202,7 +201,7 @@ function NavbarAdm(args) {
     var link = document.createElement("a");
     link.setAttribute(
       "href",
-      "data:application/pdf;base64," + selectedItem.archivo_com
+      "data:application/pdf;base64," + selectedItem.archivo_com,
     );
     link.setAttribute("download", selectedItem.nom_doc);
     link.click();
