@@ -278,7 +278,7 @@ const RegPost = () => {
         setErrorMessage(
           date > today
             ? "La fecha no puede ser en el futuro"
-            : "Fecha no válida"
+            : "Fecha no válida",
         );
       } else {
         setErrorMessage(""); // Restablecer mensaje de error si es válido
@@ -1013,12 +1013,12 @@ const RegPost = () => {
           </FormGroup>
           <FormGroup>
             <Label for="preg_diez_post" className="sr-only">
-              En Bolivian Quaker Education BQE-Bo, sostenido mediante sus
-              valores, creemos que todos podemos apoyar al prójimo para ayudar a
-              otros que también necesitan vivir bien. Se usted recibe ayuda de
-              esta Institución. ¿Qué piensas hacer cuando ya seas profesional y
-              estés trabajando para ayudar a otros necesitados, a cambio de la
-              ayuda que podías recibir de BQE-Bo?:
+              La Fundación Quakera para la Educación en Bolivia (BQE-Bo),
+              sostenido mediante sus valores, creemos que todos podemos apoyar
+              al prójimo para ayudar a otros que también necesitan vivir bien.
+              Si usted recibe ayuda de esta Institución. ¿Qué piensa hacer
+              cuando ya sea profesional y estés trabajando para ayudar a otros
+              necesitados, a cambio de la ayuda que podías recibir de BQE-Bo?:
             </Label>
             <Input
               type="text"
