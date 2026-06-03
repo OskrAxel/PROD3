@@ -1,5 +1,16 @@
-import { Routes, Route, useLocation } from "react-router-dom";
-import { Button } from "reactstrap";
+import React, { useState, useEffect, useLocation, Route, Routes } from "react";
+import {
+  Button,
+  Label,
+  FormGroup,
+  Input,
+  Form,
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+} from "reactstrap";
+import * as FaIcons from "react-icons/fa";
 import ListUser from "./Pages/Admin/Crud";
 import AdmSis from "./Pages/Admin/Crud_Admsis";
 import Administrador from "./Pages/Admin/dashboard";
@@ -46,7 +57,7 @@ import Nota10 from "./Pages/Bec/Notas/Nota10";
 
 function App() {
   const location = useLocation(); // Hook para obtener la ubicación actual
-
+  const [modalInsertar, setModalInsertar] = useState(false);
   // Función para encriptar la URL
   const encryptUrl = (url) => {
     return btoa(url); // Encriptar la URL usando Base64
@@ -57,6 +68,10 @@ function App() {
     const url = "/registro";
     const encryptedUrl = encryptUrl(url);
     window.open(atob(encryptedUrl), "_blank"); // Abrir la URL en una nueva pestaña
+  };
+  ///
+  const abrirCerrarModalInsertar = () => {
+    if (!modalInsertar) setModalInsertar(!modalInsertar);
   };
 
   return (
@@ -69,7 +84,14 @@ function App() {
               className="btn btn-warning mt-2 ms-2"
               onClick={handleRegisterClick}
             >
-              Registrar Postulación
+              Postulación
+            </Button>
+            <Button
+              color="success"
+              size="lg"
+              onClick={() => abrirCerrarModalInsertar()}
+            >
+              <FaIcons.FaPlus /> Añadir
             </Button>
           </div>
         )}
@@ -197,6 +219,30 @@ function App() {
 
           <Route path="*" element={<h1>Page not found</h1>} />
         </Routes>
+        {/* Modal añadir usuario */}
+        <Modal isOpen={modalInsertar} toggle={abrirCerrarModalInsertar}>
+          <ModalHeader className="header_mo">Insertar Usuario</ModalHeader>
+          <ModalBody>
+            <Form>
+              <FormGroup>
+                <Label>Nombres: </Label>
+                <Input type="text" className="form-control" name="nombre" />
+              </FormGroup>
+            </Form>
+          </ModalBody>
+          <ModalFooter>
+            <Button color="success" size="lg">
+              Guardar
+            </Button>
+            <Button
+              color="danger"
+              size="lg"
+              onClick={() => abrirCerrarModalInsertar()}
+            >
+              Cancelar
+            </Button>
+          </ModalFooter>
+        </Modal>
       </div>
     </div>
   );
