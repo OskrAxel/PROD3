@@ -35,5 +35,5 @@ root.render(
       </AuthProvider>
     </BrowserRouter>
     <ThemeButton />
-  </React.StrictMode>
+  </React.StrictMode>,
 );

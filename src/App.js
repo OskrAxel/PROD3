@@ -1,14 +1,21 @@
-import React, { useState, useEffect, useLocation, Route, Routes } from "react";
+import { Routes, Route, useLocation, Link } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import axios from "axios";
 import {
   Button,
   Label,
   FormGroup,
-  Input,
   Form,
   Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
+  Card,
+  CardTitle,
+  CardSubtitle,
+  CardText,
+  Row,
+  CardBody,
 } from "reactstrap";
 import * as FaIcons from "react-icons/fa";
 import ListUser from "./Pages/Admin/Crud";
@@ -56,8 +63,11 @@ import Nota9 from "./Pages/Bec/Notas/Nota9";
 import Nota10 from "./Pages/Bec/Notas/Nota10";
 
 function App() {
+  const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
+  const [lista, setLista] = useState([]);
+  const [selectedItem, setSelectedItem] = useState(null);
   const location = useLocation(); // Hook para obtener la ubicación actual
-  const [modalInsertar, setModalInsertar] = useState(false);
+  const [modalRequisitos, setModalRequisitos] = useState(false);
   // Función para encriptar la URL
   const encryptUrl = (url) => {
     return btoa(url); // Encriptar la URL usando Base64
@@ -70,10 +80,64 @@ function App() {
     window.open(atob(encryptedUrl), "_blank"); // Abrir la URL en una nueva pestaña
   };
   ///
-  const abrirCerrarModalInsertar = () => {
-    if (!modalInsertar) setModalInsertar(!modalInsertar);
+  const abrirCerrarModalRequisitos = () => {
+    setModalRequisitos(!modalRequisitos);
+  };
+  /////Obtener convocatoria
+  const getConvocatoria = async () => {
+    // setLoading(true);
+    // setError("");
+    try {
+      const res = await axios.get(`${baseUrl}?action=getConv`);
+      const receivedData =
+        res.data.Convocatorias && Array.isArray(res.data.Convocatorias)
+          ? res.data.Convocatorias
+          : [];
+
+      // Filtrar solo los archivos de tipo 'convocatoria'
+      const convocatorias = receivedData.filter(
+        (item) => item.tipo_archivo === "convocatoria",
+      );
+
+      // Obtener el último archivo de convocatoria
+      const ultimoConvocatoria =
+        convocatorias.length > 0
+          ? convocatorias[convocatorias.length - 1]
+          : null;
+
+      // console.log(ultimoConvocatoria);
+
+      // Si quieres guardar solo el último en el estado
+      setLista(ultimoConvocatoria ? [ultimoConvocatoria] : []);
+    } catch (error) {
+      // setError("Error al cargar los datos");
+    } finally {
+      // setLoading(false);
+    }
+  };
+  ////
+  const handleSelectItem = (item) => {
+    setSelectedItem(item);
+  };
+  ////Descargar PDF
+  const handleDescargarPdf = async () => {
+    var link = document.createElement("a");
+    link.setAttribute(
+      "href",
+      "data:application/pdf;base64," + selectedItem.archivo_com,
+    );
+    link.setAttribute("download", selectedItem.nom_doc);
+    link.click();
+  };
+  ////Boton Cerrar
+  const closeBtn = () => {
+    setSelectedItem(null);
   };
 
+  useEffect(() => {
+    getConvocatoria();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <div className="flex">
       <div className="content w-100">
@@ -84,14 +148,13 @@ function App() {
               className="btn btn-warning mt-2 ms-2"
               onClick={handleRegisterClick}
             >
-              Postulación
+              <FaIcons.FaPlus /> Postulación
             </Button>
             <Button
-              color="success"
-              size="lg"
-              onClick={() => abrirCerrarModalInsertar()}
+              className="btn btn-success mt-2 ms-2"
+              onClick={() => abrirCerrarModalRequisitos()}
             >
-              <FaIcons.FaPlus /> Añadir
+              <FaIcons.FaRegFilePdf /> Requisitos
             </Button>
           </div>
         )}
@@ -219,14 +282,50 @@ function App() {
 
           <Route path="*" element={<h1>Page not found</h1>} />
         </Routes>
-        {/* Modal añadir usuario */}
-        <Modal isOpen={modalInsertar} toggle={abrirCerrarModalInsertar}>
-          <ModalHeader className="header_mo">Insertar Usuario</ModalHeader>
+        {/* Modal añadir Requisitos */}
+        <Modal isOpen={modalRequisitos} toggle={abrirCerrarModalRequisitos}>
+          <ModalHeader className="header_mo">
+            Requisitos y Formularios
+          </ModalHeader>
           <ModalBody>
             <Form>
               <FormGroup>
-                <Label>Nombres: </Label>
-                <Input type="text" className="form-control" name="nombre" />
+                <Label>Convocatorias Disponibles </Label>
+                <div>
+                  <Card>
+                    <div>
+                      {/* Contenido principal */}
+                      <div className="p-2">
+                        <CardTitle tag="h5">Cuentas</CardTitle>
+                        <CardSubtitle className="text-muted" tag="h6">
+                          Becas de educación superior en Universidades y/o
+                          Instituciones Públicas
+                        </CardSubtitle>
+                        <br />
+                        <CardText tag="h6">
+                          <FaIcons.FaRegCalendarAlt className="text-primary" />
+                          <strong> Apertura:</strong>
+                          <br />
+                          <FaIcons.FaRegCalendarTimes className="text-danger" />
+                          <strong> Cierre:</strong>
+                        </CardText>
+                        <CardText>
+                          {lista.map((item) => (
+                            <Link
+                              key={item.id_com}
+                              onClick={() => handleSelectItem(item)}
+                            >
+                              Postulacion
+                            </Link>
+                          ))}
+                        </CardText>
+                      </div>
+                      <div className="icono-tarjeta">
+                        <FaIcons.FaUserGraduate />
+                      </div>
+                    </div>
+                  </Card>
+                </div>
               </FormGroup>
             </Form>
           </ModalBody>
@@ -237,11 +336,68 @@ function App() {
             <Button
               color="danger"
               size="lg"
-              onClick={() => abrirCerrarModalInsertar()}
+              onClick={() => abrirCerrarModalRequisitos()}
             >
               Cancelar
             </Button>
           </ModalFooter>
+        </Modal>
+        {/* Modal VER CONVOCATORIA */}
+        <Modal isOpen={selectedItem !== null} toggle={closeBtn} size="xl">
+          {selectedItem && (
+            <>
+              <ModalHeader className="header_mo">
+                {selectedItem.nom_doc}
+              </ModalHeader>
+              <ModalBody>
+                <Card>
+                  <CardBody className="p-0">
+                    <Row className="justify-content-center">
+                      <object
+                        data={
+                          "data:application/pdf;base64," +
+                          selectedItem.archivo_com
+                        }
+                        type="application/pdf"
+                        alt="archivo_per"
+                        width="400"
+                        height="600"
+                      >
+                        <p>
+                          Tu navegador no puede mostrar este archivo PDF. Puedes
+                          descargarlo
+                          <a
+                            href={
+                              "data:application/pdf;base64," +
+                              selectedItem.archivo_com
+                            }
+                            download
+                          >
+                            aquí
+                          </a>
+                          .
+                        </p>
+                      </object>
+                    </Row>
+                  </CardBody>
+                </Card>
+              </ModalBody>
+              <ModalFooter>
+                <Button
+                  style={{ float: "right" }}
+                  color="success"
+                  size="lg"
+                  onClick={handleDescargarPdf}
+                >
+                  <FaIcons.FaDownload />
+                  Descargar
+                </Button>
+                <Button color="danger" size="lg" onClick={() => closeBtn()}>
+                  Cerrar
+                </Button>
+              </ModalFooter>
+            </>
+          )}
         </Modal>
       </div>
     </div>

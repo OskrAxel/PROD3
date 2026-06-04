@@ -24,3 +24,5 @@ git remote set-url origin https://usuario@direcciondeprovedor.com/proyecto.git
 
 error npm start "react-scripts" no se reconoce como un comando interno o externo:
 npm install  //reinstalar carpeta "node_modules"
+
+git pull //descargar contenido desde un repositorio remoto y actualizar al instante el repositorio local
