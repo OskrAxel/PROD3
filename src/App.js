@@ -1,4 +1,4 @@
-import { Routes, Route, useLocation, Link } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import {
@@ -138,6 +138,13 @@ function App() {
     getConvocatoria();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  ///Descargar formulario
+  const handleDescargarForm = () => {
+    const link = document.createElement("a");
+    link.href = require("./Pages/Admin/documentos/Formularios 2026.xls");
+    link.download = "Formularios 2026.xls";
+    link.click();
+  };
   return (
     <div className="flex">
       <div className="content w-100">
@@ -145,13 +152,15 @@ function App() {
         {location.pathname === "/" && (
           <div>
             <Button
-              className="btn btn-warning mt-2 ms-2"
+              color="warning"
+              className="mt-2 ms-2"
               onClick={handleRegisterClick}
             >
               <FaIcons.FaPlus /> Postulación
             </Button>
             <Button
-              className="btn btn-success mt-2 ms-2"
+              color="primary"
+              className="mt-2 ms-2"
               onClick={() => abrirCerrarModalRequisitos()}
             >
               <FaIcons.FaRegFilePdf /> Requisitos
@@ -284,8 +293,26 @@ function App() {
         </Routes>
         {/* Modal añadir Requisitos */}
         <Modal isOpen={modalRequisitos} toggle={abrirCerrarModalRequisitos}>
-          <ModalHeader className="header_mo">
+          <ModalHeader className="header_mo" style={{ position: "relative" }}>
             Requisitos y Formularios
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={abrirCerrarModalRequisitos}
+              style={{
+                position: "absolute",
+                right: "10px",
+                top: "50%",
+                transform: "translateY(-50%)",
+                background: "transparent",
+                border: "none",
+                color: "white",
+                fontSize: "1.5rem",
+                cursor: "pointer",
+              }}
+            >
+              &times;
+            </button>
           </ModalHeader>
           <ModalBody>
             <Form>
@@ -311,17 +338,17 @@ function App() {
                         </CardText>
                         <CardText>
                           {lista.map((item) => (
-                            <Link
+                            <Button
+                              color="danger"
+                              outline
                               key={item.id_com}
                               onClick={() => handleSelectItem(item)}
                             >
-                              Postulacion
-                            </Link>
+                              <FaIcons.FaRegFilePdf /> Ver y descargar
+                              requisitos
+                            </Button>
                           ))}
                         </CardText>
-                      </div>
-                      <div className="icono-tarjeta">
-                        <FaIcons.FaUserGraduate />
                       </div>
                     </div>
                   </Card>
@@ -330,9 +357,6 @@ function App() {
             </Form>
           </ModalBody>
           <ModalFooter>
-            <Button color="success" size="lg">
-              Guardar
-            </Button>
             <Button
               color="danger"
               size="lg"
@@ -346,8 +370,30 @@ function App() {
         <Modal isOpen={selectedItem !== null} toggle={closeBtn} size="xl">
           {selectedItem && (
             <>
-              <ModalHeader className="header_mo">
+              <ModalHeader
+                className="header_mo"
+                style={{ position: "relative" }}
+              >
                 {selectedItem.nom_doc}
+                {/* Botón de cerrar en el lado derecho */}
+                <button
+                  type="button"
+                  aria-label="Close"
+                  onClick={closeBtn}
+                  style={{
+                    position: "absolute",
+                    right: "10px",
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    background: "transparent",
+                    border: "none",
+                    color: "white",
+                    fontSize: "1.5rem",
+                    cursor: "pointer",
+                  }}
+                >
+                  &times;
+                </button>
               </ModalHeader>
               <ModalBody>
                 <Card>
@@ -385,14 +431,23 @@ function App() {
               <ModalFooter>
                 <Button
                   style={{ float: "right" }}
-                  color="success"
-                  size="lg"
+                  color="primary"
+                  outline
+                  onClick={handleDescargarForm}
+                >
+                  <FaIcons.FaRegFileExcel />
+                  Formulario
+                </Button>
+                <Button
+                  style={{ float: "right" }}
+                  color="primary"
+                  outline
                   onClick={handleDescargarPdf}
                 >
-                  <FaIcons.FaDownload />
-                  Descargar
+                  <FaIcons.FaFilePdf />
+                  Convocatoria
                 </Button>
-                <Button color="danger" size="lg" onClick={() => closeBtn()}>
+                <Button color="danger" onClick={() => closeBtn()}>
                   Cerrar
                 </Button>
               </ModalFooter>
