@@ -75,122 +75,108 @@ function RegPost() {
     }
   }
   return (
-    <div id="main_content">
-      <div className="tra">
-        <div className="tra title-form">
-          <h2 className>Postulación a la Beca</h2>
-        </div>
-        <Form className="frm">
-          <Row>
-            <Col md={6}>
-              <FormGroup>
-                <Label>Nombres: </Label>
-                <Input
-                  type="text"
-                  className="form-control"
-                  name="nombre"
-                  value={usuarioSeleccionado.nombre}
-                  onChange={handleChange}
-                />
-                {!isValid.nombre && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 20 letras y espacios
-                  </span>
-                )}
-              </FormGroup>
-            </Col>
-            <Col md={6}>
-              <FormGroup>
-                <Label>Apellidos: </Label>
-                <Input
-                  type="text"
-                  className="form-control"
-                  name="apellido"
-                  value={usuarioSeleccionado.apellido}
-                  onChange={handleChange}
-                />
-                {!isValid.apellido && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 20 letras y espacios
-                  </span>
-                )}
-              </FormGroup>
-            </Col>
-          </Row>
-          <Row>
-            <Col md={4}>
-              <FormGroup>
-                <Label>Correo: </Label>
-                <Input
-                  type="text"
-                  className="form-control"
-                  name="email"
-                  value={usuarioSeleccionado.email}
-                  onChange={handleChange}
-                />
-                {!isValid.email && (
-                  <span style={{ color: "red" }}>Correo no válido</span>
-                )}
-              </FormGroup>
-            </Col>
-            <Col md={4}>
-              <FormGroup>
-                <Label>Carnet de Identidad: </Label>
-                <Input
-                  type="number"
-                  className="form-control"
-                  name="ci_bec_post"
-                  value={usuarioSeleccionado.ci_bec_post}
-                  onChange={handleChange}
-                />{" "}
-                {!isValid.ci_bec_post && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 20 letras y espacios
-                  </span>
-                )}
-              </FormGroup>
-            </Col>
-            <Col md={4}>
-              <FormGroup>
-                <Label>Celular: </Label>
-                <Input
-                  type="text"
-                  className="form-control"
-                  name="cel_bec_post"
-                  value={usuarioSeleccionado.cel_bec_post}
-                  onChange={handleChange}
-                />
-                {!isValid.cel_bec_post && (
-                  <span style={{ color: "red" }}>Número celular no válido</span>
-                )}
-              </FormGroup>
-            </Col>
-          </Row>
-          <Button
-            color="success"
-            size="lg"
-            onClick={(e) => peticionPost(e)}
-            disabled={
-              !isValid.nombre ||
-              !isValid.apellido ||
-              !isValid.id_per ||
-              !isValid.email ||
-              !isValid.celular ||
-              !isValid.contrasena_lit
-            }
-          >
-            Guardar
-          </Button>
-          <Button
-            color="danger"
-            size="lg"
-            // onClick={() => abrirCerrarModalInsertar()}
-          >
-            Cancelar
-          </Button>
-        </Form>
-      </div>
-    </div>
+    <Form className="frm">
+      <Row>
+        <Col md={6}>
+          <FormGroup>
+            <Label>Nombres: </Label>
+            <Input
+              type="text"
+              className="form-control"
+              name="nombre"
+              value={usuarioSeleccionado.nombre}
+              onChange={handleChange}
+            />
+            {!isValid.nombre && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 20 letras y espacios
+              </span>
+            )}
+          </FormGroup>
+        </Col>
+        <Col md={6}>
+          <FormGroup>
+            <Label>Apellidos: </Label>
+            <Input
+              type="text"
+              className="form-control"
+              name="apellido"
+              value={usuarioSeleccionado.apellido}
+              onChange={handleChange}
+            />
+            {!isValid.apellido && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 20 letras y espacios
+              </span>
+            )}
+          </FormGroup>
+        </Col>
+      </Row>
+      <Row>
+        <Col md={4}>
+          <FormGroup>
+            <Label>Correo: </Label>
+            <Input
+              type="text"
+              className="form-control"
+              name="email"
+              value={usuarioSeleccionado.email}
+              onChange={handleChange}
+            />
+            {!isValid.email && (
+              <span style={{ color: "red" }}>Correo no válido</span>
+            )}
+          </FormGroup>
+        </Col>
+        <Col md={4}>
+          <FormGroup>
+            <Label>Carnet de Identidad: </Label>
+            <Input
+              type="number"
+              className="form-control"
+              name="ci_bec_post"
+              value={usuarioSeleccionado.ci_bec_post}
+              onChange={handleChange}
+            />{" "}
+            {!isValid.ci_bec_post && (
+              <span style={{ color: "red" }}>
+                El texto debe tener como máximo 20 letras y espacios
+              </span>
+            )}
+          </FormGroup>
+        </Col>
+        <Col md={4}>
+          <FormGroup>
+            <Label>Celular: </Label>
+            <Input
+              type="text"
+              className="form-control"
+              name="cel_bec_post"
+              value={usuarioSeleccionado.cel_bec_post}
+              onChange={handleChange}
+            />
+            {!isValid.cel_bec_post && (
+              <span style={{ color: "red" }}>Número celular no válido</span>
+            )}
+          </FormGroup>
+        </Col>
+      </Row>
+      <Button
+        color="success"
+        size="lg"
+        onClick={(e) => peticionPost(e)}
+        disabled={
+          !isValid.nombre ||
+          !isValid.apellido ||
+          !isValid.id_per ||
+          !isValid.email ||
+          !isValid.celular ||
+          !isValid.contrasena_lit
+        }
+      >
+        Guardar
+      </Button>
+    </Form>
   );
 }
 

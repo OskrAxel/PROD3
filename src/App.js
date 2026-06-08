@@ -1,22 +1,6 @@
 import { Routes, Route, useLocation } from "react-router-dom";
-import React, { useState, useEffect } from "react";
-import axios from "axios";
-import {
-  Button,
-  Label,
-  FormGroup,
-  Form,
-  Modal,
-  ModalBody,
-  ModalFooter,
-  ModalHeader,
-  Card,
-  CardTitle,
-  CardSubtitle,
-  CardText,
-  Row,
-  CardBody,
-} from "reactstrap";
+import React, { useState } from "react";
+import { Button } from "reactstrap";
 import * as FaIcons from "react-icons/fa";
 import ListUser from "./Pages/Admin/Crud";
 import AdmSis from "./Pages/Admin/Crud_Admsis";
@@ -29,7 +13,6 @@ import CargaDocA from "./Pages/Admin/CargaDocA";
 import GestionUsuarios from "./Pages/Admin/GestionUsuarios";
 import Protected from "./utils/Protected";
 import LoginBec from "./utils/loginBec";
-import RegPost from "./Pages/Postulantes/RegPost";
 import Becario from "./Pages/Bec/Index";
 import Horarios1 from "./Pages/Bec/Horarios/Horarios1";
 import Horarios2 from "./Pages/Bec/Horarios/Horarios2";
@@ -61,89 +44,26 @@ import Nota7 from "./Pages/Bec/Notas/Nota7";
 import Nota8 from "./Pages/Bec/Notas/Nota8";
 import Nota9 from "./Pages/Bec/Notas/Nota9";
 import Nota10 from "./Pages/Bec/Notas/Nota10";
+import ModalRegPost from "./Pages/Postulantes/ModalRegPost";
+import ModalRequisito from "./Pages/Postulantes/ModalRequisito";
 
 function App() {
-  const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
-  const [lista, setLista] = useState([]);
-  const [selectedItem, setSelectedItem] = useState(null);
   const location = useLocation(); // Hook para obtener la ubicación actual
-  const [modalRequisitos, setModalRequisitos] = useState(false);
-  // Función para encriptar la URL
-  const encryptUrl = (url) => {
-    return btoa(url); // Encriptar la URL usando Base64
-  };
+  ////
+  const [modalOpen, setModalOpen] = useState(false);
 
-  // Manejar el clic en el enlace
+  const toggleModal = () => setModalOpen(!modalOpen);
+
   const handleRegisterClick = () => {
-    const url = "/registro";
-    const encryptedUrl = encryptUrl(url);
-    window.open(atob(encryptedUrl), "_blank"); // Abrir la URL en una nueva pestaña
-  };
-  ///
-  const abrirCerrarModalRequisitos = () => {
-    setModalRequisitos(!modalRequisitos);
-  };
-  /////Obtener convocatoria
-  const getConvocatoria = async () => {
-    // setLoading(true);
-    // setError("");
-    try {
-      const res = await axios.get(`${baseUrl}?action=getConv`);
-      const receivedData =
-        res.data.Convocatorias && Array.isArray(res.data.Convocatorias)
-          ? res.data.Convocatorias
-          : [];
-
-      // Filtrar solo los archivos de tipo 'convocatoria'
-      const convocatorias = receivedData.filter(
-        (item) => item.tipo_archivo === "convocatoria",
-      );
-
-      // Obtener el último archivo de convocatoria
-      const ultimoConvocatoria =
-        convocatorias.length > 0
-          ? convocatorias[convocatorias.length - 1]
-          : null;
-
-      // console.log(ultimoConvocatoria);
-
-      // Si quieres guardar solo el último en el estado
-      setLista(ultimoConvocatoria ? [ultimoConvocatoria] : []);
-    } catch (error) {
-      // setError("Error al cargar los datos");
-    } finally {
-      // setLoading(false);
-    }
+    toggleModal(); // Abre el modal
   };
   ////
-  const handleSelectItem = (item) => {
-    setSelectedItem(item);
-  };
-  ////Descargar PDF
-  const handleDescargarPdf = async () => {
-    var link = document.createElement("a");
-    link.setAttribute(
-      "href",
-      "data:application/pdf;base64," + selectedItem.archivo_com,
-    );
-    link.setAttribute("download", selectedItem.nom_doc);
-    link.click();
-  };
-  ////Boton Cerrar
-  const closeBtn = () => {
-    setSelectedItem(null);
-  };
+  const [modalOpenReq, setModalOpenReq] = useState(false);
 
-  useEffect(() => {
-    getConvocatoria();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  ///Descargar formulario
-  const handleDescargarForm = () => {
-    const link = document.createElement("a");
-    link.href = require("./Pages/Admin/documentos/Formularios 2026.xls");
-    link.download = "Formularios 2026.xls";
-    link.click();
+  const toggleModalReq = () => setModalOpenReq(!modalOpenReq);
+
+  const handleRegisterClickReq = () => {
+    toggleModalReq(); // Abre el modal
   };
   return (
     <div className="flex">
@@ -151,6 +71,7 @@ function App() {
         {/* Mostrar el botón solo en la página inicial */}
         {location.pathname === "/" && (
           <div>
+            {/* Botón para abrir el modal */}
             <Button
               color="warning"
               className="mt-2 ms-2"
@@ -161,18 +82,18 @@ function App() {
             <Button
               color="primary"
               className="mt-2 ms-2"
-              onClick={() => abrirCerrarModalRequisitos()}
+              onClick={handleRegisterClickReq}
             >
               <FaIcons.FaRegFilePdf /> Requisitos
             </Button>
           </div>
         )}
-
+        {/* Modal con el formulario de postulación */}
+        <ModalRegPost isOpen={modalOpen} toggle={toggleModal} />
+        <ModalRequisito isOpen={modalOpenReq} toggle={toggleModalReq} />
         <Routes>
           {/* Ruta para el login */}
           <Route index exact path="/" element={<LoginBec />} />
-          {/* Ruta para el componente RegPost */}
-          <Route path="/registro" element={<RegPost />} />
 
           <Route path="/Administrador" element={<NavbarAdm />}>
             <Route
@@ -291,169 +212,6 @@ function App() {
 
           <Route path="*" element={<h1>Page not found</h1>} />
         </Routes>
-        {/* Modal añadir Requisitos */}
-        <Modal isOpen={modalRequisitos} toggle={abrirCerrarModalRequisitos}>
-          <ModalHeader className="header_mo" style={{ position: "relative" }}>
-            Requisitos y Formularios
-            <button
-              type="button"
-              aria-label="Close"
-              onClick={abrirCerrarModalRequisitos}
-              style={{
-                position: "absolute",
-                right: "10px",
-                top: "50%",
-                transform: "translateY(-50%)",
-                background: "transparent",
-                border: "none",
-                color: "white",
-                fontSize: "1.5rem",
-                cursor: "pointer",
-              }}
-            >
-              &times;
-            </button>
-          </ModalHeader>
-          <ModalBody>
-            <Form>
-              <FormGroup>
-                <Label>Convocatorias Disponibles </Label>
-                <div>
-                  <Card>
-                    <div>
-                      {/* Contenido principal */}
-                      <div className="p-2">
-                        <CardTitle tag="h5">Cuentas</CardTitle>
-                        <CardSubtitle className="text-muted" tag="h6">
-                          Becas de educación superior en Universidades y/o
-                          Instituciones Públicas
-                        </CardSubtitle>
-                        <br />
-                        <CardText tag="h6">
-                          <FaIcons.FaRegCalendarAlt className="text-primary" />
-                          <strong> Apertura:</strong>
-                          <br />
-                          <FaIcons.FaRegCalendarTimes className="text-danger" />
-                          <strong> Cierre:</strong>
-                        </CardText>
-                        <CardText>
-                          {lista.map((item) => (
-                            <Button
-                              color="danger"
-                              outline
-                              key={item.id_com}
-                              onClick={() => handleSelectItem(item)}
-                            >
-                              <FaIcons.FaRegFilePdf /> Ver y descargar
-                              requisitos
-                            </Button>
-                          ))}
-                        </CardText>
-                      </div>
-                    </div>
-                  </Card>
-                </div>
-              </FormGroup>
-            </Form>
-          </ModalBody>
-          <ModalFooter>
-            <Button
-              color="danger"
-              size="lg"
-              onClick={() => abrirCerrarModalRequisitos()}
-            >
-              Cancelar
-            </Button>
-          </ModalFooter>
-        </Modal>
-        {/* Modal VER CONVOCATORIA */}
-        <Modal isOpen={selectedItem !== null} toggle={closeBtn} size="xl">
-          {selectedItem && (
-            <>
-              <ModalHeader
-                className="header_mo"
-                style={{ position: "relative" }}
-              >
-                {selectedItem.nom_doc}
-                {/* Botón de cerrar en el lado derecho */}
-                <button
-                  type="button"
-                  aria-label="Close"
-                  onClick={closeBtn}
-                  style={{
-                    position: "absolute",
-                    right: "10px",
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    background: "transparent",
-                    border: "none",
-                    color: "white",
-                    fontSize: "1.5rem",
-                    cursor: "pointer",
-                  }}
-                >
-                  &times;
-                </button>
-              </ModalHeader>
-              <ModalBody>
-                <Card>
-                  <CardBody className="p-0">
-                    <Row className="justify-content-center">
-                      <object
-                        data={
-                          "data:application/pdf;base64," +
-                          selectedItem.archivo_com
-                        }
-                        type="application/pdf"
-                        alt="archivo_per"
-                        width="400"
-                        height="600"
-                      >
-                        <p>
-                          Tu navegador no puede mostrar este archivo PDF. Puedes
-                          descargarlo
-                          <a
-                            href={
-                              "data:application/pdf;base64," +
-                              selectedItem.archivo_com
-                            }
-                            download
-                          >
-                            aquí
-                          </a>
-                          .
-                        </p>
-                      </object>
-                    </Row>
-                  </CardBody>
-                </Card>
-              </ModalBody>
-              <ModalFooter>
-                <Button
-                  style={{ float: "right" }}
-                  color="primary"
-                  outline
-                  onClick={handleDescargarForm}
-                >
-                  <FaIcons.FaRegFileExcel />
-                  Formulario
-                </Button>
-                <Button
-                  style={{ float: "right" }}
-                  color="primary"
-                  outline
-                  onClick={handleDescargarPdf}
-                >
-                  <FaIcons.FaFilePdf />
-                  Convocatoria
-                </Button>
-                <Button color="danger" onClick={() => closeBtn()}>
-                  Cerrar
-                </Button>
-              </ModalFooter>
-            </>
-          )}
-        </Modal>
       </div>
     </div>
   );
