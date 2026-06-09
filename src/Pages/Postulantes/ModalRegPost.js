@@ -1,3 +1,4 @@
+// react.js
 import React, { useState } from "react";
 import {
   Modal,
@@ -13,7 +14,6 @@ import {
 } from "reactstrap";
 import axios from "axios";
 import Swal from "sweetalert2";
-// import RegPost from "./RegPost"; // Ajusta la ruta si es necesario
 
 const ModalRegPost = ({ isOpen, toggle }) => {
   const [usuarioSeleccionado, setUsuarioSeleccionado] = useState({
@@ -23,17 +23,19 @@ const ModalRegPost = ({ isOpen, toggle }) => {
     ci_bec_post: "",
     cel_bec_post: "",
   });
+
   const validation = {
     nombre_post: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
     apellido_post: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
     ci_bec_post: { regex: /^\d{6,12}$/, isValid: true },
-    cel_bec_post: { regex: /^\d{8,8}$/, isValid: true },
+    cel_bec_post: { regex: /^\d{8}$/, isValid: true },
     email_post: {
       regex:
         /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/,
       isValid: false,
     },
   };
+
   const [isValid, setIsValid] = useState({
     nombre_post: true,
     apellido_post: true,
@@ -41,74 +43,106 @@ const ModalRegPost = ({ isOpen, toggle }) => {
     cel_bec_post: true,
     ci_bec_post: true,
   });
+
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setUsuarioSeleccionado((prevState) => ({ ...prevState, [name]: value }));
-
+    setUsuarioSeleccionado((prev) => ({ ...prev, [name]: value }));
     const isValidValue = validation[name].regex.test(value);
-    setIsValid((prevState) => ({ ...prevState, [name]: isValidValue }));
+    setIsValid((prev) => ({ ...prev, [name]: isValidValue }));
   };
-  ////Añadir postulante
-  const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
-  /////Crear Usuario Postulante
-  async function peticionPost(e) {
-    e.preventDefault();
-    const data = {
-      nombre_post: usuarioSeleccionado.nombre_post,
-      apellido_post: usuarioSeleccionado.apellido_post,
-      ci_bec_post: usuarioSeleccionado.ci_bec_post,
-      email_post: usuarioSeleccionado.email_post,
-      cel_bec_post: usuarioSeleccionado.cel_bec_post,
-    };
 
-    try {
-      const res = await axios.post(`${baseUrl}?action=addPostReg`, data, {
-        headers: { "Content-Type": "application/json" },
-      });
-      console.log(res.data);
-      mostrarAlertaN();
-    } catch (error) {
-      console.log(error.response?.data || error);
-      mostrarAlertaError();
-    }
-  }
-  ////ALERTAS
-  const mostrarAlertaN = () => {
-    Swal.fire({
-      confirmButtonColor: "#2E8B57",
-      title: "Éxito!",
-      text: "Nuevo usuario registrado correctamente.",
-      timer: 5000,
-      icon: "success",
-    });
-  };
+  // Alertas
   const mostrarAlertaError = () => {
     Swal.fire({
       confirmButtonColor: "#2E8B57",
       title: "Error!",
       text: "No se pudo registrar.",
       timer: 5000,
-      icon: "error", // corregido aquí
+      icon: "error",
     });
   };
+
+  const mostrarAlertaC = () => {
+    Swal.fire({
+      confirmButtonColor: "#2E8B57",
+      title: "Éxito!",
+      text: "Documento Cargado.",
+      timer: 5000,
+      icon: "success",
+    });
+  };
+
+  const [isEnabled, setIsEnabled] = useState(false);
+  const [imagenDoc, setImagenDoc] = useState(null);
+
+  const handleFileChange = (e) => {
+    if (e.target.files && e.target.files[0]) {
+      setImagenDoc(e.target.files[0]);
+      setIsEnabled(true);
+    } else {
+      setImagenDoc(null);
+      setIsEnabled(false);
+    }
+  };
+
+  const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
+
+  const handleSubmit = async () => {
+    try {
+      if (!imagenDoc) {
+        alert("Por favor, selecciona un documento antes de guardar.");
+        return;
+      }
+
+      const data = {
+        ...usuarioSeleccionado,
+      };
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const base64Data = reader.result.split(",")[1]; // cadena base64
+        data.archivo_form = base64Data;
+
+        // Enviar datos como JSON
+        const res = await axios.post(`${baseUrl}?action=addPostReg`, data, {
+          headers: { "Content-Type": "application/json" },
+        });
+        if (res.data.msg) {
+          mostrarAlertaC();
+          // Limpiar campos
+          setUsuarioSeleccionado({
+            nombre_post: "",
+            apellido_post: "",
+            email_post: "",
+            ci_bec_post: "",
+            cel_bec_post: "",
+          });
+          setImagenDoc(null);
+          setIsEnabled(false);
+        } else {
+          mostrarAlertaError();
+        }
+        console.log("Respuesta del servidor:", res.data);
+      };
+      reader.readAsDataURL(imagenDoc);
+    } catch (error) {
+      console.error("Error en la petición:", error);
+      mostrarAlertaError();
+    }
+  };
+
   return (
     <Modal isOpen={isOpen} toggle={toggle} size="lg">
-      <ModalHeader
-        className="header_mo"
-        style={{ position: "relative" }}
-        toggle={toggle}
-      >
-        Postulación a la Beca
-      </ModalHeader>
+      <ModalHeader toggle={toggle}>Postulación a la Beca</ModalHeader>
       <ModalBody>
         <Form>
+          {/* Campos */}
           <Row>
             <Col md={6}>
               <FormGroup>
-                <Label>Nombres: </Label>
+                <Label>Nombres:</Label>
                 <Input
                   type="text"
-                  className="form-control"
                   name="nombre_post"
                   value={usuarioSeleccionado.nombre_post}
                   onChange={handleChange}
@@ -122,10 +156,9 @@ const ModalRegPost = ({ isOpen, toggle }) => {
             </Col>
             <Col md={6}>
               <FormGroup>
-                <Label>Apellidos: </Label>
+                <Label>Apellidos:</Label>
                 <Input
                   type="text"
-                  className="form-control"
                   name="apellido_post"
                   value={usuarioSeleccionado.apellido_post}
                   onChange={handleChange}
@@ -138,13 +171,13 @@ const ModalRegPost = ({ isOpen, toggle }) => {
               </FormGroup>
             </Col>
           </Row>
+          {/* Otros campos */}
           <Row>
             <Col md={4}>
               <FormGroup>
-                <Label>Correo: </Label>
+                <Label>Correo:</Label>
                 <Input
                   type="text"
-                  className="form-control"
                   name="email_post"
                   value={usuarioSeleccionado.email_post}
                   onChange={handleChange}
@@ -156,14 +189,13 @@ const ModalRegPost = ({ isOpen, toggle }) => {
             </Col>
             <Col md={4}>
               <FormGroup>
-                <Label>Carnet de Identidad: </Label>
+                <Label>Carnet de Identidad:</Label>
                 <Input
                   type="number"
-                  className="form-control"
                   name="ci_bec_post"
                   value={usuarioSeleccionado.ci_bec_post}
                   onChange={handleChange}
-                />{" "}
+                />
                 {!isValid.ci_bec_post && (
                   <span style={{ color: "red" }}>Formato no válido</span>
                 )}
@@ -171,10 +203,9 @@ const ModalRegPost = ({ isOpen, toggle }) => {
             </Col>
             <Col md={4}>
               <FormGroup>
-                <Label>Celular: </Label>
+                <Label>Celular:</Label>
                 <Input
                   type="text"
-                  className="form-control"
                   name="cel_bec_post"
                   value={usuarioSeleccionado.cel_bec_post}
                   onChange={handleChange}
@@ -185,19 +216,34 @@ const ModalRegPost = ({ isOpen, toggle }) => {
               </FormGroup>
             </Col>
           </Row>
+          {/* Archivo */}
+          <Row>
+            <Col md={12}>
+              <FormGroup>
+                <Label>Documentos:</Label>
+                <Input
+                  type="file"
+                  accept="application/*"
+                  onChange={handleFileChange}
+                />
+              </FormGroup>
+            </Col>
+          </Row>
+          {/* Botón */}
           <Button
             color="success"
             size="lg"
-            onClick={(e) => peticionPost(e)}
+            onClick={handleSubmit}
             disabled={
               !isValid.nombre_post ||
               !isValid.apellido_post ||
               !isValid.ci_bec_post ||
               !isValid.email_post ||
-              !isValid.cel_bec_post
+              !isValid.cel_bec_post ||
+              !isEnabled
             }
           >
-            Guardar
+            Guardar y Cargar
           </Button>
         </Form>
       </ModalBody>
