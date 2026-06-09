@@ -17,27 +17,27 @@ import Swal from "sweetalert2";
 
 const ModalRegPost = ({ isOpen, toggle }) => {
   const [usuarioSeleccionado, setUsuarioSeleccionado] = useState({
-    nombre: "",
-    apellido: "",
-    email: "",
+    nombre_post: "",
+    apellido_post: "",
+    email_post: "",
     ci_bec_post: "",
     cel_bec_post: "",
   });
   const validation = {
-    nombre: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
-    apellido: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
+    nombre_post: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
+    apellido_post: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
     ci_bec_post: { regex: /^\d{6,12}$/, isValid: true },
     cel_bec_post: { regex: /^\d{8,8}$/, isValid: true },
-    email: {
+    email_post: {
       regex:
         /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/,
       isValid: false,
     },
   };
   const [isValid, setIsValid] = useState({
-    nombre: true,
-    apellido: true,
-    email: false,
+    nombre_post: true,
+    apellido_post: true,
+    email_post: false,
     cel_bec_post: true,
     ci_bec_post: true,
   });
@@ -50,41 +50,47 @@ const ModalRegPost = ({ isOpen, toggle }) => {
   };
   ////Añadir postulante
   const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
-  /////Registrar postulante
-  // const [dataAdm, setDataAdm] = useState({});
+  /////Crear Usuario Postulante
   async function peticionPost(e) {
     e.preventDefault();
-    let fd = new FormData();
-    fd.append("nombre", usuarioSeleccionado.nombre);
-    fd.append("apellido", usuarioSeleccionado.apellido);
-    fd.append("email", usuarioSeleccionado.email);
-    fd.append("contrasena_lit", usuarioSeleccionado.contrasena_lit);
-    fd.append("celular", usuarioSeleccionado.celular);
-    fd.append("id_per", usuarioSeleccionado.id_per);
-
-    // // Acceder directamente a la primera posición del array
-    // if (Array.isArray(dataAdm) && dataAdm.length > 0 && dataAdm[0].id_adm) {
-    //   const idAdm = dataAdm[0].id_adm;
-    //   fd.append("usu_creacion", idAdm);
-    // } else {
-    //   console.error("No se encontró id_adm");
-    //   return; // Detener envío si no hay id_adm
-    // }
+    const data = {
+      nombre_post: usuarioSeleccionado.nombre_post,
+      apellido_post: usuarioSeleccionado.apellido_post,
+      ci_bec_post: usuarioSeleccionado.ci_bec_post,
+      email_post: usuarioSeleccionado.email_post,
+      cel_bec_post: usuarioSeleccionado.cel_bec_post,
+    };
 
     try {
-      // const res =
-      await axios.post(`${baseUrl}?action=addPer`, fd);
-      // console.log(res.data);
-    } catch (error) {
-      console.log(error);
-      Swal.fire({
-        icon: "error",
-        title: "Error",
-        text: "Ha ocurrido un error al cargar los datos.",
-        footer: `Código de error: ${error.response.status}`,
+      const res = await axios.post(`${baseUrl}?action=addPostReg`, data, {
+        headers: { "Content-Type": "application/json" },
       });
+      console.log(res.data);
+      mostrarAlertaN();
+    } catch (error) {
+      console.log(error.response?.data || error);
+      mostrarAlertaError();
     }
   }
+  ////ALERTAS
+  const mostrarAlertaN = () => {
+    Swal.fire({
+      confirmButtonColor: "#2E8B57",
+      title: "Éxito!",
+      text: "Nuevo usuario registrado correctamente.",
+      timer: 5000,
+      icon: "success",
+    });
+  };
+  const mostrarAlertaError = () => {
+    Swal.fire({
+      confirmButtonColor: "#2E8B57",
+      title: "Error!",
+      text: "No se pudo registrar.",
+      timer: 5000,
+      icon: "error", // corregido aquí
+    });
+  };
   return (
     <Modal isOpen={isOpen} toggle={toggle} size="lg">
       <ModalHeader
@@ -95,7 +101,7 @@ const ModalRegPost = ({ isOpen, toggle }) => {
         Postulación a la Beca
       </ModalHeader>
       <ModalBody>
-        <Form className="frm">
+        <Form>
           <Row>
             <Col md={6}>
               <FormGroup>
@@ -103,11 +109,11 @@ const ModalRegPost = ({ isOpen, toggle }) => {
                 <Input
                   type="text"
                   className="form-control"
-                  name="nombre"
-                  value={usuarioSeleccionado.nombre}
+                  name="nombre_post"
+                  value={usuarioSeleccionado.nombre_post}
                   onChange={handleChange}
                 />
-                {!isValid.nombre && (
+                {!isValid.nombre_post && (
                   <span style={{ color: "red" }}>
                     El texto debe tener como máximo 20 letras y espacios
                   </span>
@@ -120,11 +126,11 @@ const ModalRegPost = ({ isOpen, toggle }) => {
                 <Input
                   type="text"
                   className="form-control"
-                  name="apellido"
-                  value={usuarioSeleccionado.apellido}
+                  name="apellido_post"
+                  value={usuarioSeleccionado.apellido_post}
                   onChange={handleChange}
                 />
-                {!isValid.apellido && (
+                {!isValid.apellido_post && (
                   <span style={{ color: "red" }}>
                     El texto debe tener como máximo 20 letras y espacios
                   </span>
@@ -139,11 +145,11 @@ const ModalRegPost = ({ isOpen, toggle }) => {
                 <Input
                   type="text"
                   className="form-control"
-                  name="email"
-                  value={usuarioSeleccionado.email}
+                  name="email_post"
+                  value={usuarioSeleccionado.email_post}
                   onChange={handleChange}
                 />
-                {!isValid.email && (
+                {!isValid.email_post && (
                   <span style={{ color: "red" }}>Correo no válido</span>
                 )}
               </FormGroup>
@@ -159,9 +165,7 @@ const ModalRegPost = ({ isOpen, toggle }) => {
                   onChange={handleChange}
                 />{" "}
                 {!isValid.ci_bec_post && (
-                  <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 20 letras y espacios
-                  </span>
+                  <span style={{ color: "red" }}>Formato no válido</span>
                 )}
               </FormGroup>
             </Col>
@@ -186,12 +190,11 @@ const ModalRegPost = ({ isOpen, toggle }) => {
             size="lg"
             onClick={(e) => peticionPost(e)}
             disabled={
-              !isValid.nombre ||
-              !isValid.apellido ||
-              !isValid.id_per ||
-              !isValid.email ||
-              !isValid.celular ||
-              !isValid.contrasena_lit
+              !isValid.nombre_post ||
+              !isValid.apellido_post ||
+              !isValid.ci_bec_post ||
+              !isValid.email_post ||
+              !isValid.cel_bec_post
             }
           >
             Guardar
