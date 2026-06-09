@@ -78,7 +78,8 @@ function LoginBec() {
     })
       .then((response) => response.json())
       .then((response) => {
-        const resultMsg = response[0].result;
+        console.log("Respuesta del fetch:", response);
+        const resultMsg = response.result; // Cambio aquí
 
         if (
           resultMsg === "Usuario no válido!" ||
@@ -111,7 +112,7 @@ function LoginBec() {
         }
       })
       .catch((err) => {
-        setError(err);
+        setError(err.message || err.toString());
         console.log(err);
       });
   };
