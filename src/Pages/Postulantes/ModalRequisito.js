@@ -103,7 +103,7 @@ const ModalRequisito = ({ isOpen, toggle }) => {
                   <div>
                     {/* Contenido principal */}
                     <div className="p-2">
-                      <CardTitle tag="h5">Cuentas</CardTitle>
+                      <CardTitle tag="h5">Becas</CardTitle>
                       <CardSubtitle className="text-muted" tag="h6">
                         Becas de educación superior en Universidades y/o
                         Instituciones Públicas
