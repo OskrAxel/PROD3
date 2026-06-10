@@ -37,11 +37,11 @@ const ModalRegPost = ({ isOpen, toggle }) => {
   };
 
   const [isValid, setIsValid] = useState({
-    nombre_post: true,
-    apellido_post: true,
+    nombre_post: false,
+    apellido_post: false,
     email_post: false,
-    cel_bec_post: true,
-    ci_bec_post: true,
+    cel_bec_post: false,
+    ci_bec_post: false,
   });
 
   const handleChange = (e) => {
@@ -61,6 +61,15 @@ const ModalRegPost = ({ isOpen, toggle }) => {
       icon: "error",
     });
   };
+  const mostrarAlertaErrorPDF = () => {
+    Swal.fire({
+      confirmButtonColor: "#2E8B57",
+      title: "Error!",
+      text: "Por favor, selecciona un archivo PDF válido.",
+      timer: 5000,
+      icon: "error",
+    });
+  };
 
   const mostrarAlertaC = () => {
     Swal.fire({
@@ -71,16 +80,36 @@ const ModalRegPost = ({ isOpen, toggle }) => {
       icon: "success",
     });
   };
-
+  const [isEnabledPDF, setIsEnabledPDF] = useState(false);
   const [isEnabled, setIsEnabled] = useState(false);
-  const [imagenDoc, setImagenDoc] = useState(null);
+  const [archivoPDF, setArchivoPDF] = useState(null);
+  const [archivoOtro, setArchivoOtro] = useState(null);
 
+  // Para PDF
+  const handleFileChangePDF = (e) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      if (file.type === "application/pdf") {
+        setArchivoPDF(file);
+        setIsEnabledPDF(true);
+      } else {
+        mostrarAlertaErrorPDF();
+        setArchivoPDF(null);
+        setIsEnabledPDF(false);
+      }
+    } else {
+      setArchivoPDF(null);
+      setIsEnabledPDF(false);
+    }
+  };
+
+  // Para otros archivos
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files[0]) {
-      setImagenDoc(e.target.files[0]);
+      setArchivoOtro(e.target.files[0]);
       setIsEnabled(true);
     } else {
-      setImagenDoc(null);
+      setArchivoOtro(null);
       setIsEnabled(false);
     }
   };
@@ -88,43 +117,55 @@ const ModalRegPost = ({ isOpen, toggle }) => {
   const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
 
   const handleSubmit = async () => {
+    if (!archivoPDF) {
+      alert("Debe seleccionar un documento PDF válido antes de guardar.");
+      return;
+    }
     try {
-      if (!imagenDoc) {
-        alert("Por favor, selecciona un documento antes de guardar.");
+      if (!archivoPDF || !archivoOtro) {
+        alert("Por favor, selecciona ambos archivos antes de guardar.");
         return;
       }
 
+      const fileToBase64 = (file) => {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            resolve(reader.result.split(",")[1]);
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      };
+
+      const base64PDF = await fileToBase64(archivoPDF);
+      const base64Otro = await fileToBase64(archivoOtro);
+
       const data = {
         ...usuarioSeleccionado,
+        archivo_pdf: base64PDF,
+        archivo_otro: base64Otro,
       };
 
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const base64Data = reader.result.split(",")[1]; // cadena base64
-        data.archivo_form = base64Data;
+      const res = await axios.post(`${baseUrl}?action=addPostReg`, data, {
+        headers: { "Content-Type": "application/json" },
+      });
 
-        // Enviar datos como JSON
-        const res = await axios.post(`${baseUrl}?action=addPostReg`, data, {
-          headers: { "Content-Type": "application/json" },
+      if (res.data.msg) {
+        mostrarAlertaC();
+        // Limpieza
+        setUsuarioSeleccionado({
+          nombre_post: "",
+          apellido_post: "",
+          email_post: "",
+          ci_bec_post: "",
+          cel_bec_post: "",
         });
-        if (res.data.msg) {
-          mostrarAlertaC();
-          // Limpiar campos
-          setUsuarioSeleccionado({
-            nombre_post: "",
-            apellido_post: "",
-            email_post: "",
-            ci_bec_post: "",
-            cel_bec_post: "",
-          });
-          setImagenDoc(null);
-          setIsEnabled(false);
-        } else {
-          mostrarAlertaError();
-        }
-        console.log("Respuesta del servidor:", res.data);
-      };
-      reader.readAsDataURL(imagenDoc);
+        setArchivoPDF(null);
+        setArchivoOtro(null);
+      } else {
+        mostrarAlertaError();
+      }
     } catch (error) {
       console.error("Error en la petición:", error);
       mostrarAlertaError();
@@ -133,7 +174,9 @@ const ModalRegPost = ({ isOpen, toggle }) => {
 
   return (
     <Modal isOpen={isOpen} toggle={toggle} size="lg">
-      <ModalHeader toggle={toggle}>Postulación a la Beca</ModalHeader>
+      <ModalHeader className="header_mo" toggle={toggle}>
+        Postulación a la Beca
+      </ModalHeader>
       <ModalBody>
         <Form>
           {/* Campos */}
@@ -221,6 +264,18 @@ const ModalRegPost = ({ isOpen, toggle }) => {
             <Col md={12}>
               <FormGroup>
                 <Label>Documentos:</Label>
+                <Label tag="h6" className="text-danger">
+                  <strong>Requisitos en PDF:</strong>
+                </Label>
+                <Input
+                  type="file"
+                  accept="application/pdf"
+                  onChange={handleFileChangePDF}
+                />
+
+                <Label tag="h6" className="text-success">
+                  <strong>Formulario en Excel o archivo adicional:</strong>
+                </Label>
                 <Input
                   type="file"
                   accept="application/*"
@@ -240,7 +295,8 @@ const ModalRegPost = ({ isOpen, toggle }) => {
               !isValid.ci_bec_post ||
               !isValid.email_post ||
               !isValid.cel_bec_post ||
-              !isEnabled
+              !isEnabled ||
+              !isEnabledPDF
             }
           >
             Guardar y Cargar
