@@ -75,7 +75,7 @@ const ModalRegPost = ({ isOpen, toggle }) => {
     Swal.fire({
       confirmButtonColor: "#2E8B57",
       title: "Éxito!",
-      text: "Documento Cargado.",
+      text: "Registro exitoso.",
       timer: 5000,
       icon: "success",
     });
@@ -163,6 +163,7 @@ const ModalRegPost = ({ isOpen, toggle }) => {
         });
         setArchivoPDF(null);
         setArchivoOtro(null);
+        toggle();
       } else {
         mostrarAlertaError();
       }
@@ -274,11 +275,11 @@ const ModalRegPost = ({ isOpen, toggle }) => {
                 />
 
                 <Label tag="h6" className="text-success">
-                  <strong>Formulario en Excel o archivo adicional:</strong>
+                  <strong>Formulario en Excel:</strong>
                 </Label>
                 <Input
                   type="file"
-                  accept="application/*"
+                  accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
                   onChange={handleFileChange}
                 />
               </FormGroup>

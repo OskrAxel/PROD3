@@ -41,6 +41,7 @@ function ListUserPost() {
     nombre_post: "",
     apellido_post: "",
     ci_bec_post: "",
+    email_post: "",
     reg_estud_post: "",
     instsup_post: "",
     fac_inst_post: "",
@@ -184,7 +185,7 @@ function ListUserPost() {
         res.data.Postulantes && Array.isArray(res.data.Postulantes)
           ? res.data.Postulantes
           : [];
-      // console.log(receivedData);
+      console.log(receivedData);
       setTablaUsuarios(receivedData);
       setDataP(receivedData);
     } catch (error) {
@@ -307,7 +308,7 @@ function ListUserPost() {
     try {
       // const res =
       await axios.delete(
-        `${baseUrl}?action=deletePost&ci_bec_post=${ci_bec_post}&usu_modificacion=${idAdm}`
+        `${baseUrl}?action=deletePost&ci_bec_post=${ci_bec_post}&usu_modificacion=${idAdm}`,
       );
       abrirCerrarModalEliminar();
       peticionGet();
@@ -317,7 +318,30 @@ function ListUserPost() {
       console.error("Error en peticionDelete:", error);
     }
   }
+  ///descargar archivo
+  const descargarArchivoBase64 = (base64Data, filename, mimeType) => {
+    try {
+      // Si la cadena base64 tiene encabezado "data:...;base64,", elimínalo
+      const cleanBase64 = base64Data.replace(/^data:.*;base64,/, "");
 
+      const byteCharacters = atob(cleanBase64);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+      const blob = new Blob([byteArray], { type: mimeType });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("Error al descargar el archivo:", err);
+    }
+  };
+  ////
   const seleccionarUsuario = (Usuario, caso) => {
     setUsuarioSeleccionado(Usuario);
     // console.log("Usuario seleccionado:", Usuario);
@@ -546,7 +570,7 @@ function ListUserPost() {
       doc.text(
         `Página ${i} de ${totalPages}`,
         10,
-        doc.internal.pageSize.height - 10
+        doc.internal.pageSize.height - 10,
       );
     }
 
@@ -603,7 +627,7 @@ function ListUserPost() {
       x - borderMargin,
       y - borderMargin,
       logoWidth + 2 * borderMargin,
-      logoHeight + 2 * borderMargin
+      logoHeight + 2 * borderMargin,
     );
     // Imagen en el borde
     doc.addImage(imageUrl, "PNG", x, y, logoWidth, logoHeight);
@@ -639,7 +663,7 @@ function ListUserPost() {
       subTitle1X,
       subTitle1Y + 1,
       subTitle1X + subTitle1Width,
-      subTitle1Y + 1
+      subTitle1Y + 1,
     );
 
     // Segundo subtítulo "Formulario de Solicitud de Beca"
@@ -723,7 +747,7 @@ function ListUserPost() {
 
         currentY = ensureSpaceQA(
           currentY,
-          totalQuestionHeight + totalAnswerHeight + 4
+          totalQuestionHeight + totalAnswerHeight + 4,
         );
 
         // Escribir pregunta
@@ -967,7 +991,7 @@ function ListUserPost() {
       doc.text(
         `Página ${i} de ${totalPages}`,
         10,
-        doc.internal.pageSize.getHeight() - 10
+        doc.internal.pageSize.getHeight() - 10,
       );
     }
 
@@ -1058,6 +1082,30 @@ function ListUserPost() {
                 </span>
               </th>
               <th>
+                <span onClick={() => handleSortingChange("email_post")}>
+                  Correo
+                  {sortField === "email_post" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "email_post" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              <th>
+                <span onClick={() => handleSortingChange("cel_bec_post")}>
+                  Celular
+                  {sortField === "cel_bec_post" && order === "asc" ? (
+                    <FaIcons.FaSortUp />
+                  ) : sortField === "cel_bec_post" && order === "desc" ? (
+                    <FaIcons.FaSortDown />
+                  ) : (
+                    <FaIcons.FaSort />
+                  )}
+                </span>
+              </th>
+              {/* <th>
                 <span onClick={() => handleSortingChange("carr_post")}>
                   Carrera
                   {sortField === "carr_post" && order === "asc" ? (
@@ -1068,8 +1116,8 @@ function ListUserPost() {
                     <FaIcons.FaSort />
                   )}
                 </span>
-              </th>
-              <th>
+              </th> */}
+              {/* <th>
                 <span onClick={() => handleSortingChange("instsup_post")}>
                   N. Institución
                   {sortField === "instsup_post" && order === "asc" ? (
@@ -1080,8 +1128,8 @@ function ListUserPost() {
                     <FaIcons.FaSort />
                   )}
                 </span>
-              </th>
-              <th>
+              </th> */}
+              {/* <th>
                 <span onClick={() => handleSortingChange("dirinst_post")}>
                   D. Institución
                   {sortField === "dirinst_post" && order === "asc" ? (
@@ -1092,7 +1140,7 @@ function ListUserPost() {
                     <FaIcons.FaSort />
                   )}
                 </span>
-              </th>
+              </th> */}
               <th>
                 <span onClick={() => handleSortingChange("ci_bec_post")}>
                   CI Identidad
@@ -1114,17 +1162,46 @@ function ListUserPost() {
                 <td>{index + 1}</td>
                 <td>{Usuario.nombre_post}</td>
                 <td>{Usuario.apellido_post}</td>
-                <td>{Usuario.carr_post}</td>
-                <td>{Usuario.instsup_post}</td>
-                <td>{Usuario.dirinst_post}</td>
+                <td>{Usuario.email_post}</td>
+                <td>{Usuario.cel_bec_post}</td>
+                {/* <td>{Usuario.carr_post}</td> */}
+                {/* <td>{Usuario.instsup_post}</td>
+                <td>{Usuario.dirinst_post}</td> */}
                 <td>{Usuario.ci_bec_post}</td>
                 <td>
                   <Button
+                    color="danger"
+                    outline
+                    onClick={() =>
+                      descargarArchivoBase64(
+                        Usuario.archivo_pdf,
+                        "Requisitos.pdf",
+                        "application/pdf",
+                      )
+                    }
+                  >
+                    PDF
+                  </Button>
+                  {"  "}
+                  <Button
+                    color="success"
+                    outline
+                    onClick={() =>
+                      descargarArchivoBase64(
+                        Usuario.archivo_otro,
+                        "Formularios 2026.xls",
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                      )
+                    }
+                  >
+                    Excel
+                  </Button>
+                  {/* <Button
                     color="primary"
                     onClick={() => seleccionarUsuario(Usuario, "Perfil")}
                   >
                     Ver Datos
-                  </Button>{" "}
+                  </Button>{" "} */}
                   {"  "}
                   <Button
                     color="warning"
