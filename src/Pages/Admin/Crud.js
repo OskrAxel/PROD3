@@ -346,7 +346,7 @@ function ListUser() {
   async function peticionResumenDatos() {
     try {
       const res = await axios.get(`${baseUrl}?action=getResumen`);
-      // console.log("Datos recibidos:", res.data);
+      console.log("Datos recibidos:", res.data);
       setDataRes(res.data);
     } catch (error) {
       console.error("Error al obtener los datos:", error);
@@ -629,150 +629,149 @@ function ListUser() {
       return;
     }
 
+    const usuario = uniqueUsers.find(
+      (u) => String(u.id_bec) === String(selectedUser),
+    );
+
+    if (!usuario) {
+      alert("Usuario no encontrado");
+      return;
+    }
+
+    const usuarioNotas = filteredNotas.filter(
+      (n) => String(n.id_bec) === String(selectedUser),
+    );
+    // console.log("ID seleccionado:", selectedUser);
+    // console.log("Notas del usuario:", usuarioNotas);
+
     const doc = new jsPDF({ orientation: "portrait" });
 
-    // Propiedades del documento
     doc.setProperties({
-      title: "Historial Notas",
+      title: "Historial de notas",
       author: "BQEF",
       subject: "Reporte de datos",
       keywords: "becarios, reporte, datos",
       creator: "jsPDF",
     });
 
-    // Agregar logo si existe
     if (logos) {
       doc.addImage(logos, "PNG", 10, 10, 20, 10);
     }
 
-    // Título principal
+    // Título
+    const pageWidth = doc.internal.pageSize.getWidth();
+
     doc.setFont("helvetica", "bold");
     doc.setFontSize(12);
-    const title = "FONDO DE EDUCACION DE CUAQUEROS BOLIVIANOS";
+
+    const title = "FONDO DE EDUCACIÓN DE CUÁQUEROS BOLIVIANOS";
     const titleWidth = doc.getTextWidth(title);
-    const x = (doc.internal.pageSize.width - titleWidth) / 2;
-    const y = 20;
-    doc.text(title, x, y);
-    doc.line(x, y + 1, x + titleWidth, y + 1);
+    const titleX = (pageWidth - titleWidth) / 2;
+
+    doc.text(title, titleX, 20);
+    doc.line(titleX, 21, titleX + titleWidth, 21);
 
     // Subtítulo
-    const subtitle = "Historial Notas";
-    const subtitleWidth = doc.getTextWidth(subtitle);
-    const subtitleX = (doc.internal.pageSize.width - subtitleWidth) / 2;
     doc.setFont("helvetica", "normal");
     doc.setFontSize(12);
-    doc.text(subtitle, subtitleX, 30);
+
+    const subtitle = "Historial de notas";
+    const subtitleWidth = doc.getTextWidth(subtitle);
+    doc.text(subtitle, (pageWidth - subtitleWidth) / 2, 30);
 
     // Fecha
     const fecha = new Date();
-    const dia = fecha.getDate();
-    const mes = fecha.getMonth() + 1;
-    const año = fecha.getFullYear();
     doc.setFontSize(9);
-    doc.text(`Fecha: ${dia}/${mes}/${año}`, 10, 25);
-
-    // Datos del usuario
-    const usuario = uniqueUsers.find((u) => u.id_bec === selectedUser);
-    if (!usuario) {
-      alert("Usuario no encontrado");
-      return;
-    }
-    // Texto "Usuario:"
-    const usuarioText = "Usuario: Administrador Sistema";
-    const usuarioWidth = doc.getTextWidth(usuarioText);
-    const usuarioX = doc.internal.pageSize.width - usuarioWidth - 10;
-    doc.setFont("helvetica", "bold");
-    doc.text(usuarioText, usuarioX, 35);
-
-    // Posición inicial para los datos
-    let currentY = 40;
-    // const margin = 10;
-    // const pageHeight = doc.internal.pageSize.height;
-    // const footerHeight = 15;
-    // const availableHeight = pageHeight - footerHeight;
-
-    // Datos de notas en formato tabla
-    const usuarioNotas = filteredNotas.filter((n) => n.id_bec === selectedUser);
-    const tableColumns = [
-      { header: "N°", dataKey: "n" },
-      { header: "Nombre Becario", dataKey: "nombre" },
-      { header: "N. Académica", dataKey: "promedio_semestre" },
-      { header: "Gestión", dataKey: "anio" },
-      { header: "Semestre", dataKey: "semestre" },
-      { header: "N. Evaluación", dataKey: "nota_eva" },
-    ];
-
-    // Filtrar y preparar filas
-    const filasFiltradas = usuarioNotas.filter(
-      (n) =>
-        n.promedio_semestre != null &&
-        n.promedio_semestre !== "" &&
-        n.anio != null &&
-        n.anio !== "" &&
-        n.semestre != null &&
-        n.semestre !== "" &&
-        n.nota_eva != null &&
-        n.nota_eva !== "",
+    doc.text(
+      `Fecha: ${fecha.getDate()}/${fecha.getMonth() + 1}/${fecha.getFullYear()}`,
+      10,
+      35,
     );
 
-    const tableRows = filasFiltradas.map((nota, index) => ({
-      n: index + 1,
-      nombre: nota.nombre + " " + nota.apellido,
-      promedio_semestre: nota.promedio_semestre,
-      anio: nota.anio,
-      semestre: nota.semestre,
-      nota_eva: nota.nota_eva,
-    }));
+    // Datos del becario
+    doc.setFont("helvetica", "bold");
+    doc.text(
+      `Becario: ${usuario.nombre ?? ""} ${usuario.apellido ?? ""}`,
+      10,
+      43,
+    );
+    doc.text(`ID: ${usuario.id_bec ?? ""}`, 10, 49);
 
-    // Dibujar la tabla
-    await autoTable(doc, {
-      startY: currentY,
-      head: [tableColumns.map((col) => col.header)],
-      body: tableRows.map((row) => Object.values(row)),
-      styles: { fontSize: 10 },
+    // Preparar filas en el mismo orden que las columnas.
+    const body = usuarioNotas.map((nota, index) => [
+      String(index + 1),
+      `${nota.nombre ?? ""} ${nota.apellido ?? ""}`.trim(),
+      String(nota.nota ?? "N/A"),
+      String(nota.gestion ?? "N/A"),
+      String(nota.anio_horario ?? "N/A"),
+      String(nota.nota_eva ?? "N/A"),
+    ]);
+
+    autoTable(doc, {
+      startY: 56,
+      head: [
+        [
+          "N°",
+          "Nombre becario",
+          "N. académica",
+          "Gestión",
+          "Semestre",
+          "N. evaluación",
+        ],
+      ],
+      body,
+      styles: { fontSize: 9, cellPadding: 2 },
       headStyles: { fontSize: 9, fillColor: [10, 49, 67] },
+      margin: { left: 10, right: 10, bottom: 18 },
     });
 
-    // Obtener la posición final después de la tabla
-    if (doc.lastAutoTable && typeof doc.lastAutoTable.finalY === "number") {
-      currentY = doc.lastAutoTable.finalY + 10;
-    } else {
-      currentY += 10; // por si acaso
-    }
+    let currentY = (doc.lastAutoTable?.finalY ?? 56) + 10;
 
-    // Agregar gráfico si existe
+    // Agregar gráfico si cabe en una página nueva cuando sea necesario.
     const chartElement = document.getElementById("chartContainer");
+
     if (chartElement) {
       const canvas = await html2canvas(chartElement);
       const imgData = canvas.toDataURL("image/png");
-      const imgWidth = 180;
+
+      const margin = 10;
+      const imgWidth = pageWidth - margin * 2;
       const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      // Título del gráfico
-      doc.setFontSize(14);
+      const pageHeight = doc.internal.pageSize.getHeight();
+
+      if (currentY + 8 + imgHeight > pageHeight - 18) {
+        doc.addPage();
+        currentY = 20;
+      }
+
       doc.setFont("helvetica", "bold");
-      doc.text("Gráfico de Notas", 10, currentY);
-      // Imagen del gráfico
-      doc.addImage(imgData, "PNG", 10, currentY + 5, imgWidth, imgHeight);
-      currentY += imgHeight + 10;
+      doc.setFontSize(12);
+      doc.text("Gráfico de notas", margin, currentY);
+
+      doc.addImage(imgData, "PNG", margin, currentY + 5, imgWidth, imgHeight);
     }
 
     // Numeración de páginas
     const totalPages = doc.getNumberOfPages();
+
     for (let i = 1; i <= totalPages; i++) {
       doc.setPage(i);
+      doc.setFont("helvetica", "normal");
       doc.setFontSize(9);
       doc.text(
         `Página ${i} de ${totalPages}`,
         10,
-        doc.internal.pageSize.getHeight() - 10,
+        doc.internal.pageSize.getHeight() - 8,
       );
     }
 
-    // Output y mostrar
-    const arrayBuffer = await doc.output("arraybuffer");
-    const blob = new Blob([arrayBuffer], { type: "application/pdf" });
+    // Mostrar PDF en otra pestaña
+    const blob = doc.output("blob");
     const url = URL.createObjectURL(blob);
     window.open(url, "_blank");
+
+    // Revoca la URL después de un tiempo para liberar memoria.
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
 
   // Crear usuarios únicos
@@ -809,22 +808,23 @@ function ListUser() {
     // Filtrar notas válidas
     const notasValidas = filteredNotas.filter(
       (nota) =>
-        nota.promedio_semestre !== null &&
-        nota.promedio_semestre !== undefined &&
-        !isNaN(nota.promedio_semestre),
+        nota.promedio !== null &&
+        nota.promedio !== undefined &&
+        !isNaN(nota.promedio),
     );
 
     // Agrupar por año y semestre
     const agrupacionPorAnioSemestre = {};
     notasValidas.forEach((nota) => {
-      const anio = nota.anio ?? "Sin año";
-      const semestre = nota.semestre ?? "N/A"; // o puedes usar "Semestre 1", "Semestre 2" si tienes esa info
-      const etiqueta = `${anio}(${semestre})`;
+      const anio = nota.anio_horario ?? "Sin año";
+      // const semestre = nota.anio_horario ?? "N/A"; // o puedes usar "Semestre 1", "Semestre 2" si tienes esa info
+      // const etiqueta = `${anio}(${semestre})`;
+      const etiqueta = `${anio}`;
       // const etiqueta = `${anio} - Semestre ${semestre}`;
       if (!agrupacionPorAnioSemestre[etiqueta]) {
         agrupacionPorAnioSemestre[etiqueta] = [];
       }
-      agrupacionPorAnioSemestre[etiqueta].push(nota.promedio_semestre);
+      agrupacionPorAnioSemestre[etiqueta].push(nota.promedio);
     });
 
     // Ordenar las etiquetas si quieres un orden lógico
@@ -980,7 +980,7 @@ function ListUser() {
         email: iteb.email,
         inst_sup_bec: iteb.inst_sup_bec,
         carr_sup_bec: iteb.carr_sup_bec,
-        anio_sup_bec: iteb.anio_sup_bec,
+        anio_sup_bec: iteb.anio_ing_bqef,
         celular: iteb.celular,
         ciu_sup_bec: iteb.ciu_sup_bec,
         dir_bec: iteb.dir_bec,
@@ -1119,12 +1119,26 @@ function ListUser() {
       currentY += 5;
 
       // Semestre/Año si existe
-      if (usuario.horario_semestre) {
-        doc.text(`Semestre/Año: ${usuario.horario_semestre}`, margin, currentY);
+      if (usuario.horario_anio) {
+        doc.text(`Semestre/Año: ${usuario.horario_anio}`, margin, currentY);
         currentY += 5;
       } else {
         currentY += 5;
       }
+      // Las materias vienen en usuario.materias desde PHP
+      const materias = Array.isArray(usuario.materias) ? usuario.materias : [];
+
+      // Agrupar materias por año
+      const materiasPorAnio = materias.reduce((grupos, item) => {
+        const anio = item.anio || "Sin año";
+
+        if (!grupos[anio]) {
+          grupos[anio] = [];
+        }
+
+        grupos[anio].push(item);
+        return grupos;
+      }, {});
 
       // Columnas de la tabla
       const horarioColumns = [
@@ -1133,88 +1147,47 @@ function ListUser() {
         { header: "Materia", dataKey: "materia" },
       ];
 
-      // Construir array de horario para cada usuario
-      const horarioUsuario = [];
-      const isValidMateria = (materia) => {
-        return (
-          materia &&
-          typeof materia === "string" &&
-          materia.toLowerCase() !== "null"
-        );
-      };
+      // Mostrar cada grupo de materias
+      for (const [anio, filas] of Object.entries(materiasPorAnio)) {
+        doc.text(`Año: ${anio}`, margin, currentY);
+        currentY += 3;
 
-      // Agregar filas si las materias son válidas
-      if (isValidMateria(usuario.mat_a1)) {
-        horarioUsuario.push({
-          dia: usuario.dias_a1,
-          hora: usuario.hor_a1,
-          materia: usuario.mat_a1,
-        });
-      }
-      if (isValidMateria(usuario.mat_b1)) {
-        horarioUsuario.push({
-          dia: usuario.dias_b1,
-          hora: usuario.hor_b1,
-          materia: usuario.mat_b1,
-        });
-      }
-      if (isValidMateria(usuario.mat_c1)) {
-        horarioUsuario.push({
-          dia: usuario.dias_c1,
-          hora: usuario.hor_c1,
-          materia: usuario.mat_c1,
-        });
-      }
-      if (isValidMateria(usuario.mat_d1)) {
-        horarioUsuario.push({
-          dia: usuario.dias_d1,
-          hora: usuario.hor_d1,
-          materia: usuario.mat_d1,
-        });
-      }
-      if (isValidMateria(usuario.mat_e1)) {
-        horarioUsuario.push({
-          dia: usuario.dias_e1,
-          hora: usuario.hor_e1,
-          materia: usuario.mat_e1,
-        });
-      }
-      if (isValidMateria(usuario.mat_f1)) {
-        horarioUsuario.push({
-          dia: usuario.dias_f1,
-          hora: usuario.hor_f1,
-          materia: usuario.mat_f1,
-        });
-      }
-      if (isValidMateria(usuario.mat_g1)) {
-        horarioUsuario.push({
-          dia: usuario.dias_g1,
-          hora: usuario.hor_g1,
-          materia: usuario.mat_g1,
-        });
-      }
-      // Agrega más si es necesario...
+        const horarioUsuario = filas
+          .filter((item) => {
+            return (
+              item.materia && String(item.materia).toLowerCase() !== "null"
+            );
+          })
+          .map((item) => ({
+            dia: item.dia || "",
+            hora: item.hora || "",
+            materia: item.materia,
+          }));
 
-      // Si hay datos para la tabla
-      if (horarioUsuario.length > 0) {
-        autoTable(doc, {
-          columns: horarioColumns, // en lugar de 'head'
-          body: horarioUsuario,
-          startY: currentY,
-          margin: { left: margin, right: 10 },
-          styles: { fontSize: 9 },
-          headStyles: { fontSize: 10, fillColor: [10, 49, 67] },
-        });
-        // Actualizar currentY usando lastAutoTable.finalY
-        if (doc.lastAutoTable && typeof doc.lastAutoTable.finalY === "number") {
-          currentY = doc.lastAutoTable.finalY + 10;
+        // Si hay datos para la tabla
+        if (horarioUsuario.length > 0) {
+          autoTable(doc, {
+            columns: horarioColumns, // en lugar de 'head'
+            body: horarioUsuario,
+            startY: currentY,
+            margin: { left: margin, right: 10 },
+            styles: { fontSize: 9 },
+            headStyles: { fontSize: 10, fillColor: [10, 49, 67] },
+          });
+          // Actualizar currentY usando lastAutoTable.finalY
+          if (
+            doc.lastAutoTable &&
+            typeof doc.lastAutoTable.finalY === "number"
+          ) {
+            currentY = doc.lastAutoTable.finalY + 10;
+          } else {
+            // fallback
+            currentY += 10;
+          }
         } else {
-          // fallback
+          // Sin datos, dejar espacio
           currentY += 10;
         }
-      } else {
-        // Sin datos, dejar espacio
-        currentY += 10;
       }
     });
 
@@ -1476,7 +1449,7 @@ function ListUser() {
         info3: "Nombre(s):",
         info4: `${nombre}`,
       },
-      { campo: "CI:", valor: ci_bec, info3: "Espedido:", info4: exp_ci_bec },
+      { campo: "CI:", valor: ci_bec, info3: "Expedido:", info4: exp_ci_bec },
       {
         campo: "Fecha Nacimiento:",
         valor: fec_nac_bec,
@@ -1731,135 +1704,87 @@ function ListUser() {
     // ==============================
     // Posición inicial para contenido
     // ==============================
-    const marginLeft = 10;
+    const margin = 10;
     const availableHeight = doc.internal.pageSize.getHeight() - 20; // margen inferior para pie de página
 
-    // Función auxiliar para concatenar horas (como en el modal original)
-    const getHoras = (hor1, hor2, hor3) => {
-      const horas = [hor1, hor2, hor3].filter((h) => h && h !== "null");
-      return horas.join(" - ");
-    };
+    // Estimación básica y salto de página si hace falta
+    const estimatedHeightForUser = 25;
 
-    // Función para construir la lista de horarios (corregida para usar campos correctos del modal)
-    const construirHorario = (usuario) => {
-      const horarios = [];
-      // Usar los campos correctos: dias_a1, mat_a1, etc., y concatenar horas
-      const materias = [
-        {
-          materia: usuario.mat_a1,
-          dia: usuario.dias_a1,
-          horas: getHoras(usuario.hor_a1, usuario.hor_a2, usuario.hor_a3),
-        },
-        {
-          materia: usuario.mat_b1,
-          dia: usuario.dias_b1,
-          horas: getHoras(usuario.hor_b1, usuario.hor_b2, usuario.hor_b3),
-        },
-        {
-          materia: usuario.mat_c1,
-          dia: usuario.dias_c1,
-          horas: getHoras(usuario.hor_c1, usuario.hor_c2, usuario.hor_c3),
-        },
-        {
-          materia: usuario.mat_d1,
-          dia: usuario.dias_d1,
-          horas: getHoras(usuario.hor_d1, usuario.hor_d2, usuario.hor_d3),
-        },
-        {
-          materia: usuario.mat_e1,
-          dia: usuario.dias_e1,
-          horas: getHoras(usuario.hor_e1, usuario.hor_e2, usuario.hor_e3),
-        },
-        {
-          materia: usuario.mat_f1,
-          dia: usuario.dias_f1,
-          horas: getHoras(usuario.hor_f1, usuario.hor_f2, usuario.hor_f3),
-        },
-        {
-          materia: usuario.mat_g1,
-          dia: usuario.dias_g1,
-          horas: getHoras(usuario.hor_g1, usuario.hor_g2, usuario.hor_g3),
-        },
-      ];
+    if (currentY + estimatedHeightForUser > availableHeight) {
+      doc.addPage();
+      currentY = 10;
+    }
 
-      // Filtrar solo las materias válidas (no null o "null")
-      materias.forEach(({ materia, dia, horas }) => {
-        if (materia && materia !== "null") {
-          horarios.push({ materia, dia, horas });
-        }
-      });
-      return horarios;
-    };
+    // Título del usuario
+    doc.setFont("helvetica", "bold");
+    doc.text(
+      `Horario de ${usuario.nombre} ${usuario.apellido}`,
+      margin,
+      currentY,
+    );
+    currentY += 5;
 
-    // Función para agregar una sección con título y tabla (adaptada para tabla más grande y correcta)
-    const agregarSeccionHorario = (usuario) => {
-      // Estimación de altura aumentada para tabla más grande
-      const estimatedHeight =
-        20 +
-        (usuario.horario_semestre ? 8 : 0) +
-        (construirHorario(usuario).length > 0
-          ? 15 + construirHorario(usuario).length * 10 // Aumentado para filas más altas
-          : 0);
+    // Las materias vienen en usuario.materias desde PHP
+    const materias = Array.isArray(usuario.materias) ? usuario.materias : [];
 
-      // Ver si hay espacio en la página actual, si no, agregar página
-      if (currentY + estimatedHeight > availableHeight) {
-        doc.addPage();
-        currentY = 20; // reiniciar posición en nueva página
+    // Agrupar materias por año
+    const materiasPorAnio = materias.reduce((grupos, item) => {
+      const anio = item.anio || "Sin año";
+
+      if (!grupos[anio]) {
+        grupos[anio] = [];
       }
 
-      // Título del horario
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(12);
-      doc.text(
-        `Horario de ${usuario.nombre} ${usuario.apellido}`,
-        marginLeft,
-        currentY,
-      );
-      currentY += 6;
+      grupos[anio].push(item);
+      return grupos;
+    }, {});
 
-      // Semestre/Año si existe
-      if (usuario.horario_semestre) {
-        doc.setFontSize(10);
-        doc.setFont("helvetica", "normal");
-        doc.text(
-          `Semestre/Año: ${usuario.horario_semestre}`,
-          marginLeft,
-          currentY,
-        );
-        currentY += 6;
-      }
+    const horarioColumns = [
+      { header: "Día", dataKey: "dia" },
+      { header: "Hora", dataKey: "hora" },
+      { header: "Materia", dataKey: "materia" },
+    ];
 
-      // Construir datos del horario
-      const horarioData = construirHorario(usuario);
+    // Mostrar las materias del usuario seleccionado
+    for (const [anio, filas] of Object.entries(materiasPorAnio)) {
+      doc.setFont("helvetica", "normal");
+      doc.text(`Año: ${anio}`, margin, currentY);
+      currentY += 3;
 
-      if (horarioData.length > 0) {
-        // Dibujar la tabla con columnas como en el modal: Materia, Día, Hora
-        // Aumentar el tamaño de la tabla ajustando estilos (fontSize mayor, cellPadding mayor)
+      const horarioUsuario = filas
+        .filter(
+          (item) =>
+            item.materia && String(item.materia).toLowerCase() !== "null",
+        )
+        .map((item) => ({
+          dia: item.dia || "",
+          hora: item.hora || "",
+          materia: item.materia,
+        }));
+
+      if (horarioUsuario.length > 0) {
         autoTable(doc, {
-          head: [["Materia", "Día", "Hora"]],
-          body: horarioData.map((item) => [item.materia, item.dia, item.horas]),
+          columns: horarioColumns,
+          body: horarioUsuario,
           startY: currentY,
-          margin: { left: marginLeft, right: 10 },
-          styles: { fontSize: 10, cellPadding: 5 }, // Aumentado para tabla más grande
-          headStyles: { fillColor: [10, 49, 67] },
-          columnStyles: {
-            0: { cellWidth: 60 }, // Ancho fijo para Materia
-            1: { cellWidth: 40 }, // Ancho fijo para Día
-            2: { cellWidth: "auto" }, // Hora ajusta automáticamente
-          },
+          margin: { left: margin, right: 10 },
+          styles: { fontSize: 9 },
+          headStyles: { fontSize: 10, fillColor: [10, 49, 67] },
         });
-        // Actualizar currentY usando la posición final de la tabla
-        currentY = doc.lastAutoTable.finalY + 10;
+
+        if (doc.lastAutoTable && typeof doc.lastAutoTable.finalY === "number") {
+          currentY = doc.lastAutoTable.finalY + 10;
+        } else {
+          currentY += 10;
+        }
       } else {
-        // Si no hay horarios, dejar espacio
         currentY += 10;
       }
-    };
+    }
 
     // ==============================
     // Aquí llamamos a la función para cada usuario
     // ==============================
-    agregarSeccionHorario(usuario);
 
     // ==============================
     // Número de páginas
@@ -2103,7 +2028,8 @@ function ListUser() {
                     <br />
                     <strong>Carrera:</strong> {usuarioSeleccionado.carr_sup_bec}
                     <br />
-                    <strong>Año:</strong> {usuarioSeleccionado.horario_anio}
+                    <strong>Año:</strong>{" "}
+                    {usuarioSeleccionado.materias?.[0]?.anio || "N/A"}
                     <br />
                     <strong>Semestre:</strong>{" "}
                     {usuarioSeleccionado.horario_semestre}
@@ -2135,247 +2061,28 @@ function ListUser() {
                       </tr>
                     </thead>
                     <tbody>
-                      {/* Fila A */}
-                      {usuarioSeleccionado.mat_a1 &&
-                        usuarioSeleccionado.mat_a1 !== "null" && (
-                          <tr>
-                            <td>{usuarioSeleccionado.mat_a1}</td>
-                            <td>{usuarioSeleccionado.dias_a1}</td>
-                            <td>
-                              {/* Mostrar hor_a1 solo si tiene un valor válido */}
-                              {usuarioSeleccionado.hor_a1 &&
-                                usuarioSeleccionado.hor_a1 !== "null" &&
-                                usuarioSeleccionado.hor_a1}
-
-                              {/* Mostrar separador si hor_a1 tiene valor Y hor_a2 tiene valor */}
-                              {usuarioSeleccionado.hor_a1 &&
-                                usuarioSeleccionado.hor_a1 !== "null" &&
-                                usuarioSeleccionado.hor_a2 &&
-                                usuarioSeleccionado.hor_a2 !== "null" &&
-                                " - "}
-
-                              {/* Mostrar hor_a2 solo si tiene un valor válido */}
-                              {usuarioSeleccionado.hor_a2 &&
-                                usuarioSeleccionado.hor_a2 !== "null" &&
-                                usuarioSeleccionado.hor_a2}
-
-                              {/* Mostrar separador si (hor_a1 O hor_a2 tienen valor) Y hor_a3 tiene valor */}
-                              {((usuarioSeleccionado.hor_a1 &&
-                                usuarioSeleccionado.hor_a1 !== "null") ||
-                                (usuarioSeleccionado.hor_a2 &&
-                                  usuarioSeleccionado.hor_a2 !== "null")) &&
-                                usuarioSeleccionado.hor_a3 &&
-                                usuarioSeleccionado.hor_a3 !== "null" &&
-                                " - "}
-
-                              {/* Mostrar hor_a3 solo si tiene un valor válido */}
-                              {usuarioSeleccionado.hor_a3 &&
-                                usuarioSeleccionado.hor_a3 !== "null" &&
-                                usuarioSeleccionado.hor_a3}
-                            </td>
-                          </tr>
-                        )}
-
-                      {/* Fila B */}
-                      {usuarioSeleccionado.mat_b1 &&
-                        usuarioSeleccionado.mat_b1 !== "null" && (
-                          <tr>
-                            <td>{usuarioSeleccionado.mat_b1}</td>
-                            <td>{usuarioSeleccionado.dias_b1}</td>
-                            <td>
-                              {/* Mostrar hor_b1 solo si tiene un valor válido */}
-                              {usuarioSeleccionado.hor_b1 &&
-                                usuarioSeleccionado.hor_b1 !== "null" &&
-                                usuarioSeleccionado.hor_b1}
-
-                              {/* Mostrar separador si hor_b1 tiene valor Y hor_b2 tiene valor */}
-                              {usuarioSeleccionado.hor_b1 &&
-                                usuarioSeleccionado.hor_b1 !== "null" &&
-                                usuarioSeleccionado.hor_b2 &&
-                                usuarioSeleccionado.hor_b2 !== "null" &&
-                                " - "}
-
-                              {/* Mostrar hor_b2 solo si tiene un valor válido */}
-                              {usuarioSeleccionado.hor_b2 &&
-                                usuarioSeleccionado.hor_b2 !== "null" &&
-                                usuarioSeleccionado.hor_b2}
-
-                              {/* Mostrar separador si (hor_b1 O hor_b2 tienen valor) Y hor_b3 tiene valor */}
-                              {((usuarioSeleccionado.hor_b1 &&
-                                usuarioSeleccionado.hor_b1 !== "null") ||
-                                (usuarioSeleccionado.hor_b2 &&
-                                  usuarioSeleccionado.hor_b2 !== "null")) &&
-                                usuarioSeleccionado.hor_b3 &&
-                                usuarioSeleccionado.hor_b3 !== "null" &&
-                                " - "}
-
-                              {/* Mostrar hor_b3 solo si tiene un valor válido */}
-                              {usuarioSeleccionado.hor_b3 &&
-                                usuarioSeleccionado.hor_b3 !== "null" &&
-                                usuarioSeleccionado.hor_b3}
-                            </td>
-                          </tr>
-                        )}
-
-                      {/* Fila C */}
-                      {usuarioSeleccionado.mat_c1 &&
-                        usuarioSeleccionado.mat_c1 !== "null" && (
-                          <tr>
-                            <td>{usuarioSeleccionado.mat_c1}</td>
-                            <td>{usuarioSeleccionado.dias_c1}</td>
-                            <td>
-                              {usuarioSeleccionado.hor_c1 &&
-                                usuarioSeleccionado.hor_c1 !== "null" &&
-                                usuarioSeleccionado.hor_c1}
-                              {usuarioSeleccionado.hor_c1 &&
-                                usuarioSeleccionado.hor_c1 !== "null" &&
-                                usuarioSeleccionado.hor_c2 &&
-                                usuarioSeleccionado.hor_c2 !== "null" &&
-                                " - "}
-                              {usuarioSeleccionado.hor_c2 &&
-                                usuarioSeleccionado.hor_c2 !== "null" &&
-                                usuarioSeleccionado.hor_c2}
-                              {((usuarioSeleccionado.hor_c1 &&
-                                usuarioSeleccionado.hor_c1 !== "null") ||
-                                (usuarioSeleccionado.hor_c2 &&
-                                  usuarioSeleccionado.hor_c2 !== "null")) &&
-                                usuarioSeleccionado.hor_c3 &&
-                                usuarioSeleccionado.hor_c3 !== "null" &&
-                                " - "}
-                              {usuarioSeleccionado.hor_c3 &&
-                                usuarioSeleccionado.hor_c3 !== "null" &&
-                                usuarioSeleccionado.hor_c3}
-                            </td>
-                          </tr>
-                        )}
-
-                      {/* Fila D */}
-                      {usuarioSeleccionado.mat_d1 &&
-                        usuarioSeleccionado.mat_d1 !== "null" && (
-                          <tr>
-                            <td>{usuarioSeleccionado.mat_d1}</td>
-                            <td>{usuarioSeleccionado.dias_d1}</td>
-                            <td>
-                              {usuarioSeleccionado.hor_d1 &&
-                                usuarioSeleccionado.hor_d1 !== "null" &&
-                                usuarioSeleccionado.hor_d1}
-                              {usuarioSeleccionado.hor_d1 &&
-                                usuarioSeleccionado.hor_d1 !== "null" &&
-                                usuarioSeleccionado.hor_d2 &&
-                                usuarioSeleccionado.hor_d2 !== "null" &&
-                                " - "}
-                              {usuarioSeleccionado.hor_d2 &&
-                                usuarioSeleccionado.hor_d2 !== "null" &&
-                                usuarioSeleccionado.hor_d2}
-                              {((usuarioSeleccionado.hor_d1 &&
-                                usuarioSeleccionado.hor_d1 !== "null") ||
-                                (usuarioSeleccionado.hor_d2 &&
-                                  usuarioSeleccionado.hor_d2 !== "null")) &&
-                                usuarioSeleccionado.hor_d3 &&
-                                usuarioSeleccionado.hor_d3 !== "null" &&
-                                " - "}
-                              {usuarioSeleccionado.hor_d3 &&
-                                usuarioSeleccionado.hor_d3 !== "null" &&
-                                usuarioSeleccionado.hor_d3}
-                            </td>
-                          </tr>
-                        )}
-
-                      {/* Fila E */}
-                      {usuarioSeleccionado.mat_e1 &&
-                        usuarioSeleccionado.mat_e1 !== "null" && (
-                          <tr>
-                            <td>{usuarioSeleccionado.mat_e1}</td>
-                            <td>{usuarioSeleccionado.dias_e1}</td>
-                            <td>
-                              {usuarioSeleccionado.hor_e1 &&
-                                usuarioSeleccionado.hor_e1 !== "null" &&
-                                usuarioSeleccionado.hor_e1}
-                              {usuarioSeleccionado.hor_e1 &&
-                                usuarioSeleccionado.hor_e1 !== "null" &&
-                                usuarioSeleccionado.hor_e2 &&
-                                usuarioSeleccionado.hor_e2 !== "null" &&
-                                " - "}
-                              {usuarioSeleccionado.hor_e2 &&
-                                usuarioSeleccionado.hor_e2 !== "null" &&
-                                usuarioSeleccionado.hor_e2}
-                              {((usuarioSeleccionado.hor_e1 &&
-                                usuarioSeleccionado.hor_e1 !== "null") ||
-                                (usuarioSeleccionado.hor_e2 &&
-                                  usuarioSeleccionado.hor_e2 !== "null")) &&
-                                usuarioSeleccionado.hor_e3 &&
-                                usuarioSeleccionado.hor_e3 !== "null" &&
-                                " - "}
-                              {usuarioSeleccionado.hor_e3 &&
-                                usuarioSeleccionado.hor_e3 !== "null" &&
-                                usuarioSeleccionado.hor_e3}
-                            </td>
-                          </tr>
-                        )}
-
-                      {/* Fila F */}
-                      {usuarioSeleccionado.mat_f1 &&
-                        usuarioSeleccionado.mat_f1 !== "null" && (
-                          <tr>
-                            <td>{usuarioSeleccionado.mat_f1}</td>
-                            <td>{usuarioSeleccionado.dias_f1}</td>
-                            <td>
-                              {usuarioSeleccionado.hor_f1 &&
-                                usuarioSeleccionado.hor_f1 !== "null" &&
-                                usuarioSeleccionado.hor_f1}
-                              {usuarioSeleccionado.hor_f1 &&
-                                usuarioSeleccionado.hor_f1 !== "null" &&
-                                usuarioSeleccionado.hor_f2 &&
-                                usuarioSeleccionado.hor_f2 !== "null" &&
-                                " - "}
-                              {usuarioSeleccionado.hor_f2 &&
-                                usuarioSeleccionado.hor_f2 !== "null" &&
-                                usuarioSeleccionado.hor_f2}
-                              {((usuarioSeleccionado.hor_f1 &&
-                                usuarioSeleccionado.hor_f1 !== "null") ||
-                                (usuarioSeleccionado.hor_f2 &&
-                                  usuarioSeleccionado.hor_f2 !== "null")) &&
-                                usuarioSeleccionado.hor_f3 &&
-                                usuarioSeleccionado.hor_f3 !== "null" &&
-                                " - "}
-                              {usuarioSeleccionado.hor_f3 &&
-                                usuarioSeleccionado.hor_f3 !== "null" &&
-                                usuarioSeleccionado.hor_f3}
-                            </td>
-                          </tr>
-                        )}
-
-                      {/* Fila G */}
-                      {usuarioSeleccionado.mat_g1 &&
-                        usuarioSeleccionado.mat_g1 !== "null" && (
-                          <tr>
-                            <td>{usuarioSeleccionado.mat_g1}</td>
-                            <td>{usuarioSeleccionado.dias_g1}</td>
-                            <td>
-                              {usuarioSeleccionado.hor_g1 &&
-                                usuarioSeleccionado.hor_g1 !== "null" &&
-                                usuarioSeleccionado.hor_g1}
-                              {usuarioSeleccionado.hor_g1 &&
-                                usuarioSeleccionado.hor_g1 !== "null" &&
-                                usuarioSeleccionado.hor_g2 &&
-                                usuarioSeleccionado.hor_g2 !== "null" &&
-                                " - "}
-                              {usuarioSeleccionado.hor_g2 &&
-                                usuarioSeleccionado.hor_g2 !== "null" &&
-                                usuarioSeleccionado.hor_g2}
-                              {((usuarioSeleccionado.hor_g1 &&
-                                usuarioSeleccionado.hor_g1 !== "null") ||
-                                (usuarioSeleccionado.hor_g2 &&
-                                  usuarioSeleccionado.hor_g2 !== "null")) &&
-                                usuarioSeleccionado.hor_g3 &&
-                                usuarioSeleccionado.hor_g3 !== "null" &&
-                                " - "}
-                              {usuarioSeleccionado.hor_g3 &&
-                                usuarioSeleccionado.hor_g3 !== "null" &&
-                                usuarioSeleccionado.hor_g3}
-                            </td>
-                          </tr>
-                        )}
+                      {Array.isArray(usuarioSeleccionado?.materias) &&
+                      usuarioSeleccionado.materias.length > 0 ? (
+                        usuarioSeleccionado.materias
+                          .filter(
+                            (item) =>
+                              item?.materia &&
+                              String(item.materia).toLowerCase() !== "null",
+                          )
+                          .map((item, index) => (
+                            <tr key={`${item.materia}-${item.dia}-${index}`}>
+                              <td>{item.dia || "—"}</td>
+                              <td>{item.hora || "—"}</td>
+                              <td>{item.materia}</td>
+                            </tr>
+                          ))
+                      ) : (
+                        <tr>
+                          <td colSpan="3">
+                            No hay horario registrado para este usuario.
+                          </td>
+                        </tr>
+                      )}
                     </tbody>
                   </Table>
                 </Col>
@@ -2757,16 +2464,16 @@ function ListUser() {
               {/* Tabla con datos filtrados */}
               <tbody>
                 {filteredNotas
-                  .filter((iteb) => iteb.semestre && iteb.semestre !== "null")
+                  .filter((iteb) => iteb.id_bec && iteb.id_bec !== "null")
                   .map((iteb, index) => (
                     <tr key={iteb.id_bec + index} className="text-center">
                       <td>{index + 1}</td>
                       <td>
                         {iteb.nombre} {iteb.apellido}
                       </td>
-                      <td>{iteb.promedio_semestre ?? "N/A"}</td>
-                      <td>{iteb.anio ?? "N/A"}</td>
-                      <td>{iteb.semestre ?? "N/A"}</td>
+                      <td>{iteb.nota ?? "N/A"}</td>
+                      <td>{iteb.gestion ?? "N/A"}</td>
+                      <td>{iteb.anio_horario ?? "N/A"}</td>
                       <td>{iteb.nota_eva ?? "N/A"}</td>
                     </tr>
                   ))}

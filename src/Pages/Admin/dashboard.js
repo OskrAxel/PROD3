@@ -41,7 +41,7 @@ const calcularTasaYPrediccion = (
   setTasaPromedio,
   setPrediccion,
   setGraficoTasas,
-  setGraficoValores
+  setGraficoValores,
 ) => {
   const tasas = [];
 
@@ -139,13 +139,13 @@ const Administrador = () => {
   async function peticionResumenDatos() {
     try {
       const res = await axios.get(`${baseUrl}?action=getResumen`);
-      // console.log("Datos recibidos:", res.data);
+      console.log("Datos años recibidos:", res.data);
       setDataRes(res.data);
       // Años y conteos
       if (res.data.anios && Array.isArray(res.data.anios)) {
-        const aniosArray = res.data.anios.map((item) => item.anio_sup_bec);
+        const aniosArray = res.data.anios.map((item) => item.anio_ing_bqef);
         const conteoArray = res.data.anios.map((item) =>
-          parseInt(item.conteo, 10)
+          parseInt(item.conteo, 10),
         );
         setAnios(aniosArray);
         setAniosB(conteoArray);
@@ -178,7 +178,7 @@ const Administrador = () => {
         setTasaPromedio,
         setPrediccion,
         setGraficoTasas,
-        setGraficoValores
+        setGraficoValores,
       );
     }
   }, [anios, aniosB]);
@@ -193,7 +193,7 @@ const Administrador = () => {
     ArcElement,
     LineElement,
     Tooltip,
-    Legend
+    Legend,
   );
   /////proyeccion opciones
   // Define las opciones fuera del estado o en un lugar adecuado

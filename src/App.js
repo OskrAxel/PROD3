@@ -14,16 +14,7 @@ import GestionUsuarios from "./Pages/Admin/GestionUsuarios";
 import Protected from "./utils/Protected";
 import LoginBec from "./utils/loginBec";
 import Becario from "./Pages/Bec/Index";
-import Horarios1 from "./Pages/Bec/Horarios/Horarios1";
-import Horarios2 from "./Pages/Bec/Horarios/Horarios2";
-import Horarios3 from "./Pages/Bec/Horarios/Horarios3";
-import Horarios4 from "./Pages/Bec/Horarios/Horarios4";
-import Horarios5 from "./Pages/Bec/Horarios/Horarios5";
-import Horarios6 from "./Pages/Bec/Horarios/Horarios6";
-import Horarios7 from "./Pages/Bec/Horarios/Horarios7";
-import Horarios8 from "./Pages/Bec/Horarios/Horarios8";
-import Horarios9 from "./Pages/Bec/Horarios/Horarios9";
-import Horarios10 from "./Pages/Bec/Horarios/Horarios10";
+import Hora from "./Pages/Bec/Hora";
 import NavbarBec from "./components/Navbarbec/NavbarBec";
 import NavbarAdm from "./components/Navbaradm/NavbarAdm";
 import NavbarPer from "./components/Navbarper/NavbarPer";
@@ -34,30 +25,20 @@ import CargaDoc from "./Pages/Per/CargaDoc";
 import Analisis from "./Pages/Per/Analisis";
 import Personal from "./Pages/Per/Index";
 import RegPer from "./Pages/Per/RegPer";
-import Nota1 from "./Pages/Bec/Notas/Nota1";
-import Nota2 from "./Pages/Bec/Notas/Nota2";
-import Nota3 from "./Pages/Bec/Notas/Nota3";
-import Nota4 from "./Pages/Bec/Notas/Nota4";
-import Nota5 from "./Pages/Bec/Notas/Nota5";
-import Nota6 from "./Pages/Bec/Notas/Nota6";
-import Nota7 from "./Pages/Bec/Notas/Nota7";
-import Nota8 from "./Pages/Bec/Notas/Nota8";
-import Nota9 from "./Pages/Bec/Notas/Nota9";
-import Nota10 from "./Pages/Bec/Notas/Nota10";
-import ModalRegPost from "./Pages/Postulantes/ModalRegPost";
+// import ModalRegPost from "./Pages/Postulantes/ModalRegPost";
 import ModalRequisito from "./Pages/Postulantes/ModalRequisito";
 
 function App() {
   const location = useLocation(); // Hook para obtener la ubicación actual
   ////
-  const [modalOpen, setModalOpen] = useState(false);
+  // const [modalOpen, setModalOpen] = useState(false);
 
-  const toggleModal = () => setModalOpen(!modalOpen);
+  // const toggleModal = () => setModalOpen(!modalOpen);
 
-  const handleRegisterClick = () => {
-    toggleModal(); // Abre el modal
-  };
-  ////
+  // const handleRegisterClick = () => {
+  //   toggleModal(); // Abre el modal
+  // };
+  // ////
   const [modalOpenReq, setModalOpenReq] = useState(false);
 
   const toggleModalReq = () => setModalOpenReq(!modalOpenReq);
@@ -72,13 +53,13 @@ function App() {
         {location.pathname === "/" && (
           <div>
             {/* Botón para abrir el modal */}
-            <Button
+            {/* <Button
               color="warning"
               className="mt-2 ms-2"
               onClick={handleRegisterClick}
             >
               <FaIcons.FaPlus /> Postulación
-            </Button>
+            </Button> */}
             <Button
               color="primary"
               className="mt-2 ms-2"
@@ -89,7 +70,7 @@ function App() {
           </div>
         )}
         {/* Modal con el formulario de postulación */}
-        <ModalRegPost isOpen={modalOpen} toggle={toggleModal} />
+        {/* <ModalRegPost isOpen={modalOpen} toggle={toggleModal} /> */}
         <ModalRequisito isOpen={modalOpenReq} toggle={toggleModalReq} />
         <Routes>
           {/* Ruta para el login */}
@@ -138,57 +119,8 @@ function App() {
 
           <Route path="/Becario" element={<NavbarBec />}>
             <Route path="Becario" element={<Protected Component={Becario} />} />
-            <Route
-              path="horarios1"
-              element={<Protected Component={Horarios1} />}
-            />
-            <Route
-              path="horarios2"
-              element={<Protected Component={Horarios2} />}
-            />
-            <Route
-              path="horarios3"
-              element={<Protected Component={Horarios3} />}
-            />
-            <Route
-              path="horarios4"
-              element={<Protected Component={Horarios4} />}
-            />
-            <Route
-              path="horarios5"
-              element={<Protected Component={Horarios5} />}
-            />
-            <Route
-              path="horarios6"
-              element={<Protected Component={Horarios6} />}
-            />
-            <Route
-              path="horarios7"
-              element={<Protected Component={Horarios7} />}
-            />
-            <Route
-              path="horarios8"
-              element={<Protected Component={Horarios8} />}
-            />
-            <Route
-              path="horarios9"
-              element={<Protected Component={Horarios9} />}
-            />
-            <Route
-              path="horarios10"
-              element={<Protected Component={Horarios10} />}
-            />
+            <Route path="hora" element={<Protected Component={Hora} />} />
             <Route path="regcomp" element={<Protected Component={RegComp} />} />
-            <Route path="nota1" element={<Protected Component={Nota1} />} />
-            <Route path="nota2" element={<Protected Component={Nota2} />} />
-            <Route path="nota3" element={<Protected Component={Nota3} />} />
-            <Route path="nota4" element={<Protected Component={Nota4} />} />
-            <Route path="nota5" element={<Protected Component={Nota5} />} />
-            <Route path="nota6" element={<Protected Component={Nota6} />} />
-            <Route path="nota7" element={<Protected Component={Nota7} />} />
-            <Route path="nota8" element={<Protected Component={Nota8} />} />
-            <Route path="nota9" element={<Protected Component={Nota9} />} />
-            <Route path="nota10" element={<Protected Component={Nota10} />} />
             {/* Otras rutas */}
             <Route path="*" element={<h1>Page not found</h1>} />
           </Route>

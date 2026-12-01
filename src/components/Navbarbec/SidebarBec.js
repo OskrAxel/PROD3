@@ -32,14 +32,9 @@ const SidebarBec = () => {
       icon: <FaIcons.FaRegAddressBook />,
     },
     {
-      path: "horarios1",
+      path: "hora",
       name: "Ver Horarios",
       icon: <FaIcons.FaUserGraduate />,
-    },
-    {
-      path: "nota1",
-      name: "Notas",
-      icon: <FaIcons.FaUsers />,
     },
   ];
   ////MOSTRAR IMAGEN
