@@ -95,9 +95,7 @@ function Evalua() {
     try {
       const res = await axios.get(`${baseUrl}?action=getResumen`);
       const receivedData =
-        res.data.becarios && Array.isArray(res.data.becarios)
-          ? res.data.becarios
-          : [];
+        res.data.notas && Array.isArray(res.data.notas) ? res.data.notas : [];
       // console.log(res.data);
       setTablaUsuarios(receivedData);
       setDataBE(receivedData);
@@ -108,21 +106,6 @@ function Evalua() {
       setLoading(false);
     }
   };
-  // ////Listar Notas Gestión Becarios
-  // const [dataNG, setDataNG] = useState([]);
-
-  // useEffect(() => {
-  //   // Cargar datos desde un API o un archivo JSON
-  //   fetch("https://bqef-bo.com/api/A/dashNotBec.php")
-  //     .then((res) => res.json())
-  //     .then((data) => {
-  //       setDataNG(data); // Establecer los datos en el estado
-  //       console.log(data); // Mostrar los datos por consola
-  //     })
-  //     .catch((error) => {
-  //       console.error("Error al cargar los datos:", error); // Manejo de errores
-  //     });
-  // }, []);
   ////Evaluacion becarios
   const peticionPut = async () => {
     var f = new FormData();
@@ -137,7 +120,7 @@ function Evalua() {
       })
       .then((response) => {
         setDataBE(dataBE.concat(response.data));
-        //console.log(response.data);;
+        console.log(response.data);
         peticionGet();
         mostrarAlertaEv();
         abrirCerrarModalEditar();
@@ -179,14 +162,14 @@ function Evalua() {
           .toString()
           .toLowerCase()
           .includes(terminoBusqueda.toLowerCase()) ||
-        elemento.celular
+        elemento.anio_horario
           .toString()
           .toLowerCase()
           .includes(terminoBusqueda.toLowerCase()) ||
         elemento.nota_eva
           .toString()
           .toLowerCase()
-          .includes(terminoBusqueda.toLowerCase())
+          .includes(terminoBusqueda.toLowerCase()),
     );
     setDataBE(resultadosBusqueda);
   };
@@ -211,16 +194,26 @@ function Evalua() {
     setOrder(sortOrder);
   };
 
-  const sortedData = dataBE.sort((a, b) => {
-    if (!sortField) return 0; // Si no hay campo para ordenar, no hacemos nada
-    if (a[sortField] < b[sortField]) {
-      return order === "asc" ? -1 : 1;
-    }
-    if (a[sortField] > b[sortField]) {
-      return order === "asc" ? 1 : -1;
-    }
-    return 0;
-  });
+  const sortedData = [...dataBE]
+    .reduce((result, item) => {
+      const usuarioId = item.id_bec; // o el campo único del usuario
+      const anio = Number(item.anio); // o el campo del año
+
+      const existente = result.find((row) => row.id_bec === usuarioId);
+
+      if (!existente || anio > Number(existente.anio)) {
+        return [...result.filter((row) => row.id_bec !== usuarioId), item];
+      }
+
+      return result;
+    }, [])
+    .sort((a, b) => {
+      if (!sortField) return 0;
+
+      if (a[sortField] < b[sortField]) return order === "asc" ? -1 : 1;
+      if (a[sortField] > b[sortField]) return order === "asc" ? 1 : -1;
+      return 0;
+    });
   ///GENERAR PDF INFORME
   const generatePDF = () => {
     // Crear un nuevo documento PDF en orientación vertical
@@ -282,7 +275,7 @@ function Evalua() {
       .map((iteb) => {
         // Asegurarse de convertir las notas a números
         const notaEva = parseFloat(iteb.nota_eva) || 0; // Convierte a número, si no es válido, usa 0
-        const promedioSemestre = parseFloat(iteb.promedio_semestre) || 0; // Convierte a número, si no es válido, usa 0
+        const promedioSemestre = parseFloat(iteb.promedio) || 0; // Convierte a número, si no es válido, usa 0
 
         // Calcular el promedio de nota_eva y promedio_semestre
         const notaFinal = (notaEva + promedioSemestre) / 2;
@@ -292,7 +285,7 @@ function Evalua() {
           email: iteb.email,
           celular: iteb.celular,
           nota_eva: notaEva.toFixed(2), // Formatear a dos decimales
-          promedio_semestre: promedioSemestre.toFixed(2), // Formatear a dos decimales
+          promedio: promedioSemestre.toFixed(2), // Formatear a dos decimales
           nota_final: notaFinal.toFixed(2), // Formatear a dos decimales
         };
       })
@@ -309,7 +302,7 @@ function Evalua() {
       { header: "Correo", dataKey: "email" },
       { header: "Telf/Cel", dataKey: "celular" },
       { header: "Evaluación P.", dataKey: "nota_eva" },
-      { header: "P. Semestre", dataKey: "promedio_semestre" }, // Cambiar a promedio_semestre
+      { header: "P. Semestre", dataKey: "promedio" }, // Cambiar a promedio
       { header: "Nota Final", dataKey: "nota_final" }, // Cambiar a nota_final
     ];
 
@@ -331,7 +324,7 @@ function Evalua() {
       doc.text(
         `Página ${i} de ${totalPages}`,
         10,
-        doc.internal.pageSize.height - 10
+        doc.internal.pageSize.height - 10,
       );
     }
 
@@ -409,11 +402,11 @@ function Evalua() {
                 </span>
               </th>
               <th>
-                <span onClick={() => handleSortingChange("celular")}>
-                  Telf/Cel
-                  {sortField === "celular" && order === "asc" ? (
+                <span onClick={() => handleSortingChange("anio_horario")}>
+                  Sem/Año
+                  {sortField === "anio_horario" && order === "asc" ? (
                     <FaIcons.FaSortUp />
-                  ) : sortField === "celular" && order === "desc" ? (
+                  ) : sortField === "anio_horario" && order === "desc" ? (
                     <FaIcons.FaSortDown />
                   ) : (
                     <FaIcons.FaSort />
@@ -434,11 +427,11 @@ function Evalua() {
                 </span>
               </th>
               <th>
-                <span onClick={() => handleSortingChange("nota_eva")}>
+                <span onClick={() => handleSortingChange("anio_horario")}>
                   P. Semestre
-                  {sortField === "nota_eva" && order === "asc" ? (
+                  {sortField === "anio_horario" && order === "asc" ? (
                     <FaIcons.FaSortUp />
-                  ) : sortField === "nota_eva" && order === "desc" ? (
+                  ) : sortField === "anio_horario" && order === "desc" ? (
                     <FaIcons.FaSortDown />
                   ) : (
                     <FaIcons.FaSort />
@@ -463,9 +456,9 @@ function Evalua() {
             {sortedData.map((item, index) => {
               // Asegurarse de convertir las notas a números
               const notaEva = parseFloat(item.nota_eva) || 0; // Convierte a número, si no es válido, usa 0
-              const promedioSemestre = parseFloat(item.promedio_semestre) || 0; // Convierte a número, si no es válido, usa 0
+              const promedioSemestre = parseFloat(item.promedio) || 0; // Convierte a número, si no es válido, usa 0
 
-              // Calcular el promedio de nota_eva y promedio_semestre
+              // Calcular el promedio de nota_eva y promedio
               const notaFinal = (notaEva + promedioSemestre) / 2;
 
               return (
@@ -475,7 +468,7 @@ function Evalua() {
                     {item.nombre} {item.apellido}
                   </td>
                   <td>{item.email}</td>
-                  <td>{item.celular}</td>
+                  <td>{item.anio_horario}</td>
                   <td>
                     <Button
                       className="btn btn-secondary"

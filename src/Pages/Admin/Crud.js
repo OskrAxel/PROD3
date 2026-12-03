@@ -50,6 +50,23 @@ const coloresPorAnio = [
   "rgba(255, 159, 64, 0.8)", // Naranja
   // Agrega más si es necesario
 ];
+////
+
+const ordenAnio = {
+  PRIMER: 1,
+  SEGUNDO: 2,
+  TERCER: 3,
+  TERCERO: 3,
+  CUARTO: 4,
+  QUINTO: 5,
+  SEXTO: 6,
+  SEPTIMO: 7,
+  SÉPTIMO: 7,
+  OCTAVO: 8,
+  NOVENO: 9,
+  DECIMO: 10,
+  DÉCIMO: 10,
+};
 
 function ListUser() {
   const [loading, setLoading] = useState(true);
@@ -329,7 +346,7 @@ function ListUser() {
         res.data.becarios && Array.isArray(res.data.becarios)
           ? res.data.becarios
           : [];
-      console.log(res.data);
+      // console.log(res.data);
       setTablaUsuarios(receivedData);
       setData(receivedData);
     } catch (error) {
@@ -346,7 +363,7 @@ function ListUser() {
   async function peticionResumenDatos() {
     try {
       const res = await axios.get(`${baseUrl}?action=getResumen`);
-      console.log("Datos recibidos:", res.data);
+      // console.log("Datos recibidos:", res.data);
       setDataRes(res.data);
     } catch (error) {
       console.error("Error al obtener los datos:", error);
@@ -800,12 +817,30 @@ function ListUser() {
     return (dataRes.notas || []).filter((item) => item.id_bec === selectedUser);
   }, [dataRes, selectedUser]);
 
+  ////
+  const notasOrdenadas = filteredNotas
+    .filter((item) => item.id_bec && item.id_bec !== "null")
+    .sort((a, b) => {
+      const anioA =
+        ordenAnio[
+          String(a.anio_horario ?? "")
+            .trim()
+            .toUpperCase()
+        ] ?? 999;
+      const anioB =
+        ordenAnio[
+          String(b.anio_horario ?? "")
+            .trim()
+            .toUpperCase()
+        ] ?? 999;
+      return anioA - anioB;
+    });
+  ////
   const { labels, chartData, pointColors } = React.useMemo(() => {
     if (!selectedUser || filteredNotas.length === 0) {
       return { labels: [], chartData: [], pointColors: [] };
     }
 
-    // Filtrar notas válidas
     const notasValidas = filteredNotas.filter(
       (nota) =>
         nota.promedio !== null &&
@@ -813,55 +848,42 @@ function ListUser() {
         !isNaN(nota.promedio),
     );
 
-    // Agrupar por año y semestre
     const agrupacionPorAnioSemestre = {};
+
     notasValidas.forEach((nota) => {
       const anio = nota.anio_horario ?? "Sin año";
-      // const semestre = nota.anio_horario ?? "N/A"; // o puedes usar "Semestre 1", "Semestre 2" si tienes esa info
-      // const etiqueta = `${anio}(${semestre})`;
-      const etiqueta = `${anio}`;
-      // const etiqueta = `${anio} - Semestre ${semestre}`;
+      const etiqueta = String(anio);
+
       if (!agrupacionPorAnioSemestre[etiqueta]) {
         agrupacionPorAnioSemestre[etiqueta] = [];
       }
+
       agrupacionPorAnioSemestre[etiqueta].push(nota.promedio);
     });
 
-    // Ordenar las etiquetas si quieres un orden lógico
+    // Ordenar las etiquetas según PRIMER, SEGUNDO, ..., DECIMO
     const sortedEtiquetas = Object.keys(agrupacionPorAnioSemestre).sort(
       (a, b) => {
-        // Puedes definir una lógica personalizada para ordenar, por ejemplo, por año
-        const [anioA, semA] = a.split(" - ");
-        const [anioB, semB] = b.split(" - ");
-        // Ordenar por año numérico
-        const anioNumA = parseInt(anioA) || 0;
-        const anioNumB = parseInt(anioB) || 0;
-        if (anioNumA !== anioNumB) {
-          return anioNumA - anioNumB;
-        }
-        // Si los años son iguales, ordenar por semestre
-        const semNumA = parseInt(semA) || 0;
-        const semNumB = parseInt(semB) || 0;
-        return semNumA - semNumB;
+        const valorA = ordenAnio[a.trim().toUpperCase()] ?? 999;
+        const valorB = ordenAnio[b.trim().toUpperCase()] ?? 999;
+        return valorA - valorB;
       },
     );
-
-    const labelsArray = sortedEtiquetas;
 
     const dataArray = [];
     const colorArray = [];
 
     sortedEtiquetas.forEach((etiqueta, index) => {
       const notas = agrupacionPorAnioSemestre[etiqueta];
+
       notas.forEach((nota) => {
         dataArray.push(nota);
-        const color = coloresPorAnio[index % coloresPorAnio.length];
-        colorArray.push(color);
+        colorArray.push(coloresPorAnio[index % coloresPorAnio.length]);
       });
     });
 
     return {
-      labels: labelsArray,
+      labels: sortedEtiquetas,
       chartData: dataArray,
       pointColors: colorArray,
     };
@@ -1347,29 +1369,31 @@ function ListUser() {
     // ==============================
     const addSection = (subtitle, data) => {
       currentY = ensureSpace(doc, currentY, 20);
-      // Si se agregó página, reiniciar currentY a posición inicial
-      if (currentY === 20) {
-        // Opcional: agregar un pequeño margen
-      }
-      // Añadir subtítulo centrado
+
       doc.setFontSize(10);
       doc.setFont("Helvetica", "bold");
-      currentY = Math.max(ensureSpace(doc, currentY, 20), currentY);
       doc.text(subtitle, 10, currentY);
       currentY += 4;
 
-      // Añadir tabla
-      const startY = currentY;
       autoTable(doc, {
-        startY: startY,
+        startY: currentY,
         head: [["Descripción", "Dato", "Descripción", "Dato"]],
         body: data.map((row) => [row.campo, row.valor, row.info3, row.info4]),
         styles: { fontSize: 10 },
         headStyles: { fillColor: [10, 49, 67] },
         margin: { left: 10, right: 10 },
+
+        didParseCell: (hookData) => {
+          // Negrita en las columnas de descripción, solo en el cuerpo
+          if (
+            hookData.section === "body" &&
+            [0, 2].includes(hookData.column.index)
+          ) {
+            hookData.cell.styles.fontStyle = "bold";
+          }
+        },
       });
 
-      // Actualizar currentY usando la posición final de la tabla
       currentY = doc.lastAutoTable.finalY + 4;
     };
     // Datos de ejemplo - ajusta según tus datos
@@ -1692,6 +1716,7 @@ function ListUser() {
     // ==============================
     // Agregar secciones en orden
     // ==============================
+
     addSection(" I. INFORMACION DE DATOS PERSONALES:", datosPersonales);
     addSection(" II. FORMACION PRIMARIA Y SECUNDARIA", datosCentroEstudios);
     addSection(
@@ -1714,6 +1739,7 @@ function ListUser() {
       doc.addPage();
       currentY = 10;
     }
+    currentY += 5;
 
     // Título del usuario
     doc.setFont("helvetica", "bold");
@@ -2463,22 +2489,21 @@ function ListUser() {
               </thead>
               {/* Tabla con datos filtrados */}
               <tbody>
-                {filteredNotas
-                  .filter((iteb) => iteb.id_bec && iteb.id_bec !== "null")
-                  .map((iteb, index) => (
-                    <tr key={iteb.id_bec + index} className="text-center">
-                      <td>{index + 1}</td>
-                      <td>
-                        {iteb.nombre} {iteb.apellido}
-                      </td>
-                      <td>{iteb.nota ?? "N/A"}</td>
-                      <td>{iteb.gestion ?? "N/A"}</td>
-                      <td>{iteb.anio_horario ?? "N/A"}</td>
-                      <td>{iteb.nota_eva ?? "N/A"}</td>
-                    </tr>
-                  ))}
+                {notasOrdenadas.map((iteb, index) => (
+                  <tr key={iteb.id_bec + index} className="text-center">
+                    <td>{index + 1}</td>
+                    <td>
+                      {iteb.nombre} {iteb.apellido}
+                    </td>
+                    <td>{iteb.nota ?? "N/A"}</td>
+                    <td>{iteb.gestion ?? "N/A"}</td>
+                    <td>{iteb.anio_horario ?? "N/A"}</td>
+                    <td>{iteb.nota_eva ?? "N/A"}</td>
+                  </tr>
+                ))}
               </tbody>
             </Table>
+
             <Card body>
               {/* Gráfico de línea */}
               <div

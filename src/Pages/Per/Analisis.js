@@ -66,9 +66,9 @@ const Analisis = () => {
       setDataRes(res.data);
       // Años y conteos
       if (res.data.anios && Array.isArray(res.data.anios)) {
-        const aniosArray = res.data.anios.map((item) => item.anio_sup_bec);
+        const aniosArray = res.data.anios.map((item) => item.anio_ing_bqef);
         const conteoArray = res.data.anios.map((item) =>
-          parseInt(item.conteo, 10)
+          parseInt(item.conteo, 10),
         );
         setAnios(aniosArray);
         setAniosB(conteoArray);
@@ -109,7 +109,7 @@ const Analisis = () => {
     ArcElement,
     LineElement,
     Tooltip,
-    Legend
+    Legend,
   );
 
   /////

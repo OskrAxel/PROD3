@@ -281,7 +281,7 @@ const Hora = () => {
                 <th>Acciones</th>
               </tr>
             </thead>
-            <tbody class="text-center">
+            <tbody className="text-center">
               {horario.length > 0 ? (
                 horario.map((clase, index) => (
                   <tr key={index}>
@@ -301,7 +301,7 @@ const Hora = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={3}>No hay clases en este horario</td>
+                  <td colSpan={5}>No hay clases en este horario</td>
                 </tr>
               )}
             </tbody>

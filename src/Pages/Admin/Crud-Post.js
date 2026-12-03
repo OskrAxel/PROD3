@@ -185,7 +185,7 @@ function ListUserPost() {
         res.data.Postulantes && Array.isArray(res.data.Postulantes)
           ? res.data.Postulantes
           : [];
-      console.log(receivedData);
+      // console.log(receivedData);
       setTablaUsuarios(receivedData);
       setDataP(receivedData);
     } catch (error) {

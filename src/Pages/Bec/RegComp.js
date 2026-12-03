@@ -658,7 +658,7 @@ function RegComp() {
     <div id="main_content">
       <div className="tra">
         <div className="tra title-form">
-          <h2 className>Registro Becario</h2>
+          <h2>Registro Becario</h2>
         </div>
         <Form className="frm">
           {/* Personal Information */}

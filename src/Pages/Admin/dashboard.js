@@ -139,7 +139,7 @@ const Administrador = () => {
   async function peticionResumenDatos() {
     try {
       const res = await axios.get(`${baseUrl}?action=getResumen`);
-      console.log("Datos años recibidos:", res.data);
+      // console.log("Datos años recibidos:", res.data);
       setDataRes(res.data);
       // Años y conteos
       if (res.data.anios && Array.isArray(res.data.anios)) {

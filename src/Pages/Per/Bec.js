@@ -14,32 +14,31 @@ function ListBe() {
   ////
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  /////Listado usuarios becarios
+  // Función para obtener datos becarios desde la API
   const [dataB, setDataB] = useState([]);
 
+  const peticionGet = async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await axios.get(`${baseUrl}?action=getResumen`);
+      const receivedData =
+        res.data.becarios && Array.isArray(res.data.becarios)
+          ? res.data.becarios
+          : [];
+      // console.log(res.data);
+      setTablaUsuarios(receivedData);
+      setDataB(receivedData);
+    } catch (error) {
+      console.error(error);
+      setError("Error al cargar los datos");
+    } finally {
+      setLoading(false);
+    }
+  };
   useEffect(() => {
-    const peticionGet = async () => {
-      setLoading(true);
-      setError("");
-      try {
-        const res = await axios.get(`${baseUrl}?action=getResumen`);
-        const receivedData =
-          res.data.becarios && Array.isArray(res.data.becarios)
-            ? res.data.becarios
-            : [];
-        // console.log(res.data);
-        setTablaUsuarios(receivedData);
-        setDataB(receivedData);
-      } catch (error) {
-        console.error(error);
-        setError("Error al cargar los datos");
-      } finally {
-        setLoading(false);
-      }
-    };
     peticionGet();
   }, []);
-
   ////BARRA BUSQUEDA
   const [busqueda, setBusqueda] = useState("");
   const [tablaUsuarios, setTablaUsuarios] = useState([]);
@@ -77,15 +76,15 @@ function ListBe() {
     setOrder(sortOrder);
   };
 
-  const sortedData = dataB.sort((a, b) => {
-    if (a[sortField] < b[sortField]) {
-      return order === "asc" ? -1 : 1;
-    }
-    if (a[sortField] > b[sortField]) {
-      return order === "asc" ? 1 : -1;
-    }
-    return 0;
-  });
+  const sortedData = React.useMemo(() => {
+    if (!sortField) return dataB;
+    const sorted = [...dataB].sort((a, b) => {
+      if (a[sortField] < b[sortField]) return order === "asc" ? -1 : 1;
+      if (a[sortField] > b[sortField]) return order === "asc" ? 1 : -1;
+      return 0;
+    });
+    return sorted;
+  }, [dataB, sortField, order]);
   ///GENERAR PDF INFORME
   const generatePDF = () => {
     // Crear un nuevo documento PDF en orientación horizontal (landscape)
@@ -198,7 +197,7 @@ function ListBe() {
       doc.text(
         `Página ${i} de ${totalPages}`,
         10,
-        doc.internal.pageSize.height - 10
+        doc.internal.pageSize.height - 10,
       );
     }
 
@@ -386,20 +385,20 @@ function ListBe() {
             </tr>
           </thead>
           <tbody>
-            {sortedData.map((item, index) => (
-              <tr className="text-center" key={item.id || index}>
+            {sortedData.map((Usuario, index) => (
+              <tr className="text-center" key={index}>
                 <td>{index + 1}</td>
-                <td>{item.nombre}</td>
-                <td>{item.apellido}</td>
-                <td>{item.email}</td>
-                <td>{item.inst_sup_bec}</td>
-                <td>{item.carr_sup_bec}</td>
-                <td>{item.anio_sup_bec}</td>
-                <td>{item.celular}</td>
-                <td>{item.exp_ci_bec}</td>
-                <td>{item.dir_bec}</td>
-                <td>{item.nom_pad_bec}</td>
-                <td>{item.nom_mad_bec}</td>
+                <td>{Usuario.nombre}</td>
+                <td>{Usuario.apellido}</td>
+                <td>{Usuario.email}</td>
+                <td>{Usuario.inst_sup_bec}</td>
+                <td>{Usuario.carr_sup_bec}</td>
+                <td>{Usuario.anio_sup_bec}</td>
+                <td>{Usuario.celular}</td>
+                <td>{Usuario.exp_ci_bec}</td>
+                <td>{Usuario.dir_bec}</td>
+                <td>{Usuario.nom_pad_bec}</td>
+                <td>{Usuario.nom_mad_bec}</td>
               </tr>
             ))}
           </tbody>
