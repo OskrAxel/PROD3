@@ -120,7 +120,7 @@ function Evalua() {
       })
       .then((response) => {
         setDataBE(dataBE.concat(response.data));
-        console.log(response.data);
+        // console.log(response.data);
         peticionGet();
         mostrarAlertaEv();
         abrirCerrarModalEditar();
@@ -219,6 +219,15 @@ function Evalua() {
     // Crear un nuevo documento PDF en orientación vertical
     const doc = new jsPDF();
 
+    // Propiedades del documento
+    doc.setProperties({
+      title: "Reporte Nota Evaluación",
+      author: "BQEF",
+      subject: "Reporte de datos",
+      keywords: "Nota Evaluación, reporte, datos",
+      creator: "jsPDF",
+    });
+
     // Agregar logo al documento PDF
     doc.addImage(logos, "PNG", 10, 10, 20, 10);
 
@@ -271,30 +280,75 @@ function Evalua() {
     doc.text(usuarioText, usuarioX, 35);
 
     // Definir los datos de la tabla
-    const userData = dataBE
-      .map((iteb) => {
-        // Asegurarse de convertir las notas a números
-        const notaEva = parseFloat(iteb.nota_eva) || 0; // Convierte a número, si no es válido, usa 0
-        const promedioSemestre = parseFloat(iteb.promedio) || 0; // Convierte a número, si no es válido, usa 0
+    const ordenAnio = {
+      PRIMERO: 1,
+      SEGUNDO: 2,
+      TERCERO: 3,
+      CUARTO: 4,
+      QUINTO: 5,
+      SEXTO: 6,
+      SEPTIMO: 7,
+      OCTAVO: 8,
+      NOVENO: 9,
+      DECIMO: 10,
+    };
 
-        // Calcular el promedio de nota_eva y promedio_semestre
-        const notaFinal = (notaEva + promedioSemestre) / 2;
+    const normalizar = (valor) =>
+      String(valor ?? "")
+        .trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toUpperCase();
+
+    const claveUsuario = (item) =>
+      String(item.id_bec ?? item.email ?? "")
+        .trim()
+        .toLowerCase();
+
+    const ultimoRegistroPorBecario = Object.values(
+      dataBE.reduce((acumulado, item) => {
+        const usuario = claveUsuario(item);
+        const anio = ordenAnio[normalizar(item.anio_horario)];
+
+        // No descartar el usuario si el valor del curso no coincide:
+        // se conserva el primer registro como alternativa.
+        if (!usuario) return acumulado;
+
+        if (!acumulado[usuario]) {
+          acumulado[usuario] = item;
+          return acumulado;
+        }
+
+        const anioGuardado =
+          ordenAnio[normalizar(acumulado[usuario].anio_horario)] ?? 0;
+
+        if (anio > anioGuardado) {
+          acumulado[usuario] = item;
+        }
+
+        return acumulado;
+      }, {}),
+    );
+    const userData = ultimoRegistroPorBecario
+      .map((item) => {
+        const notaEva = parseFloat(item.nota_eva) || 0;
+        const promedioSemestre = parseFloat(item.promedio) || 0;
 
         return {
-          nombre: `${iteb.nombre} ${iteb.apellido}`,
-          email: iteb.email,
-          celular: iteb.celular,
-          nota_eva: notaEva.toFixed(2), // Formatear a dos decimales
-          promedio: promedioSemestre.toFixed(2), // Formatear a dos decimales
-          nota_final: notaFinal.toFixed(2), // Formatear a dos decimales
+          nombre: `${item.nombre} ${item.apellido}`,
+          email: item.email,
+          celular: item.celular,
+          anio_horario: item.anio_horario,
+          nota_eva: notaEva.toFixed(2),
+          promedio: promedioSemestre.toFixed(2),
+          nota_final: ((notaEva + promedioSemestre) / 2).toFixed(2),
         };
       })
-      .sort((a, b) => a.nombre.localeCompare(b.nombre)) // Ordenar por nombre en orden alfabético ascendente
-      .map((iteb, nb) => ({
-        it: nb + 1, // Asignar el índice de forma ascendente después de ordenar
-        ...iteb, // Desestructurar el resto de las propiedades
+      .sort((a, b) => a.nombre.localeCompare(b.nombre))
+      .map((item, index) => ({
+        it: index + 1,
+        ...item,
       }));
-
     // Definir las columnas de la tabla
     const columns = [
       { header: "N°", dataKey: "it" },

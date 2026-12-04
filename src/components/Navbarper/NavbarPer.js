@@ -184,7 +184,7 @@ function NavbarBec(args) {
 
       // Filtrar solo los archivos de tipo 'convocatoria'
       const convocatorias = receivedData.filter(
-        (item) => item.tipo_archivo === "convocatoria"
+        (item) => item.tipo_archivo === "convocatoria",
       );
 
       // Obtener el último archivo de convocatoria
@@ -208,26 +208,23 @@ function NavbarBec(args) {
   const getComunicado = async () => {
     setLoading(true);
     setError("");
+
     try {
       const res = await axios.get(`${baseUrl}?action=getConv`);
-      const receivedData =
-        res.data.Convocatorias && Array.isArray(res.data.Convocatorias)
-          ? res.data.Convocatorias
-          : [];
+      const receivedData = Array.isArray(res.data.Convocatorias)
+        ? res.data.Convocatorias
+        : [];
+      // console.log(res.data.Convocatorias);
+      const ultimoComunicado = receivedData
+        .filter((item) => item.tipo_archivo === "comunicado")
+        .at(-1);
 
-      // Filtrar solo los archivos de tipo 'convocatoria'
-      const comunicados = receivedData.filter(
-        (item) => item.tipo_archivo === "comunicado"
-      );
-
-      // Obtener el último archivo de convocatoria
-      const ultimoComunicado =
-        comunicados.length > 0 ? comunicados[comunicados.length - 1] : null;
-
-      // console.log(ultimoConvocatoria);
-
-      // Si quieres guardar solo el último en el estado
-      setListaCom(ultimoComunicado ? [ultimoComunicado] : []);
+      const ultimaConvocatoria = receivedData
+        .filter((item) => item.tipo_archivo === "convocatoria")
+        .at(-1);
+      // console.log("Último comunicado: ", ultimoComunicado);
+      // console.log("Última convocatoria: ", ultimaConvocatoria);
+      setListaCom([ultimoComunicado, ultimaConvocatoria].filter(Boolean));
     } catch (error) {
       setError("Error al cargar los datos");
     } finally {
@@ -342,7 +339,7 @@ function NavbarBec(args) {
     var link = document.createElement("a");
     link.setAttribute(
       "href",
-      "data:application/pdf;base64," + selectedItem.archivo_com
+      "data:application/pdf;base64," + selectedItem.archivo_com,
     );
     link.setAttribute("download", selectedItem.nom_doc);
     link.click();

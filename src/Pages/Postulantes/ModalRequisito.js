@@ -15,14 +15,23 @@ import {
   CardText,
   Row,
   CardBody,
+  Spinner,
+  Alert,
 } from "reactstrap";
 import * as FaIcons from "react-icons/fa";
+import Swal from "sweetalert2";
 
 const ModalRequisito = ({ isOpen, toggle }) => {
   ////
   const baseUrl = "https://bqef-bo.com/api/A/apiDash.php";
   const [lista, setLista] = useState([]);
   const [selectedItem, setSelectedItem] = useState(null);
+  // Constantes fecha
+  const [fec, setFec] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  ///link api php
+  const baseUrlP = "https://bqef-bo.com/api/P/apiPer.php";
 
   /////Obtener convocatoria
   const getConvocatoria = async () => {
@@ -54,6 +63,30 @@ const ModalRequisito = ({ isOpen, toggle }) => {
       // setLoading(false);
     }
   };
+  ////Datos Fecha Entrega
+  const peticionGetFecha = async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await axios.get(`${baseUrlP}?action=getinfoFec`);
+      const infoFecArray =
+        res.data.InfoFec && Array.isArray(res.data.InfoFec)
+          ? res.data.InfoFec
+          : [];
+      // console.log(res.data);
+      if (infoFecArray.length > 0) {
+        setFec(infoFecArray[0]);
+      } else {
+        setFec({});
+      }
+    } catch (error) {
+      console.log(error);
+      setError("Error al cargar los datos");
+      mostrarMensajeError("Error al obtener datos del usuario");
+    } finally {
+      setLoading(false);
+    }
+  };
   ////
   const handleSelectItem = (item) => {
     setSelectedItem(item);
@@ -81,9 +114,31 @@ const ModalRequisito = ({ isOpen, toggle }) => {
   };
   useEffect(() => {
     getConvocatoria();
+    peticionGetFecha();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  ////ALERTAS
+  const mostrarMensajeError = (mensaje) => {
+    Swal.fire({
+      icon: "error",
+      title: "Error",
+      text: mensaje,
+      timer: 5000, // cerrar automáticamente el mensaje de error después de 5 segundos
+    });
+  };
+  ////Carga
+  if (loading) {
+    return (
+      <div className="text-center my-5">
+        <Spinner color="primary" />
+        Cargando...
+      </div>
+    );
+  }
 
+  if (error) {
+    return <Alert color="danger">{error}</Alert>;
+  }
   return (
     <>
       <Modal isOpen={isOpen} toggle={toggle} size="lg">
@@ -111,10 +166,10 @@ const ModalRequisito = ({ isOpen, toggle }) => {
                       <br />
                       <CardText tag="h6">
                         <FaIcons.FaRegCalendarAlt className="text-primary" />
-                        <strong> Apertura:</strong>
+                        <strong> Apertura: </strong>"{fec.fecha}"
                         <br />
                         <FaIcons.FaRegCalendarTimes className="text-danger" />
-                        <strong> Cierre:</strong>
+                        <strong> Cierre: </strong>"{fec.fecha}"
                       </CardText>
                       <CardText>
                         {lista.map((item) => (

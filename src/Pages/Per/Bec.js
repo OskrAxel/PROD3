@@ -90,6 +90,15 @@ function ListBe() {
     // Crear un nuevo documento PDF en orientación horizontal (landscape)
     const doc = new jsPDF("landscape");
 
+    // Propiedades del documento
+    doc.setProperties({
+      title: "Reporte Datos Becarios",
+      author: "BQEF",
+      subject: "Reporte de datos",
+      keywords: "Datos Becarios, reporte, datos",
+      creator: "jsPDF",
+    });
+
     // Agregar logo al documento PDF
     doc.addImage(logos, "PNG", 10, 10, 20, 10);
 

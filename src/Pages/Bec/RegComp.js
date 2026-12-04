@@ -50,6 +50,22 @@ function RegComp() {
     matri_sup_bec: "",
     carr_sup_bec: "",
     semanio_sup_bec: "",
+    sem_1: "",
+    sem_2: "",
+    sem_3: "",
+    sem_4: "",
+    prom_1: "",
+    prom_2: "",
+    prom_3: "",
+    prom_4: "",
+    anio_1: "",
+    anio_2: "",
+    anio_3: "",
+    anio_4: "",
+    proma_1: "",
+    proma_2: "",
+    proma_3: "",
+    proma_4: "",
     xq_sup_bec: "",
     quien_sup_bec: "",
     dura_sup_bec: "",
@@ -169,6 +185,70 @@ function RegComp() {
     },
     semanio_sup_bec: {
       regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{1,8}$/,
+      isValid: true,
+    },
+    sem_1: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{0,8}$/,
+      isValid: true,
+    },
+    prom_1: {
+      regex: /^(100(\.0+)?|[1-9]?\d(\.\d+)?)?$/,
+      isValid: true,
+    },
+    anio_1: {
+      regex: /^\d{4}?$/,
+      isValid: true,
+    },
+    proma_1: {
+      regex: /^(100(\.0+)?|[1-9]?\d(\.\d+)?)?$/,
+      isValid: true,
+    },
+    sem_2: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{0,8}$/,
+      isValid: true,
+    },
+    prom_2: {
+      regex: /^(100(\.0+)?|[1-9]?\d(\.\d+)?)?$/,
+      isValid: true,
+    },
+    anio_2: {
+      regex: /^\d{4}?$/,
+      isValid: true,
+    },
+    proma_2: {
+      regex: /^(100(\.0+)?|[1-9]?\d(\.\d+)?)?$/,
+      isValid: true,
+    },
+    sem_3: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{0,8}$/,
+      isValid: true,
+    },
+    prom_3: {
+      regex: /^(100(\.0+)?|[1-9]?\d(\.\d+)?)?$/,
+      isValid: true,
+    },
+    anio_3: {
+      regex: /^\d{4}?$/,
+      isValid: true,
+    },
+    proma_3: {
+      regex: /^(100(\.0+)?|[1-9]?\d(\.\d+)?)?$/,
+      isValid: true,
+    },
+    sem_4: {
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ0-9\s]{0,8}$/,
+      isValid: true,
+    },
+    prom_4: {
+      regex: /^(100(\.0+)?|[1-9]?\d(\.\d+)?)?$/,
+      isValid: true,
+    },
+    anio_4: {
+      regex: /^\d{4}?$/,
+      isValid: true,
+    },
+    proma_4: {
+      regex: /^(100(\.0+)?|[1-9]?\d(\.\d+)?)?$/,
       isValid: true,
     },
     xq_sup_bec: {
@@ -352,6 +432,22 @@ function RegComp() {
     matri_sup_bec: true,
     carr_sup_bec: true,
     semanio_sup_bec: true,
+    sem_1: true,
+    prom_1: true,
+    anio_1: true,
+    proma_1: true,
+    sem_2: true,
+    prom_2: true,
+    anio_2: true,
+    proma_2: true,
+    sem_3: true,
+    prom_3: true,
+    anio_3: true,
+    proma_3: true,
+    sem_4: true,
+    prom_4: true,
+    anio_4: true,
+    proma_4: true,
     xq_sup_bec: true,
     quien_sup_bec: true,
     dura_sup_bec: true,
@@ -435,7 +531,7 @@ function RegComp() {
       setLoading(false);
     }
   };
-  /////Modificar Constraseña Becario
+  /////Modificar datos Becario
   const peticionPut = async () => {
     const dataToSend = {
       nombre: data.nombre,
@@ -465,6 +561,22 @@ function RegComp() {
       matri_sup_bec: data.matri_sup_bec,
       carr_sup_bec: data.carr_sup_bec,
       semanio_sup_bec: data.semanio_sup_bec,
+      sem_1: data.sem_1,
+      prom_1: data.prom_1,
+      anio_1: data.anio_1,
+      proma_1: data.proma_1,
+      sem_2: data.sem_2,
+      prom_2: data.prom_2,
+      anio_2: data.anio_2,
+      proma_2: data.proma_2,
+      sem_3: data.sem_3,
+      prom_3: data.prom_3,
+      anio_3: data.anio_3,
+      proma_3: data.proma_3,
+      sem_4: data.sem_4,
+      prom_4: data.prom_4,
+      anio_4: data.anio_4,
+      proma_4: data.proma_4,
       xq_sup_bec: data.xq_sup_bec,
       quien_sup_bec: data.quien_sup_bec,
       dura_sup_bec: data.dura_sup_bec,
@@ -1120,12 +1232,12 @@ function RegComp() {
                     <tr>
                       <td>
                         <Input
-                          name="sem_ult"
+                          name="sem_1"
                           type="text"
                           onChange={handleChange}
-                          value={data.sem_ult}
+                          value={data.sem_1}
                         />
-                        {!isValid.sem_ult && (
+                        {!isValid.sem_1 && (
                           <span style={{ color: "red" }}>
                             Máximo hasta 8 letras
                           </span>
@@ -1133,12 +1245,12 @@ function RegComp() {
                       </td>
                       <td>
                         <Input
-                          name="sem_ult"
+                          name="prom_1"
                           type="text"
                           onChange={handleChange}
-                          value={data.sem_ult}
+                          value={data.prom_1}
                         />
-                        {!isValid.sem_ult && (
+                        {!isValid.prom_1 && (
                           <span style={{ color: "red" }}>
                             Máximo hasta 8 letras
                           </span>
@@ -1146,12 +1258,12 @@ function RegComp() {
                       </td>
                       <td>
                         <Input
-                          name="sem_ult"
+                          name="anio_1"
                           type="text"
                           onChange={handleChange}
-                          value={data.sem_ult}
+                          value={data.anio_1}
                         />
-                        {!isValid.sem_ult && (
+                        {!isValid.anio_1 && (
                           <span style={{ color: "red" }}>
                             Máximo hasta 8 letras
                           </span>
@@ -1159,66 +1271,12 @@ function RegComp() {
                       </td>
                       <td>
                         <Input
-                          name="sem_ult"
+                          name="proma_1"
                           type="text"
                           onChange={handleChange}
-                          value={data.sem_ult}
+                          value={data.proma_1}
                         />
-                        {!isValid.sem_ult && (
-                          <span style={{ color: "red" }}>
-                            Máximo hasta 8 letras
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>
-                        <Input
-                          name="sem_ult"
-                          type="text"
-                          onChange={handleChange}
-                          value={data.sem_ult}
-                        />
-                        {!isValid.sem_ult && (
-                          <span style={{ color: "red" }}>
-                            Máximo hasta 8 letras
-                          </span>
-                        )}
-                      </td>
-                      <td>
-                        <Input
-                          name="sem_ult"
-                          type="text"
-                          onChange={handleChange}
-                          value={data.sem_ult}
-                        />
-                        {!isValid.sem_ult && (
-                          <span style={{ color: "red" }}>
-                            Máximo hasta 8 letras
-                          </span>
-                        )}
-                      </td>
-                      <td>
-                        <Input
-                          name="sem_ult"
-                          type="text"
-                          onChange={handleChange}
-                          value={data.sem_ult}
-                        />
-                        {!isValid.sem_ult && (
-                          <span style={{ color: "red" }}>
-                            Máximo hasta 8 letras
-                          </span>
-                        )}
-                      </td>
-                      <td>
-                        <Input
-                          name="sem_ult"
-                          type="text"
-                          onChange={handleChange}
-                          value={data.sem_ult}
-                        />
-                        {!isValid.sem_ult && (
+                        {!isValid.proma_1 && (
                           <span style={{ color: "red" }}>
                             Máximo hasta 8 letras
                           </span>
@@ -1228,12 +1286,12 @@ function RegComp() {
                     <tr>
                       <td>
                         <Input
-                          name="sem_ult"
+                          name="sem_2"
                           type="text"
                           onChange={handleChange}
-                          value={data.sem_ult}
+                          value={data.sem_2}
                         />
-                        {!isValid.sem_ult && (
+                        {!isValid.sem_2 && (
                           <span style={{ color: "red" }}>
                             Máximo hasta 8 letras
                           </span>
@@ -1241,12 +1299,12 @@ function RegComp() {
                       </td>
                       <td>
                         <Input
-                          name="sem_ult"
+                          name="prom_2"
                           type="text"
                           onChange={handleChange}
-                          value={data.sem_ult}
+                          value={data.prom_2}
                         />
-                        {!isValid.sem_ult && (
+                        {!isValid.prom_2 && (
                           <span style={{ color: "red" }}>
                             Máximo hasta 8 letras
                           </span>
@@ -1254,12 +1312,12 @@ function RegComp() {
                       </td>
                       <td>
                         <Input
-                          name="sem_ult"
+                          name="anio_2"
                           type="text"
                           onChange={handleChange}
-                          value={data.sem_ult}
+                          value={data.anio_2}
                         />
-                        {!isValid.sem_ult && (
+                        {!isValid.anio_2 && (
                           <span style={{ color: "red" }}>
                             Máximo hasta 8 letras
                           </span>
@@ -1267,12 +1325,12 @@ function RegComp() {
                       </td>
                       <td>
                         <Input
-                          name="sem_ult"
+                          name="proma_2"
                           type="text"
                           onChange={handleChange}
-                          value={data.sem_ult}
+                          value={data.proma_2}
                         />
-                        {!isValid.sem_ult && (
+                        {!isValid.proma_2 && (
                           <span style={{ color: "red" }}>
                             Máximo hasta 8 letras
                           </span>
@@ -1282,12 +1340,12 @@ function RegComp() {
                     <tr>
                       <td>
                         <Input
-                          name="sem_ult"
+                          name="sem_3"
                           type="text"
                           onChange={handleChange}
-                          value={data.sem_ult}
+                          value={data.sem_3}
                         />
-                        {!isValid.sem_ult && (
+                        {!isValid.sem_3 && (
                           <span style={{ color: "red" }}>
                             Máximo hasta 8 letras
                           </span>
@@ -1295,12 +1353,12 @@ function RegComp() {
                       </td>
                       <td>
                         <Input
-                          name="sem_ult"
+                          name="prom_3"
                           type="text"
                           onChange={handleChange}
-                          value={data.sem_ult}
+                          value={data.prom_3}
                         />
-                        {!isValid.sem_ult && (
+                        {!isValid.prom_3 && (
                           <span style={{ color: "red" }}>
                             Máximo hasta 8 letras
                           </span>
@@ -1308,12 +1366,12 @@ function RegComp() {
                       </td>
                       <td>
                         <Input
-                          name="sem_ult"
+                          name="anio_3"
                           type="text"
                           onChange={handleChange}
-                          value={data.sem_ult}
+                          value={data.anio_3}
                         />
-                        {!isValid.sem_ult && (
+                        {!isValid.anio_3 && (
                           <span style={{ color: "red" }}>
                             Máximo hasta 8 letras
                           </span>
@@ -1321,12 +1379,66 @@ function RegComp() {
                       </td>
                       <td>
                         <Input
-                          name="sem_ult"
+                          name="proma_3"
                           type="text"
                           onChange={handleChange}
-                          value={data.sem_ult}
+                          value={data.proma_3}
                         />
-                        {!isValid.sem_ult && (
+                        {!isValid.proma_3 && (
+                          <span style={{ color: "red" }}>
+                            Máximo hasta 8 letras
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <Input
+                          name="sem_4"
+                          type="text"
+                          onChange={handleChange}
+                          value={data.sem_4}
+                        />
+                        {!isValid.sem_4 && (
+                          <span style={{ color: "red" }}>
+                            Máximo hasta 8 letras
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <Input
+                          name="prom_4"
+                          type="text"
+                          onChange={handleChange}
+                          value={data.prom_4}
+                        />
+                        {!isValid.prom_4 && (
+                          <span style={{ color: "red" }}>
+                            Máximo hasta 8 letras
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <Input
+                          name="anio_4"
+                          type="text"
+                          onChange={handleChange}
+                          value={data.anio_4}
+                        />
+                        {!isValid.anio_4 && (
+                          <span style={{ color: "red" }}>
+                            Máximo hasta 8 letras
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <Input
+                          name="proma_4"
+                          type="text"
+                          onChange={handleChange}
+                          value={data.proma_4}
+                        />
+                        {!isValid.proma_4 && (
                           <span style={{ color: "red" }}>
                             Máximo hasta 8 letras
                           </span>
@@ -1936,7 +2048,7 @@ function RegComp() {
                     </tr>
                   </thead>
                   <tbody>
-                    <tr>
+                    {/* <tr>
                       <td>
                         <Input
                           name="sem_ult"
@@ -2151,7 +2263,7 @@ function RegComp() {
                           </span>
                         )}
                       </td>
-                    </tr>
+                    </tr> */}
                   </tbody>
                 </Table>
               </FormGroup>

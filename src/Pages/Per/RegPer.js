@@ -6,16 +6,16 @@ import Swal from "sweetalert2";
 
 function Regper() {
   const [data, setData] = useState({
-    id: "",
     nombre: "",
     apellido: "",
-    email: "",
     id_per: "",
     carrera: "",
     celular: "",
     institucion: "",
     anio_inicio: "",
+    email: "",
   });
+
   // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
   const validation = {
     nombre: {
@@ -27,11 +27,11 @@ function Regper() {
       isValid: true,
     },
     institucion: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,50}$/,
       isValid: true,
     },
     carrera: {
-      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,30}$/,
+      regex: /^[a-zA-ZñÑáéíóúüÁÉÍÓÚÜ\s]{1,50}$/,
       isValid: true,
     },
     email: {
@@ -128,7 +128,7 @@ function Regper() {
                   name="nombre"
                   type="text"
                   onChange={handleChange}
-                  value={data.nombre}
+                  value={data.nombre ?? ""}
                 />
                 {!isValid.nombre && (
                   <span style={{ color: "red" }}>
@@ -137,6 +137,7 @@ function Regper() {
                 )}
               </FormGroup>
             </Col>
+
             <Col md={6}>
               <FormGroup>
                 <Label>Apellido:</Label>
@@ -144,7 +145,7 @@ function Regper() {
                   name="apellido"
                   type="text"
                   onChange={handleChange}
-                  value={data.apellido}
+                  value={data.apellido ?? ""}
                 />
                 {!isValid.apellido && (
                   <span style={{ color: "red" }}>
@@ -154,6 +155,7 @@ function Regper() {
               </FormGroup>
             </Col>
           </Row>
+
           <Row>
             <Col md={6}>
               <FormGroup>
@@ -162,11 +164,11 @@ function Regper() {
                   disabled
                   name="id_per"
                   type="text"
-                  onChange={handleChange}
-                  value={data.id_per}
+                  value={data.id_per ?? ""}
                 />
               </FormGroup>
             </Col>
+
             <Col md={4}>
               <FormGroup>
                 <Label>Carrera:</Label>
@@ -174,15 +176,16 @@ function Regper() {
                   name="carrera"
                   type="text"
                   onChange={handleChange}
-                  value={data.carrera}
+                  value={data.carrera ?? ""}
                 />
                 {!isValid.carrera && (
                   <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 30 letras y espacios
+                    El texto debe tener como máximo 50 letras y espacios
                   </span>
                 )}
               </FormGroup>
             </Col>
+
             <Col md={2}>
               <FormGroup>
                 <Label>Celular:</Label>
@@ -190,7 +193,7 @@ function Regper() {
                   name="celular"
                   type="text"
                   onChange={handleChange}
-                  value={data.celular}
+                  value={data.celular ?? ""}
                 />
                 {!isValid.celular && (
                   <span style={{ color: "red" }}>Número celular no válido</span>
@@ -198,6 +201,7 @@ function Regper() {
               </FormGroup>
             </Col>
           </Row>
+
           <Row>
             <Col md={6}>
               <FormGroup>
@@ -206,15 +210,16 @@ function Regper() {
                   name="institucion"
                   type="text"
                   onChange={handleChange}
-                  value={data.institucion}
+                  value={data.institucion ?? ""}
                 />
                 {!isValid.institucion && (
                   <span style={{ color: "red" }}>
-                    El texto debe tener como máximo 30 letras y espacios
+                    El texto debe tener como máximo 50 letras y espacios
                   </span>
                 )}
               </FormGroup>
             </Col>
+
             <Col md={4}>
               <FormGroup>
                 <Label>Año Inicio:</Label>
@@ -222,13 +227,14 @@ function Regper() {
                   name="anio_inicio"
                   type="text"
                   onChange={handleChange}
-                  value={data.anio_inicio}
+                  value={data.anio_inicio ?? ""}
                 />
                 {!isValid.anio_inicio && (
                   <span style={{ color: "red" }}>Formato año no válido</span>
                 )}
               </FormGroup>
             </Col>
+
             <Col md={2}>
               <FormGroup>
                 <Label>Correo:</Label>
@@ -236,7 +242,7 @@ function Regper() {
                   name="email"
                   type="text"
                   onChange={handleChange}
-                  value={data.email}
+                  value={data.email ?? ""}
                 />
                 {!isValid.email && (
                   <span style={{ color: "red" }}>Correo no válido</span>
@@ -244,10 +250,12 @@ function Regper() {
               </FormGroup>
             </Col>
           </Row>
+
           <Button
             color="success"
             size="lg"
-            onClick={() => peticionPut()}
+            type="button"
+            onClick={peticionPut}
             disabled={
               !isValid.nombre ||
               !isValid.apellido ||

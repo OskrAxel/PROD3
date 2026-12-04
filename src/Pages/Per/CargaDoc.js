@@ -52,12 +52,13 @@ const CargaDoc = () => {
     id_per: "",
     detalle: "",
     archivo_com: null,
+    tipo_archivo: "",
   });
 
   // Definir un objeto de validación con patrones de expresiones regulares y estados de validación iniciales
   const validation = {
-    nom_doc: { regex: /^[a-zA-Z\s]{1,20}$/, isValid: true },
-    detalle: { regex: /^[a-zA-Z\s]{1,50}$/, isValid: true },
+    nom_doc: { regex: /^[a-zA-Z0-9 ]{1,50}$/, isValid: true },
+    detalle: { regex: /^[a-zA-Z0-9 ]{1,50}$/, isValid: true },
     archivo_com: { isValid: false },
   };
 
@@ -90,6 +91,7 @@ const CargaDoc = () => {
   async function addComunicado(e) {
     e.preventDefault();
     let fd = new FormData();
+    fd.append("tipo_archivo", usuarioSeleccionado.tipo_archivo);
     fd.append("archivo_com", comunicado);
     fd.append("detalle", usuarioSeleccionado.detalle);
     fd.append("nom_doc", usuarioSeleccionado.nom_doc);
@@ -108,7 +110,7 @@ const CargaDoc = () => {
   ////eliminar comunicado
   async function deleteComunicado(id_com) {
     const res = await axios.delete(
-      "https://bqef-bo.com/api/P/comCP.php?id_com=" + id_com
+      "https://bqef-bo.com/api/P/comCP.php?id_com=" + id_com,
     );
     abrirCerrarModalEliminar();
     getComunicado();
@@ -129,7 +131,7 @@ const CargaDoc = () => {
     // está codificado en Base64.
     link.setAttribute(
       "href",
-      "data:application/pdf;base64," + usuarioSeleccionado.archivo_com
+      "data:application/pdf;base64," + usuarioSeleccionado.archivo_com,
     );
     link.setAttribute("download", usuarioSeleccionado.nom_doc);
     link.click();
@@ -284,7 +286,7 @@ const CargaDoc = () => {
       doc.text(
         `Página ${i} de ${totalPages}`,
         10,
-        doc.internal.pageSize.height - 10
+        doc.internal.pageSize.height - 10,
       );
     }
 
@@ -381,7 +383,7 @@ const CargaDoc = () => {
               />
               {!isValid.nom_doc && (
                 <span style={{ color: "red" }}>
-                  El texto debe tener como máximo 20 letras y espacios
+                  El texto debe tener como máximo 50 letras y espacios
                 </span>
               )}
               <br />
@@ -396,6 +398,19 @@ const CargaDoc = () => {
                 // onChange={(e) => setNomusu(e.target.value)}
               />
               <br />
+              <Label>Tipo Archivo: </Label>
+              <br />
+              <Input
+                type="select"
+                className="form-control"
+                name="tipo_archivo"
+                value={usuarioSeleccionado.tipo_archivo}
+                onChange={handleChange}
+              >
+                <option value="">Seleccionar</option> {/* Opción por defecto */}
+                <option value="convocatoria">Convocatoria</option>
+                <option value="comunicado">Comunicado</option>
+              </Input>
               <Label>Informe personal: </Label>
               <br />
               <Input
